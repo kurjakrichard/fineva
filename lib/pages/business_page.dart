@@ -66,6 +66,7 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
               profile: profile,
               invoices: state.invoices,
               year: year,
+              months: state.taxMonthsOf(year),
             ),
           ),
         if (profile.taxRegime == TaxRegime.itemized) ...[

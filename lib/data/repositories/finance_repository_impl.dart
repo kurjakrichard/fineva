@@ -153,6 +153,19 @@ class FinanceRepositoryImpl implements FinanceRepository {
       _datasource.deleteInvoice(invoice.id!, invoice.userId!);
 
   @override
+  Future<List<TaxMonth>> getTaxMonths(int userId) => _datasource.getAll(
+    TaxMonth.table,
+    TaxMonth.fromMap,
+    where: _byUser,
+    whereArgs: [userId],
+    orderBy: 'year, month',
+  );
+
+  @override
+  Future<void> saveTaxYear(int userId, int year, List<TaxMonth> months) =>
+      _datasource.saveTaxYear(userId, year, months);
+
+  @override
   Future<List<Asset>> getAssets(int userId) => _datasource.getAll(
     Asset.table,
     Asset.fromMap,

@@ -1,4 +1,8 @@
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../data/data_export.dart';
@@ -12,7 +16,9 @@ import '../widgets/widgets.dart';
 // invoices only user's (Profile.invoicesOnly) invoices and flat-rate tax.
 
 /// The invoices of the year, outgoing or incoming (chosen above them
-/// unless [onDirectionChanged] is null), with their totals.
+/// unless [onDirectionChanged] is null); an invoices only user's with their
+/// totals ([InvoiceTotals]; the others have them on their record,
+/// [RecordTotalsCard]).
 class InvoicesTab extends StatelessWidget {
   const InvoicesTab({
     super.key,
@@ -32,22 +38,12 @@ class InvoicesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final shown = [
-      for (final invoice in invoices)
-        if (invoice.direction == direction &&
-            invoice.fulfillmentDate.year == year)
-          invoice,
-    ];
+    final shown = _invoicesOf(invoices, direction, year);
     // Numbered in the order of fulfillment, as in the income record.
     final numbers = {
       for (final (i, invoice) in shown.reversed.indexed) invoice: i + 1,
     };
-    final gross = shown.fold(0, (sum, i) => sum + i.huf(i.gross));
-    final open = shown.fold(0, (sum, i) => sum + i.huf(i.openAmount));
-    final outgoing = direction == InvoiceDirection.outgoing;
     final onDirectionChanged = this.onDirectionChanged;
-    // An invoices only user has the revenue record apart.
-    final invoicesOnly = profile.invoicesOnly;
 
     return BusinessList(
       children: [
@@ -67,47 +63,22 @@ class InvoicesTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        BusinessCard(
-          title: switch ((outgoing, invoicesOnly)) {
-            (true, true) => l10n.outgoingInvoicesYear(year),
-            (false, true) => l10n.incomingInvoicesYear(year),
-            (true, false) => l10n.incomeRecord(year),
-            (false, false) => l10n.costRecord(year),
-          },
-          children: [
-            AmountRow(l10n.grossTotal, gross),
-            AmountRow(l10n.openTotal, open),
-            if (outgoing &&
-                !invoicesOnly &&
-                profile.taxRegime == TaxRegime.flatRate) ...[
-              const SizedBox(height: 8),
-              LimitBar(
-                label: l10n.flatRateRevenue,
-                used: FlatRateTax(invoices, profile, year).revenue,
-                limit: TaxYear.of(year).flatRateRevenueLimit,
+        if (profile.invoicesOnly) ...[
+          BusinessCard(
+            title: direction == InvoiceDirection.outgoing
+                ? l10n.outgoingInvoicesYear(year)
+                : l10n.incomingInvoicesYear(year),
+            children: [
+              InvoiceTotals(
+                invoices: invoices,
+                profile: profile,
+                year: year,
+                direction: direction,
               ),
             ],
-            if (outgoing && profile.taxRegime == TaxRegime.kata) ...[
-              const SizedBox(height: 8),
-              LimitBar(
-                label: l10n.kataRevenue,
-                used: kataRevenue(invoices, year),
-                limit: TaxYear.kataRevenueLimit,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.kataTaxText(
-                  Currency.huf.format(
-                    TaxYear.kataMonthlyTax,
-                    context.localeName,
-                  ),
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
@@ -129,6 +100,118 @@ class InvoicesTab extends StatelessWidget {
   }
 }
 
+/// The invoices of [direction] fulfilled in [year], as given (the newest
+/// first).
+List<Invoice> _invoicesOf(
+  List<Invoice> invoices,
+  InvoiceDirection direction,
+  int year,
+) => [
+  for (final invoice in invoices)
+    if (invoice.direction == direction && invoice.fulfillmentDate.year == year)
+      invoice,
+];
+
+/// The invoices of [direction] of [year] in total, in forints: gross and
+/// still open; the outgoing ones of a flat-rate or KATA [profile] with
+/// their revenue limit.
+class InvoiceTotals extends StatelessWidget {
+  const InvoiceTotals({
+    super.key,
+    required this.invoices,
+    required this.profile,
+    required this.year,
+    required this.direction,
+  });
+
+  final List<Invoice> invoices;
+  final Profile profile;
+  final int year;
+  final InvoiceDirection direction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final shown = _invoicesOf(invoices, direction, year);
+    final gross = shown.fold(0, (sum, i) => sum + i.huf(i.gross));
+    final open = shown.fold(0, (sum, i) => sum + i.huf(i.openAmount));
+    final outgoing = direction == InvoiceDirection.outgoing;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AmountRow(l10n.grossTotal, gross),
+        AmountRow(l10n.openTotal, open),
+        // An invoices only user has the limit on their own pages.
+        if (outgoing &&
+            !profile.invoicesOnly &&
+            profile.taxRegime == TaxRegime.flatRate) ...[
+          const SizedBox(height: 8),
+          () {
+            final tax = FlatRateTax(invoices, profile, year);
+            return LimitBar(
+              label: l10n.flatRateRevenue,
+              used: tax.revenue,
+              limit: tax.revenueLimit,
+            );
+          }(),
+        ],
+        if (outgoing && profile.taxRegime == TaxRegime.kata) ...[
+          const SizedBox(height: 8),
+          LimitBar(
+            label: l10n.kataRevenue,
+            used: kataRevenue(invoices, year),
+            limit: TaxYear.kataRevenueLimit,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.kataTaxText(
+              Currency.huf.format(TaxYear.kataMonthlyTax, context.localeName),
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A sole proprietor's invoices in total on their record (the entries
+/// page, named by [L10nNames.entriesName]), of the business page's year,
+/// chosen in its corner too: the revenue, for itemized taxation the costs
+/// too.
+class RecordTotalsCard extends ConsumerWidget {
+  const RecordTotalsCard({super.key, required this.state});
+
+  final FinanceState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final profile = state.profile!;
+    final year = ref.watch(businessYearProvider);
+    final titleStyle = Theme.of(context).textTheme.titleSmall;
+    InvoiceTotals totals(InvoiceDirection direction) => InvoiceTotals(
+      invoices: state.invoices,
+      profile: profile,
+      year: year,
+      direction: direction,
+    );
+    return BusinessCard(
+      title: l10n.invoices,
+      trailing: const YearBar(),
+      children: profile.taxRegime == TaxRegime.itemized
+          ? [
+              Text(l10n.revenue, style: titleStyle),
+              totals(InvoiceDirection.outgoing),
+              const SizedBox(height: 12),
+              Text(l10n.costs, style: titleStyle),
+              totals(InvoiceDirection.incoming),
+            ]
+          : [totals(InvoiceDirection.outgoing)],
+    );
+  }
+}
+
 /// The flat-rate tax of [year] (an invoices only user's page, the other
 /// flat-rate users' business tab): a quarter ([FlatRateQuarterView]) or the
 /// year's summary ([FlatRateSummaryView]), chosen at the top, beside it a
@@ -140,12 +223,17 @@ class FlatRateTaxView extends StatefulWidget {
     required this.profile,
     required this.invoices,
     required this.year,
+    required this.months,
     this.quarter,
   });
 
   final Profile profile;
   final List<Invoice> invoices;
   final int year;
+
+  /// The year's twelve months: occupation, allowances (shown above,
+  /// changed on [TaxYearPage]).
+  final List<TaxMonth> months;
 
   /// 1-4: the quarter shown first.
   final int? quarter;
@@ -177,38 +265,98 @@ class _FlatRateTaxViewState extends State<FlatRateTaxView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final profile = widget.profile;
-    final tax = FlatRateTax(widget.invoices, profile, widget.year);
-    final header = Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: DropdownButtonFormField<int>(
-              // Changed from the summary too.
-              key: ValueKey(_view),
-              initialValue: _view,
-              decoration: InputDecoration(labelText: l10n.period),
-              items: [
-                for (var q = 1; q <= 4; q++)
-                  DropdownMenuItem(value: q, child: Text(l10n.quarterName(q))),
-                DropdownMenuItem(value: 0, child: Text(l10n.flatRateSummary)),
-              ],
-              onChanged: (view) => _show(view!),
-            ),
+    final tax = FlatRateTax(
+      widget.invoices,
+      profile,
+      widget.year,
+      months: widget.months,
+    );
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  // Changed from the summary too.
+                  key: ValueKey(_view),
+                  initialValue: _view,
+                  decoration: InputDecoration(labelText: l10n.period),
+                  items: [
+                    for (var q = 1; q <= 4; q++)
+                      DropdownMenuItem(
+                        value: q,
+                        child: Text(l10n.quarterName(q)),
+                      ),
+                    DropdownMenuItem(
+                      value: 0,
+                      child: Text(l10n.flatRateSummary),
+                    ),
+                  ],
+                  onChanged: (view) => _show(view!),
+                ),
+              ),
+              const SizedBox(width: 4),
+              // What is shown.
+              SendReportButton(
+                report: (l10n) => _view == 0
+                    ? flatRateSummaryReport(tax, profile, l10n)
+                    : flatRateQuarterReport(tax, _view, profile, l10n),
+              ),
+            ],
           ),
-          const SizedBox(width: 4),
-          // What is shown.
-          SendReportButton(
-            report: (l10n) => _view == 0
-                ? flatRateSummaryReport(tax, profile, l10n)
-                : flatRateQuarterReport(tax, _view, profile, l10n),
-          ),
-        ],
-      ),
+        ),
+        TaxYearCard(tax: tax),
+        const SizedBox(height: 12),
+      ],
     );
     return _view == 0
         ? FlatRateSummaryView(tax: tax, header: header, onQuarter: _show)
         : FlatRateQuarterView(tax: tax, quarter: _view, header: header);
+  }
+}
+
+/// The year's details of the flat-rate tax ([FlatRateTaxView]): the
+/// occupation and the allowances of its months ([FlatRateTax.months]) in a
+/// line each; the button opens [TaxYearPage] to change them.
+class TaxYearCard extends StatelessWidget {
+  const TaxYearCard({super.key, required this.tax});
+
+  final FlatRateTax tax;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final months = tax.months;
+    final main = months.where((m) => m.mainOccupation).length;
+    final children = months.map((m) => m.children).reduce(max);
+    final allowances = [
+      if (children > 0) l10n.childrenCount(children),
+      if (months.any((m) => m.under25)) l10n.allowanceUnder25,
+      if (months.any((m) => m.mother)) l10n.allowanceMother,
+      if (months.any((m) => m.firstMarriage)) l10n.allowanceFirstMarriage,
+      if (months.any((m) => m.severelyDisabled)) l10n.allowancePersonal,
+      if (months.any((m) => m.reducedCapacity)) l10n.reducedCapacity,
+    ];
+    return BusinessCard(
+      title: l10n.yearData,
+      trailing: IconButton(
+        icon: const Icon(Icons.edit_outlined),
+        tooltip: l10n.edit,
+        onPressed: () =>
+            context.pushNamed(Routes.taxYear.name, extra: tax.taxYear.year),
+      ),
+      children: [
+        Text(switch (main) {
+          12 => l10n.occupationAllYear('true'),
+          0 => l10n.occupationAllYear('false'),
+          _ => l10n.occupationMonths(main),
+        }),
+        Text(allowances.isEmpty ? l10n.noAllowances : allowances.join(', ')),
+      ],
+    );
   }
 }
 
@@ -242,10 +390,7 @@ class FlatRateQuarterView extends StatelessWidget {
         ?header,
         ResponsiveRow(
           children: [
-            _QuarterCard(
-              quarter: tax.quarters[quarter - 1],
-              costRatio: tax.costRatio,
-            ),
+            _QuarterCard(tax: tax, quarter: tax.quarters[quarter - 1]),
             BusinessCard(
               title: l10n.toTransfer,
               children: [
@@ -295,6 +440,8 @@ class FlatRateSummaryView extends StatelessWidget {
     int sum(int Function(FlatRateQuarter q) of) =>
         quarters.fold(0, (total, q) => total + of(q));
     final chamberFee = sum((q) => q.chamberFee);
+    final familyCredit = sum((q) => q.familyCredit);
+    final szochoCredit = sum((q) => q.szochoCredit);
     return BusinessList(
       children: [
         ?header,
@@ -319,6 +466,16 @@ class FlatRateSummaryView extends StatelessWidget {
               ),
             ),
             AmountRow(l10n.taxBase, sum((q) => q.taxableIncome), strong: true),
+            // The allowances, if any: the SZJA base is the tax base less them.
+            if (quarters.any((q) => q.allowances.isNotEmpty)) ...[
+              for (final kind in TaxAllowance.values)
+                if (quarters.any((q) => q.allowances.containsKey(kind)))
+                  AmountRow(
+                    l10n.allowanceName(kind),
+                    -sum((q) => q.allowances[kind] ?? 0),
+                  ),
+              AmountRow(l10n.szjaBase, sum((q) => q.szjaBase), strong: true),
+            ],
           ],
         ),
         const SizedBox(height: 12),
@@ -329,7 +486,11 @@ class FlatRateSummaryView extends StatelessWidget {
               children: [
                 AmountRow(l10n.szja, sum((q) => q.szja)),
                 AmountRow(l10n.tbContribution, sum((q) => q.tb)),
+                if (familyCredit > 0)
+                  AmountRow(l10n.familyCredit, -familyCredit),
                 AmountRow(l10n.szocho, sum((q) => q.szocho)),
+                if (szochoCredit > 0)
+                  AmountRow(l10n.szochoCredit, -szochoCredit),
                 AmountRow(l10n.localTax, sum((q) => q.localTax)),
                 if (chamberFee > 0) AmountRow(l10n.chamberFee, chamberFee),
                 AmountRow(l10n.total, tax.total, strong: true),
@@ -411,15 +572,20 @@ class _FlatRateYearCard extends StatelessWidget {
           ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        for (final note in [
+          ?flatRateMinimumNote(tax, l10n),
+          ?flatRateLocalTaxNote(tax, l10n),
+          ?flatRatePartYearNote(tax, l10n),
+        ]) ...[
+          const SizedBox(height: 4),
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
+        ],
         const SizedBox(height: 8),
         ...before,
         ...after,
-        if (!taxYear.isKnown) ...[
+        if (taxYearNote(taxYear, l10n) case final note?) ...[
           const SizedBox(height: 8),
-          Text(
-            l10n.taxYearUnknown(taxYear.year, TaxYear.known.last.year),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
         ],
       ],
     );
@@ -428,10 +594,10 @@ class _FlatRateYearCard extends StatelessWidget {
 
 /// A quarter's taxes and deadline; its costs at [costRatio] percent.
 class _QuarterCard extends StatelessWidget {
-  const _QuarterCard({required this.quarter, required this.costRatio});
+  const _QuarterCard({required this.tax, required this.quarter});
 
+  final FlatRateTax tax;
   final FlatRateQuarter quarter;
-  final int costRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -439,6 +605,17 @@ class _QuarterCard extends StatelessWidget {
     final locale = context.localeName;
     final textTheme = Theme.of(context).textTheme;
     final huf = Currency.huf;
+    // The base; if the income doesn't reach the minimum, the minimum (three
+    // months of [monthly], or less in the year the business started).
+    String baseHint(int base, int monthly, {required bool atMinimum}) =>
+        !atMinimum
+        ? l10n.baseHint(huf.format(base, locale))
+        : base == 3 * monthly
+        ? l10n.minimumBaseHint(
+            huf.format(base, locale),
+            huf.format(monthly, locale),
+          )
+        : l10n.minimumBaseHintPlain(huf.format(base, locale));
     return BusinessCard(
       title: l10n.quarterName(quarter.quarter),
       trailing: Text(
@@ -451,25 +628,50 @@ class _QuarterCard extends StatelessWidget {
         AmountRow(
           l10n.flatRateCost,
           quarter.cost,
-          hint: l10n.costRatioHint(costRatio),
+          hint: l10n.costRatioHint(tax.costRatio),
         ),
         AmountRow(l10n.flatRateIncome, quarter.income),
         // What is left of the year's tax-free part.
         AmountRow(l10n.taxFreePart, quarter.taxFreeIncome),
         AmountRow(l10n.taxBase, quarter.taxableIncome, strong: true),
+        // The allowances, if any: the SZJA base is the tax base less them.
+        if (quarter.allowances.isNotEmpty) ...[
+          for (final MapEntry(key: kind, value: amount)
+              in quarter.allowances.entries)
+            AmountRow(l10n.allowanceName(kind), -amount),
+          AmountRow(l10n.szjaBase, quarter.szjaBase, strong: true),
+        ],
         const Divider(),
         AmountRow(l10n.szja, quarter.szja),
         AmountRow(
           l10n.tbContribution,
           quarter.tb,
-          hint: l10n.baseHint(huf.format(quarter.contributionBase, locale)),
+          hint: baseHint(
+            quarter.contributionBase,
+            tax.monthlyContributionMinimum,
+            atMinimum: quarter.contributionAtMinimum,
+          ),
         ),
+        if (quarter.familyCredit > 0)
+          AmountRow(l10n.familyCredit, -quarter.familyCredit),
         AmountRow(
           l10n.szocho,
           quarter.szocho,
-          hint: l10n.baseHint(huf.format(quarter.szochoBase, locale)),
+          hint: baseHint(
+            quarter.szochoBase,
+            tax.monthlySzochoMinimum,
+            atMinimum: quarter.szochoAtMinimum,
+          ),
         ),
-        AmountRow(l10n.localTax, quarter.localTax),
+        if (quarter.szochoCredit > 0)
+          AmountRow(l10n.szochoCredit, -quarter.szochoCredit),
+        // The local tax only when due: its payments and their deadlines.
+        if (quarter.localTaxParts.isNotEmpty)
+          AmountRow(
+            l10n.localTax,
+            quarter.localTax,
+            hint: localTaxPartsText(quarter.localTaxParts, l10n),
+          ),
         if (quarter.chamberFee > 0)
           AmountRow(l10n.chamberFee, quarter.chamberFee),
         AmountRow(l10n.total, quarter.total, strong: true),

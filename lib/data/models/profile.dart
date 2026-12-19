@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../utils/utils.dart';
 import 'db_model.dart';
+import 'entry.dart';
 
 /// A user: name, address and tax identifiers, and what they chose in the
 /// onboarding: personal or sole proprietor finances, and the sole
@@ -25,9 +26,13 @@ class Profile extends Equatable implements DbModel {
     this.vatPeriod = VatPeriod.quarterly,
     this.costRatio = 45,
     this.mainOccupation = true,
+    this.qualifiedActivity = true,
     this.mainCurrency = Currency.huf,
     this.rateSource = RateSource.mnb,
     this.rateSourceReported = false,
+    this.businessStart,
+    this.localTaxRate = 200,
+    this.localTaxMethod = LocalTaxMethod.banded,
   });
 
   /// The cost ratios (költséghányad) of flat-rate taxation in percent:
@@ -76,6 +81,12 @@ class Profile extends Equatable implements DbModel {
   /// business, so the minimum contribution bases apply (flat-rate tax).
   final bool mainOccupation;
 
+  /// The activity needs at least a secondary-level qualification (legalább
+  /// középfokú iskolai végzettség vagy szakképzettség): the minimum
+  /// contribution base is the garantált bérminimum, not the minimálbér
+  /// (since schema 18; true before it, as the calculation was then).
+  final bool qualifiedActivity;
+
   /// The currency the dashboard and the statistics show everything in,
   /// converted at [rateSource]'s rates. Always HUF for a sole proprietor
   /// (the taxes are in forints); a personal user chooses it.
@@ -90,6 +101,17 @@ class Profile extends Equatable implements DbModel {
   /// to NAV (since schema 16); without it (the law's default) the rate of
   /// their own credit institution is typed in.
   final bool rateSourceReported;
+
+  /// The first day of the business (or of its flat-rate taxation, e.g.
+  /// after KATA), if it matters: in its year the revenue limit, the
+  /// minimum contributions and the local tax count from it (since schema
+  /// 19).
+  final DateTime? businessStart;
+
+  /// The local business tax rate of the municipality in basis points (200
+  /// is 2%, the most), and how its base is set (since schema 20).
+  final int localTaxRate;
+  final LocalTaxMethod localTaxMethod;
 
   /// The rates used: [rateSource], but for a sole proprietor only if
   /// [rateSourceReported], otherwise their own bank's typed in (manual).
@@ -137,9 +159,18 @@ class Profile extends Equatable implements DbModel {
     vatPeriod: VatPeriod.values.byName(map['vat_period'] as String),
     costRatio: map['cost_ratio'] as int,
     mainOccupation: map['main_occupation'] == 1,
+    qualifiedActivity: map['qualified_activity'] == 1,
     mainCurrency: Currency.fromCode(map['main_currency'] as String),
     rateSource: RateSource.values.byName(map['rate_source'] as String),
     rateSourceReported: map['rate_source_reported'] == 1,
+    businessStart: switch (map['business_start']) {
+      final String day => DateTime.parse(day),
+      _ => null,
+    },
+    localTaxRate: map['local_tax_rate'] as int,
+    localTaxMethod: LocalTaxMethod.values.byName(
+      map['local_tax_method'] as String,
+    ),
   );
 
   @override
@@ -156,10 +187,31 @@ class Profile extends Equatable implements DbModel {
     'vat_period': vatPeriod.name,
     'cost_ratio': costRatio,
     'main_occupation': mainOccupation ? 1 : 0,
+    'qualified_activity': qualifiedActivity ? 1 : 0,
     'main_currency': mainCurrency.code,
     'rate_source': rateSource.name,
     'rate_source_reported': rateSourceReported ? 1 : 0,
+    'business_start': switch (businessStart) {
+      final day? => Entry.dateText(day),
+      null => null,
+    },
+    'local_tax_rate': localTaxRate,
+    'local_tax_method': localTaxMethod.name,
   };
+
+  /// With [taxNumber] typed in. With EU reporting the EU VAT number
+  /// follows it (offered: [euVatNumberOf]) while it is empty or the one
+  /// the tax number before gave; one typed in otherwise stays.
+  Profile withTaxNumber(String taxNumber) {
+    final follows =
+        euVatNumber.isEmpty || euVatNumber == euVatNumberOf(this.taxNumber);
+    return copyWith(
+      taxNumber: taxNumber,
+      euVatNumber: euReporting && follows
+          ? euVatNumberOf(taxNumber) ?? ''
+          : null,
+    );
+  }
 
   Profile copyWith({
     String? name,
@@ -174,9 +226,13 @@ class Profile extends Equatable implements DbModel {
     VatPeriod? vatPeriod,
     int? costRatio,
     bool? mainOccupation,
+    bool? qualifiedActivity,
     Currency? mainCurrency,
     RateSource? rateSource,
     bool? rateSourceReported,
+    DateTime? Function()? businessStart,
+    int? localTaxRate,
+    LocalTaxMethod? localTaxMethod,
   }) => Profile(
     id: id,
     name: name ?? this.name,
@@ -191,9 +247,13 @@ class Profile extends Equatable implements DbModel {
     vatPeriod: vatPeriod ?? this.vatPeriod,
     costRatio: costRatio ?? this.costRatio,
     mainOccupation: mainOccupation ?? this.mainOccupation,
+    qualifiedActivity: qualifiedActivity ?? this.qualifiedActivity,
     mainCurrency: mainCurrency ?? this.mainCurrency,
     rateSource: rateSource ?? this.rateSource,
     rateSourceReported: rateSourceReported ?? this.rateSourceReported,
+    businessStart: businessStart == null ? this.businessStart : businessStart(),
+    localTaxRate: localTaxRate ?? this.localTaxRate,
+    localTaxMethod: localTaxMethod ?? this.localTaxMethod,
   );
 
   @override
@@ -211,8 +271,12 @@ class Profile extends Equatable implements DbModel {
     vatPeriod,
     costRatio,
     mainOccupation,
+    qualifiedActivity,
     mainCurrency,
     rateSource,
     rateSourceReported,
+    businessStart,
+    localTaxRate,
+    localTaxMethod,
   ];
 }

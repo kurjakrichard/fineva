@@ -30,7 +30,7 @@ class FinanceContent extends StatelessWidget {
         action: FilledButton.icon(
           onPressed: () => showAccountDialog(context),
           icon: const Icon(Icons.add),
-          label: Text(l10n.addAccount),
+          label: Text(l10n.addAccountName(state.profile)),
         ),
       );
     }

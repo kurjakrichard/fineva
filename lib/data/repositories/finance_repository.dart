@@ -63,6 +63,12 @@ abstract class FinanceRepository {
   Future<void> deleteInvoice(Invoice invoice);
 
   /// The user's assets, the newest first.
+  /// [userId]'s saved [TaxMonth]s, by year and month.
+  Future<List<TaxMonth>> getTaxMonths(int userId);
+
+  /// The twelve [months] of [year] of [userId] in place of the saved ones.
+  Future<void> saveTaxYear(int userId, int year, List<TaxMonth> months);
+
   Future<List<Asset>> getAssets(int userId);
   Future<int> saveAsset(Asset asset);
   Future<void> deleteAsset(Asset asset);

@@ -80,6 +80,16 @@ class RateBook {
         );
   }
 
+  /// The days [source] published a rate of [currency] (in its pivot; the
+  /// pivot itself has none), the oldest first.
+  List<DateTime> publishedDays(RateSource source, Currency currency) {
+    final pivot = source.pivot;
+    if (pivot == null || currency == pivot) return const [];
+    final series = _series[(source, currency, pivot)];
+    if (series == null) return const [];
+    return [for (final (day, _) in series) day];
+  }
+
   /// The rate of [source] alone for [date] as the tax rules take it: the
   /// last one published on or before the day (none after it, none of
   /// another source). Null if there is none, or the downloaded ones end

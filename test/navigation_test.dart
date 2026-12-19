@@ -779,6 +779,83 @@ void main() {
     expect(find.text('Not a valid account number or IBAN'), findsOneWidget);
   });
 
+  group("a sole proprietor's entries are named by the record of their "
+      'taxation, the accounts are bank accounts', () {
+    const itemized = Profile(
+      id: 1,
+      name: 'Kiss Anna',
+      userType: UserType.soleProprietor,
+      taxRegime: TaxRegime.itemized,
+      vatStatus: VatStatus.registered,
+      taxNumber: '10773381-2-44',
+    );
+
+    /// The app on a wide screen for [profile], opening each of [items] in
+    /// the menu: its page has the same title.
+    Future<void> openAll(
+      WidgetTester tester,
+      Profile profile,
+      List<String> items,
+    ) async {
+      await pumpApp(
+        tester,
+        width: 1400,
+        state: FinanceState(
+          loaded: true,
+          profiles: [profile],
+          profile: profile,
+          accounts: const [Account(id: 1, userId: 1, name: 'Wallet')],
+        ),
+      );
+      expect(find.text('Entries'), findsNothing);
+      expect(find.text('Accounts'), findsNothing);
+      for (final item in items) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationDrawer),
+            matching: find.text(item),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(title(tester), item);
+      }
+    }
+
+    testWidgets('itemized: the income and cost record', (tester) async {
+      await openAll(tester, itemized, [
+        'Income and cost record',
+        'Bank accounts',
+      ]);
+      expect(find.byTooltip('New bank account'), findsOneWidget);
+    });
+
+    testWidgets('flat-rate: the revenue record', (tester) async {
+      await openAll(tester, itemized.copyWith(taxRegime: TaxRegime.flatRate), [
+        'Revenue record',
+        'Bank accounts',
+      ]);
+    });
+
+    test("in Hungarian; a personal user's stay entries and accounts", () {
+      final hu = lookupAppLocalizations(const Locale('hu'));
+      expect(hu.entriesName(itemized), 'Bevételi és költségnyilvántartás');
+      expect(
+        hu.entriesName(itemized.copyWith(taxRegime: TaxRegime.kata)),
+        'Bevételi nyilvántartás',
+      );
+      expect(hu.accountsName(itemized), 'Bankszámlák');
+      expect(hu.accountName(itemized), 'Bankszámla');
+      expect(hu.addAccountName(itemized), 'Új bankszámla');
+      expect(hu.editAccountName(itemized), 'Bankszámla szerkesztése');
+      expect(hu.accountClosedName(itemized), 'Bankszámla lezárva');
+      expect(hu.closedAccountsName(itemized), 'Lezárt bankszámlák');
+      expect(hu.entriesName(_anna), 'Tételek');
+      expect(hu.accountsName(_anna), 'Számlák');
+      expect(hu.accountName(_anna), 'Számla');
+      expect(hu.closedAccountsName(_anna), 'Lezárt számlák');
+    });
+  });
+
   testWidgets('a tablet has a navigation rail', (tester) async {
     await pumpApp(tester, width: 900);
     expect(find.byType(NavigationRail), findsOneWidget);

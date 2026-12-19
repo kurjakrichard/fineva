@@ -281,10 +281,23 @@ void main() {
     await first.update(EntryCategory.table, housing.copyWith(name: 'Rent'));
     final raw = await first.database;
     await raw.execute('DROP TABLE ${FinanceDatasource.givenCategoriesTable}');
-    // Nor what versions 16 and 17 add (17: a column of the payments).
+    // Nor what versions 16 to 19 add (17: a column of the payments).
     await raw.execute('DROP TABLE ${InvoicePayment.table}');
     await raw.execute(
       'ALTER TABLE ${Profile.table} DROP COLUMN rate_source_reported',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN qualified_activity',
+    );
+    await raw.execute('DROP TABLE ${TaxMonth.table}');
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN business_start',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
     );
     await raw.execute('PRAGMA user_version = 14');
     await first.close();
@@ -357,6 +370,19 @@ void main() {
     await raw.execute(
       'ALTER TABLE ${Profile.table} DROP COLUMN rate_source_reported',
     );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN qualified_activity',
+    );
+    await raw.execute('DROP TABLE ${TaxMonth.table}');
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN business_start',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
+    );
     // Partly paid the version 15 way.
     await raw.update(
       Invoice.table,
@@ -426,6 +452,19 @@ void main() {
     await raw.execute(
       'ALTER TABLE ${InvoicePayment.table} DROP COLUMN record_number',
     );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN qualified_activity',
+    );
+    await raw.execute('DROP TABLE ${TaxMonth.table}');
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN business_start',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
+    );
     await raw.execute('PRAGMA user_version = 16');
     await first.close();
 
@@ -446,6 +485,152 @@ void main() {
       ],
       [1, 2, 3, 1, null],
     );
+    await db.close();
+  });
+
+  test(
+    'version 18: every activity so far needs a secondary-level '
+    'qualification (the garantált bérminimum, as calculated before)',
+    () async {
+      final first = testDb.datasource;
+      await first.insertProfile(
+        const Profile(name: 'EV', userType: UserType.soleProprietor),
+      );
+      final raw = await first.database;
+      await raw.execute(
+        'ALTER TABLE ${Profile.table} DROP COLUMN qualified_activity',
+      );
+      // Nor what version 19 adds.
+      await raw.execute('DROP TABLE ${TaxMonth.table}');
+      await raw.execute(
+        'ALTER TABLE ${Profile.table} DROP COLUMN business_start',
+      );
+      await raw.execute(
+        'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+      );
+      await raw.execute(
+        'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
+      );
+      await raw.execute('PRAGMA user_version = 17');
+      await first.close();
+
+      final db = FinanceDatasource(
+        path: testDb.path,
+        factory: testDatabaseFactory,
+      );
+      expect(await version(db), FinanceDatasource.schemaVersion);
+      final profile = (await db.getAll(Profile.table, Profile.fromMap)).single;
+      expect(profile.qualifiedActivity, isTrue);
+      // Stored as changed.
+      await db.update(
+        Profile.table,
+        profile.copyWith(qualifiedActivity: false),
+      );
+      expect(
+        (await db.getAll(
+          Profile.table,
+          Profile.fromMap,
+        )).single.qualifiedActivity,
+        isFalse,
+      );
+      await db.close();
+    },
+  );
+
+  test('version 19: the months of the flat-rate tax, saved a year at a '
+      'time; no start of the business yet', () async {
+    final first = testDb.datasource;
+    final user = await first.insertProfile(
+      const Profile(name: 'EV', userType: UserType.soleProprietor),
+    );
+    final raw = await first.database;
+    await raw.execute('DROP TABLE ${TaxMonth.table}');
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN business_start',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
+    );
+    await raw.execute('PRAGMA user_version = 18');
+    await first.close();
+
+    final db = FinanceDatasource(
+      path: testDb.path,
+      factory: testDatabaseFactory,
+    );
+    expect(await version(db), FinanceDatasource.schemaVersion);
+    final profile = (await db.getAll(Profile.table, Profile.fromMap)).single;
+    expect(profile.businessStart, isNull);
+    final start = DateTime(2026, 5, 16);
+    await db.update(
+      Profile.table,
+      profile.copyWith(businessStart: () => start),
+    );
+    expect(
+      (await db.getAll(Profile.table, Profile.fromMap)).single.businessStart,
+      start,
+    );
+
+    final repository = FinanceRepositoryImpl(db);
+    final months = [
+      for (var m = 1; m <= 12; m++)
+        TaxMonth(year: 2026, month: m, mainOccupation: m > 6, children: 2),
+    ];
+    await repository.saveTaxYear(user, 2026, months);
+    // Saved again: in place of the year's.
+    await repository.saveTaxYear(user, 2026, [
+      for (final month in months) month.copyWith(under25: true),
+    ]);
+    final saved = await repository.getTaxMonths(user);
+    expect(saved, hasLength(12));
+    expect(saved.map((m) => m.month), [for (var m = 1; m <= 12; m++) m]);
+    expect(saved.every((m) => m.userId == user && m.under25), isTrue);
+    expect(saved.where((m) => m.mainOccupation), hasLength(6));
+    // Not twelve months of the year: refused.
+    await expectLater(
+      repository.saveTaxYear(user, 2026, months.sublist(1)),
+      throwsArgumentError,
+    );
+    await db.close();
+  });
+
+  test('version 20: the local tax at 2%, by the band, as calculated '
+      'before', () async {
+    final first = testDb.datasource;
+    await first.insertProfile(
+      const Profile(name: 'EV', userType: UserType.soleProprietor),
+    );
+    final raw = await first.database;
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_rate',
+    );
+    await raw.execute(
+      'ALTER TABLE ${Profile.table} DROP COLUMN local_tax_method',
+    );
+    await raw.execute('PRAGMA user_version = 19');
+    await first.close();
+
+    final db = FinanceDatasource(
+      path: testDb.path,
+      factory: testDatabaseFactory,
+    );
+    expect(await version(db), FinanceDatasource.schemaVersion);
+    final profile = (await db.getAll(Profile.table, Profile.fromMap)).single;
+    expect(profile.localTaxRate, 200);
+    expect(profile.localTaxMethod, LocalTaxMethod.banded);
+    await db.update(
+      Profile.table,
+      profile.copyWith(
+        localTaxRate: 160,
+        localTaxMethod: LocalTaxMethod.general,
+      ),
+    );
+    final saved = (await db.getAll(Profile.table, Profile.fromMap)).single;
+    expect(saved.localTaxRate, 160);
+    expect(saved.localTaxMethod, LocalTaxMethod.general);
     await db.close();
   });
 }

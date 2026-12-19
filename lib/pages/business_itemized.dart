@@ -178,7 +178,13 @@ class _QuarterCard extends StatelessWidget {
         if (quarter.total > 0) ...[
           const SizedBox(height: 8),
           Text(l10n.toTransfer, style: textTheme.titleSmall),
-          TaxPaymentRow(payment: (kind: TaxKind.szja, amount: quarter.total)),
+          TaxPaymentRow(
+            payment: (
+              kind: TaxKind.szja,
+              amount: quarter.total,
+              deadline: null,
+            ),
+          ),
         ],
       ],
     );

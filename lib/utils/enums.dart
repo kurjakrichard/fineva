@@ -13,6 +13,8 @@ enum Routes {
   invoices(name: 'invoices', path: '/invoices'),
   revenueRecord(name: 'revenueRecord', path: '/revenue-record'),
   flatRate(name: 'flatRate', path: '/flat-rate'),
+  // The details of a year of the flat-rate tax (TaxYearPage).
+  taxYear(name: 'taxYear', path: '/tax-year'),
   invoice(name: 'invoice', path: '/invoice'),
   statistics(name: 'statistics', path: '/statistics'),
   accounts(name: 'accounts', path: '/accounts'),
@@ -20,7 +22,9 @@ enum Routes {
   categories(name: 'categories', path: '/categories'),
   settings(name: 'settings', path: '/settings'),
   profile(name: 'profile', path: '/profile'),
-  rates(name: 'rates', path: '/rates');
+  rates(name: 'rates', path: '/rates'),
+  // The downloaded rates of a currency (RateHistoryPage).
+  rateHistory(name: 'rateHistory', path: '/rate-history');
 
   const Routes({required this.name, required this.path});
 
@@ -48,6 +52,18 @@ enum TaxRegime {
 
   /// KATA: fixed monthly tax of small taxpayers.
   kata,
+}
+
+/// How a sole proprietor's local business tax (helyi iparűzési adó) base is
+/// set. Stored by [name].
+enum LocalTaxMethod {
+  /// Sávos (tételes, Htv. 39/A): a fixed base by the yearly revenue, up to
+  /// 25 million (a retailer's 120 million); paid once a year by 31 May.
+  banded,
+
+  /// Általános: on the revenue (the deductions aren't known here); advances
+  /// on 15 March and 15 September.
+  general,
 }
 
 /// Whether a sole proprietor charges VAT. Stored by [name].

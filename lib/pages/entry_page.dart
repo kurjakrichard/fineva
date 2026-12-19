@@ -448,7 +448,9 @@ class _EntryPageState extends ConsumerState<EntryPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<int>(
                 initialValue: _accountId,
-                decoration: InputDecoration(labelText: l10n.account),
+                decoration: InputDecoration(
+                  labelText: l10n.accountName(state.profile),
+                ),
                 items: [
                   // A closed one only if it's the entry's.
                   for (final account in state.openAccounts(
@@ -688,7 +690,7 @@ class EntryView extends StatelessWidget {
                 children: [
                   detail(
                     Icons.account_balance_wallet_outlined,
-                    l10n.account,
+                    l10n.accountName(state.profile),
                     account == null
                         ? '–'
                         : '${account.name} (${account.currency.code})',

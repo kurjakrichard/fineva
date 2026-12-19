@@ -47,7 +47,7 @@ class FinanceDatasource {
 
   /// Version of the schema. Raising it needs the matching step in
   /// [_upgradeSchema].
-  static const int schemaVersion = 17;
+  static const int schemaVersion = 20;
 
   /// Tables every Fineva database has had since version 1.
   static const List<String> _tables = [
@@ -185,6 +185,9 @@ class FinanceDatasource {
       if (oldVersion < 15) ..._v15,
       if (oldVersion < 16) ..._v16,
       if (oldVersion < 17) ..._v17,
+      if (oldVersion < 18) ..._v18,
+      if (oldVersion < 19) ..._v19,
+      if (oldVersion < 20) ..._v20,
     ];
     for (final sql in steps) {
       await db.execute(sql);
@@ -551,6 +554,48 @@ class FinanceDatasource {
       WHERE pid = ${InvoicePayment.table}.id)''',
   ];
 
+  /// Version 18: whether a sole proprietor's activity needs a
+  /// secondary-level qualification (the minimum contribution base is then
+  /// the garantált bérminimum, otherwise the minimálbér). Yes for everyone
+  /// so far: the calculation used the garantált bérminimum.
+  static const List<String> _v18 = [
+    'ALTER TABLE ${Profile.table} ADD COLUMN qualified_activity INTEGER '
+        'NOT NULL DEFAULT 1',
+  ];
+
+  /// Version 19: a sole proprietor's situation month by month for the
+  /// flat-rate tax ([TaxMonth]: occupation, allowances; a year's twelve
+  /// saved together), and the start of the business (none so far).
+  static const List<String> _v19 = [
+    'ALTER TABLE ${Profile.table} ADD COLUMN business_start TEXT',
+    '''
+    CREATE TABLE ${TaxMonth.table} (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL
+        REFERENCES ${Profile.table}(id) ON DELETE CASCADE,
+      year INTEGER NOT NULL,
+      month INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
+      main_occupation INTEGER NOT NULL DEFAULT 1,
+      children INTEGER NOT NULL DEFAULT 0 CHECK (children >= 0),
+      under25 INTEGER NOT NULL DEFAULT 0,
+      mother INTEGER NOT NULL DEFAULT 0,
+      first_marriage INTEGER NOT NULL DEFAULT 0,
+      severely_disabled INTEGER NOT NULL DEFAULT 0,
+      reduced_capacity INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (user_id, year, month)
+    )''',
+  ];
+
+  /// Version 20: a sole proprietor's local business tax: the
+  /// municipality's rate (2%, the most, so far) and the way of its base
+  /// (the banded one so far, as calculated before).
+  static const List<String> _v20 = [
+    'ALTER TABLE ${Profile.table} ADD COLUMN local_tax_rate INTEGER '
+        'NOT NULL DEFAULT 200',
+    "ALTER TABLE ${Profile.table} ADD COLUMN local_tax_method TEXT "
+        "NOT NULL DEFAULT 'banded'",
+  ];
+
   /// The order of the revenue record (the payments of a user's outgoing
   /// invoices, each year apart): by the day received, then the invoice's
   /// fulfillment and number, then as recorded. The sorszám follows it.
@@ -715,6 +760,30 @@ class FinanceDatasource {
       whereArgs: [id, userId],
     );
     if (count == 0) throw _notTheirs(Entry.table, id, userId);
+  }
+
+  // ---- Flat-rate tax ----
+
+  /// Saves the twelve [months] of [year] of [userId] in place of the ones
+  /// saved before, in one transaction.
+  Future<void> saveTaxYear(int userId, int year, List<TaxMonth> months) async {
+    if ({for (final m in months) m.month}.length != 12 ||
+        months.any((m) => m.year != year)) {
+      throw ArgumentError('The twelve months of $year are needed');
+    }
+    await (await database).transaction((txn) async {
+      await txn.delete(
+        TaxMonth.table,
+        where: 'user_id = ? AND year = ?',
+        whereArgs: [userId, year],
+      );
+      final batch = txn.batch();
+      for (final month in months) {
+        final row = month.copyWith(userId: userId).toMap();
+        batch.insert(TaxMonth.table, row);
+      }
+      await batch.commit(noResult: true);
+    });
   }
 
   // ---- Users ----

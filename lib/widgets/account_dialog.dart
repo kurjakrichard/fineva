@@ -142,7 +142,11 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
           )
         : null;
     return AlertDialog(
-      title: Text(_isNew ? l10n.addAccount : l10n.editAccount),
+      title: Text(
+        _isNew
+            ? l10n.addAccountName(state.profile)
+            : l10n.editAccountName(state.profile),
+      ),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -274,7 +278,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.accountClosed),
+                  title: Text(l10n.accountClosedName(state.profile)),
                   subtitle: Text(l10n.accountClosedText),
                   value: closedDate != null,
                   onChanged: (closed) => setState(

@@ -233,7 +233,7 @@ void main() {
     await enterText(tester, 'EU VAT number', 'HU12345676');
     await tapText(tester, 'Get started');
     expect(
-      find.text("It doesn't match your tax number: HU and its first 8 digits"),
+      find.text('It differs from your tax number: HU and its first 8 digits'),
       findsOneWidget,
     );
     expect(finance.saved, isNull);

@@ -27,6 +27,23 @@ class _FakeFinance extends FinanceNotifier {
     return true;
   }
 
+  @override
+  Future<bool> saveTaxYear(int year, List<TaxMonth> months) async {
+    state = FinanceState(
+      loaded: true,
+      profiles: state.profiles,
+      profile: state.profile,
+      invoices: state.invoices,
+      rates: state.rates,
+      taxMonths: [
+        for (final month in state.taxMonths)
+          if (month.year != year) month,
+        ...months,
+      ],
+    );
+    return true;
+  }
+
   /// A payment moved: (to, payment, from).
   (Invoice, InvoicePayment, Invoice)? moved;
 
@@ -489,7 +506,21 @@ void main() {
 
     await choose('Year summary');
     expect(find.byType(FlatRateSummaryView), findsOneWidget);
-    expect(find.text('Taxes of the year'), findsOneWidget);
+    // The year's details above.
+    expect(find.text("The year's details"), findsOneWidget);
+    expect(find.text('Main occupation all year'), findsOneWidget);
+    expect(find.text('No allowances'), findsOneWidget);
+    // In main occupation: the minimum bases of the contributions.
+    await tester.scrollUntilVisible(
+      find.textContaining('(guaranteed minimum wage)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Taxes of the year'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.scrollUntilVisible(
       find.text('Quarters'),
       200,
@@ -504,12 +535,90 @@ void main() {
 
     await choose('Q3');
     expect(view().quarter, 3);
+    // No revenue: the contributions on the minimum.
+    await tester.scrollUntilVisible(
+      find.textContaining(', the minimum (3 × ').first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining(', the minimum (3 × '), findsNWidgets(2));
 
     // The one shown sent or saved.
     await tester.tap(find.byTooltip('Send or save'));
     await tester.pumpAndSettle();
     expect(find.text('Save as PDF'), findsOneWidget);
     expect(find.text('Save as XLSX'), findsOneWidget);
+  });
+
+  testWidgets("the year's details: the occupation and the allowances, for "
+      'the whole year or by month', (tester) async {
+    await pumpApp(tester, location: Routes.flatRate.path);
+    expect(find.text('Main occupation all year'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details of $_year'), findsOneWidget);
+
+    // Main occupation from June.
+    final occupation = find.ancestor(
+      of: find.text('Occupation'),
+      matching: find.byType(Card),
+    );
+    await tester.tap(
+      find.descendant(of: occupation, matching: find.text('By month')),
+    );
+    await tester.pumpAndSettle();
+    for (final month in ['Jan', 'Feb', 'Mar', 'Apr', 'May']) {
+      await tester.tap(
+        find.descendant(of: occupation, matching: find.text(month)),
+      );
+      await tester.pumpAndSettle();
+    }
+    // Two children all year.
+    Finder card(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(Card));
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Dependent children'),
+      200,
+      scrollable: scrollable,
+    );
+    final two = find.descendant(
+      of: card('Dependent children'),
+      matching: find.text('2'),
+    );
+    await tester.ensureVisible(two);
+    await tester.pumpAndSettle();
+    await tester.tap(two);
+    await tester.pumpAndSettle();
+    // Under 25 all year.
+    await tester.scrollUntilVisible(
+      find.text("Under 25s' allowance"),
+      200,
+      scrollable: scrollable,
+    );
+    final yes = find.descendant(
+      of: card("Under 25s' allowance"),
+      matching: find.text('Yes'),
+    );
+    await tester.ensureVisible(yes);
+    await tester.pumpAndSettle();
+    await tester.tap(yes);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Save'),
+      200,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final months = finance.state.taxMonthsOf(_year);
+    expect(months.map((m) => m.mainOccupation), [
+      for (var m = 1; m <= 12; m++) m >= 6,
+    ]);
+    expect(months.every((m) => m.children == 2 && m.under25), isTrue);
+    expect(find.text('Main occupation in 7 months'), findsOneWidget);
+    expect(find.text("2 children, Under 25s' allowance"), findsOneWidget);
   });
 
   testWidgets("the dashboard's next tax payment opens that quarter", (

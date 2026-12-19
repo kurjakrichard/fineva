@@ -45,6 +45,14 @@ String? parseEuVatNumber(String text) {
   return _isValidBase(base) ? 'HU$base' : null;
 }
 
+/// The EU VAT number [taxNumber] gives (HU and its base number), offered so
+/// that it needn't be typed in; null if [taxNumber] isn't a valid tax
+/// number (see [parseTaxNumber]).
+String? euVatNumberOf(String taxNumber) {
+  final valid = parseTaxNumber(taxNumber);
+  return valid == null ? null : 'HU${taxNumberBase(valid)}';
+}
+
 /// The base number (törzsszám, the first 8 digits) of a tax number as
 /// [parseTaxNumber] returns it.
 String taxNumberBase(String taxNumber) => taxNumber.substring(0, 8);

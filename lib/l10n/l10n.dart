@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/built_in_categories.dart';
 import '../data/models/models.dart';
-import '../providers/business/flat_rate_tax.dart' show TaxKind;
+import '../providers/business/flat_rate_tax.dart' show TaxAllowance, TaxKind;
 import '../utils/utils.dart';
 import 'app_localizations.dart';
 
@@ -59,6 +59,40 @@ extension L10nNames on AppLocalizations {
     VatStatus.registered => vatRegistered,
     VatStatus.exempt => vatExempt,
   };
+
+  /// The name of the entries (the menu item and their page): a sole
+  /// proprietor's are the record their taxation requires, the bevételi és
+  /// költségnyilvántartás of the itemized one, the bevételi nyilvántartás
+  /// of the flat-rate and KATA ones.
+  String entriesName(Profile? profile) => profile?.isSoleProprietor ?? false
+      ? switch (profile!.taxRegime) {
+          TaxRegime.itemized => incomeAndCostRecord,
+          TaxRegime.flatRate || TaxRegime.kata => revenueRecord,
+        }
+      : entries;
+
+  /// The name of the accounts (the menu item and their page): a sole
+  /// proprietor's are bank accounts, not to be taken for their invoices
+  /// (both "számlák" in Hungarian). So are the words below.
+  String accountsName(Profile? profile) =>
+      _bank(profile) ? bankAccounts : accounts;
+
+  String accountName(Profile? profile) =>
+      _bank(profile) ? bankAccountName : account;
+
+  String addAccountName(Profile? profile) =>
+      _bank(profile) ? addBankAccount : addAccount;
+
+  String editAccountName(Profile? profile) =>
+      _bank(profile) ? editBankAccount : editAccount;
+
+  String accountClosedName(Profile? profile) =>
+      _bank(profile) ? bankAccountClosed : accountClosed;
+
+  String closedAccountsName(Profile? profile) =>
+      _bank(profile) ? closedBankAccounts : closedAccounts;
+
+  static bool _bank(Profile? profile) => profile?.isSoleProprietor ?? false;
 
   /// The user's name, or "Unnamed user" for a user from before schema 3.
   String userName(Profile profile) =>
@@ -147,6 +181,14 @@ extension L10nNames on AppLocalizations {
     TaxKind.tb => taxKindTb,
     TaxKind.localTax => taxKindLocalTax,
     TaxKind.chamberFee => taxKindChamberFee,
+  };
+
+  String allowanceName(TaxAllowance allowance) => switch (allowance) {
+    TaxAllowance.mother => allowanceMother,
+    TaxAllowance.under25 => allowanceUnder25,
+    TaxAllowance.personal => allowancePersonal,
+    TaxAllowance.firstMarriage => allowanceFirstMarriage,
+    TaxAllowance.family => allowanceFamily,
   };
 
   String entryTypeName(EntryType type) => switch (type) {

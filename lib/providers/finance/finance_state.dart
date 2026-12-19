@@ -23,6 +23,7 @@ class FinanceState extends Equatable {
     this.balances = const {},
     this.invoices = const [],
     this.assets = const [],
+    this.taxMonths = const [],
     this.rates = const RateBook.empty(),
     this.loaded = false,
     this.error,
@@ -52,6 +53,10 @@ class FinanceState extends Equatable {
   /// The current user's assets (itemized taxation), the newest first.
   final List<Asset> assets;
 
+  /// The current user's saved months for the flat-rate tax (occupation,
+  /// allowances), by year and month; see [taxMonthsOf].
+  final List<TaxMonth> taxMonths;
+
   /// Every exchange rate (shared by the users).
   final RateBook rates;
 
@@ -60,6 +65,10 @@ class FinanceState extends Equatable {
 
   /// Set when the last load failed.
   final String? error;
+
+  /// The twelve months of [year] of the current user ([TaxMonth.ofYear]).
+  List<TaxMonth> taxMonthsOf(int year) =>
+      TaxMonth.ofYear(taxMonths, year, profile ?? const Profile());
 
   Account? account(int id) {
     for (final account in accounts) {
@@ -355,6 +364,7 @@ class FinanceState extends Equatable {
     balances: balances,
     invoices: invoices,
     assets: assets,
+    taxMonths: taxMonths,
     rates: rates,
     loaded: loaded ?? this.loaded,
     error: error,
@@ -370,6 +380,7 @@ class FinanceState extends Equatable {
     balances,
     invoices,
     assets,
+    taxMonths,
     rates,
     loaded,
     error,

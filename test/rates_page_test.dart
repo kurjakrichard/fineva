@@ -35,9 +35,20 @@ class _FakeFinance extends FinanceNotifier {
 /// No network: counts the downloads asked for.
 class _FakeRates extends RatesNotifier {
   int updates = 0;
+  final years = <(RateSource, Currency, int)>[];
 
   @override
   Future<void> update({bool atStart = false}) async => updates++;
+
+  @override
+  Future<bool> downloadYear(
+    RateSource source,
+    Currency currency,
+    int year,
+  ) async {
+    years.add((source, currency, year));
+    return true;
+  }
 }
 
 void main() {
@@ -144,5 +155,107 @@ void main() {
     );
     expect(find.byType(MainCurrencyField), findsNothing);
     expect(find.text('HUF – Hungarian forint'), findsOneWidget);
+  });
+
+  testWidgets("a currency's downloaded rates: a day's as the taxes take it, "
+      "the month's day by day; a year not downloaded", (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({shareLocaleKey: 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    final today = currentDay();
+    final yesterday = today.subtract(const Duration(days: 1));
+    ExchangeRate rate(
+      RateSource source,
+      DateTime day,
+      Currency currency,
+      double rate,
+    ) => ExchangeRate(
+      source: source,
+      date: day,
+      currency: currency,
+      base: source.pivot!,
+      rate: rate,
+    );
+    const profile = Profile(id: 1, name: 'Anna');
+    finance = _FakeFinance(
+      FinanceState(
+        loaded: true,
+        profiles: const [profile],
+        profile: profile,
+        rates: RateBook([
+          rate(RateSource.mnb, yesterday, Currency.eur, 390),
+          rate(RateSource.mnb, today, Currency.eur, 400),
+          // The ECB's: a forint is worth 1/410 EUR.
+          rate(RateSource.ecb, today, Currency.huf, 1 / 410),
+        ]),
+      ),
+    );
+    rates = _FakeRates();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          financeProvider.overrideWith(() => finance),
+          ratesProvider.overrideWith(() => rates),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const RateHistoryPage(currency: Currency.eur),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Today's.
+    expect(find.text('1 EUR = 400.00 Ft'), findsOneWidget);
+    // The month's, the newest first.
+    expect(find.text('400.00 Ft'), findsOneWidget);
+    if (yesterday.month == today.month) {
+      expect(find.text('390.00 Ft'), findsOneWidget);
+    }
+
+    // The ECB's: through the euro.
+    await tester.tap(find.text('ECB'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 EUR = 410.00 Ft'), findsOneWidget);
+
+    // Two months before: nothing; its year can be downloaded (the forint's
+    // too, the ECB gives it in euros).
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Previous'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('No downloaded rates in this month.'), findsOneWidget);
+    final year = DateTime(today.year, today.month - 2).year;
+    await tester.tap(find.text('Download the rates of $year'));
+    await tester.pumpAndSettle();
+    expect(rates.years, [
+      (RateSource.ecb, Currency.eur, year),
+      (RateSource.ecb, Currency.huf, year),
+    ]);
+  });
+
+  test('the days a source published a rate of a currency', () {
+    final book = RateBook([
+      for (final day in [3, 1, 2])
+        ExchangeRate(
+          source: RateSource.mnb,
+          date: DateTime(2026, 11, day),
+          currency: Currency.usd,
+          base: Currency.huf,
+          rate: 350,
+        ),
+    ]);
+    expect(book.publishedDays(RateSource.mnb, Currency.usd), [
+      DateTime(2026, 11, 1),
+      DateTime(2026, 11, 2),
+      DateTime(2026, 11, 3),
+    ]);
+    expect(book.publishedDays(RateSource.ecb, Currency.usd), isEmpty);
+    // The pivot has none.
+    expect(book.publishedDays(RateSource.mnb, Currency.huf), isEmpty);
   });
 }

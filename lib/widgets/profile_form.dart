@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import '../data/data_export.dart';
 import '../l10n/l10n.dart';
 import '../utils/utils.dart';
 import 'choice_card.dart';
+import 'date_field.dart';
 import 'main_currency_field.dart';
 import 'tax_number_field.dart';
 
@@ -68,7 +70,7 @@ class UserTypeChoice extends StatelessWidget {
             requiredText: l10n.taxNumberRequired,
             helperText: l10n.taxNumberHelper,
             onChanged: (taxNumber) =>
-                onChanged(profile.copyWith(taxNumber: taxNumber)),
+                onChanged(profile.withTaxNumber(taxNumber)),
           ),
         ],
       ],
@@ -169,8 +171,8 @@ class UserDataForm extends StatelessWidget {
 }
 
 /// A sole proprietor's taxation, VAT and EU reporting. Put it in a [Form]:
-/// with EU reporting the EU VAT number is required, and must match the tax
-/// number if there is one.
+/// with EU reporting the EU VAT number is required (offered from the tax
+/// number), and must match the tax number if there is one.
 class BusinessProfileForm extends StatelessWidget {
   const BusinessProfileForm({
     super.key,
@@ -212,13 +214,70 @@ class BusinessProfileForm extends StatelessWidget {
               selected: profile.costRatio == ratio,
               onTap: () => onChanged(profile.copyWith(costRatio: ratio)),
             ),
+          // The minimum contribution base (in the months of main
+          // occupation, given with the year's details on the flat-rate
+          // tax): the garantált bérminimum or the minimálbér.
           const SizedBox(height: 8),
           _SwitchCard(
-            title: l10n.mainOccupation,
-            subtitle: l10n.mainOccupationText,
-            value: profile.mainOccupation,
+            title: l10n.qualifiedActivity,
+            subtitle: l10n.qualifiedActivityText,
+            value: profile.qualifiedActivity,
             onChanged: (value) =>
-                onChanged(profile.copyWith(mainOccupation: value)),
+                onChanged(profile.copyWith(qualifiedActivity: value)),
+          ),
+          const SizedBox(height: 12),
+          DateField(
+            label: l10n.businessStart,
+            value: profile.businessStart,
+            optional: true,
+            onChanged: (day) =>
+                onChanged(profile.copyWith(businessStart: () => day)),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              l10n.businessStartText,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          // The local business tax: its way and the municipality's rate.
+          const SizedBox(height: 16),
+          Text(l10n.localTax, style: titleStyle),
+          const SizedBox(height: 8),
+          for (final method in LocalTaxMethod.values)
+            ChoiceCard(
+              title: switch (method) {
+                LocalTaxMethod.banded => l10n.localTaxBanded,
+                LocalTaxMethod.general => l10n.localTaxGeneral,
+              },
+              subtitle: switch (method) {
+                LocalTaxMethod.banded => l10n.localTaxBandedText,
+                LocalTaxMethod.general => l10n.localTaxGeneralText,
+              },
+              selected: profile.localTaxMethod == method,
+              onTap: () => onChanged(profile.copyWith(localTaxMethod: method)),
+            ),
+          const SizedBox(height: 8),
+          TextFormField(
+            initialValue: NumberFormat.decimalPattern(context.localeName)
+                .format(profile.localTaxRate / 100),
+            decoration: InputDecoration(
+              labelText: l10n.localTaxRate,
+              helperText: l10n.localTaxRateHelper,
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            validator: (text) =>
+                _localTaxRate(text) == null ? l10n.localTaxRateError : null,
+            onChanged: (text) {
+              final rate = _localTaxRate(text);
+              if (rate != null) {
+                onChanged(profile.copyWith(localTaxRate: rate));
+              }
+            },
           ),
         ],
         const SizedBox(height: 16),
@@ -259,59 +318,116 @@ class BusinessProfileForm extends StatelessWidget {
           onChanged: (value) => onChanged(
             profile.copyWith(
               euReporting: value,
-              euVatNumber: value ? _suggestedEuVatNumber() : null,
+              // Offered from the tax number if there is none yet.
+              euVatNumber: value && profile.euVatNumber.isEmpty
+                  ? euVatNumberOf(profile.taxNumber)
+                  : null,
             ),
           ),
         ),
         if (profile.euReporting) ...[
           const SizedBox(height: 12),
-          TextFormField(
-            initialValue: profile.euVatNumber,
-            decoration: InputDecoration(
-              labelText: l10n.euVatNumber,
-              hintText: 'HU12345678',
-              helperText: l10n.euVatNumberHelper,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[HUhu\d ]')),
-              LengthLimitingTextInputFormatter(12),
-            ],
-            textInputAction: TextInputAction.done,
-            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-            validator: (text) => _validateEuVatNumber(text ?? '', l10n),
-            onChanged: (text) => onChanged(
-              profile.copyWith(
-                euVatNumber: parseEuVatNumber(text) ?? text.trim(),
-              ),
-            ),
-          ),
+          _EuVatNumberField(profile: profile, onChanged: onChanged),
         ],
       ],
     );
   }
+}
 
-  // The one the tax number gives, if there is no EU VAT number yet.
-  String? _suggestedEuVatNumber() {
-    if (profile.euVatNumber.isNotEmpty) return null;
-    final taxNumber = parseTaxNumber(profile.taxNumber);
-    return taxNumber == null ? null : 'HU${taxNumberBase(taxNumber)}';
+/// The EU VAT number, stored. Offered from the tax number (see
+/// [Profile.withTaxNumber] and the EU reporting switch), so it needn't be
+/// typed in: shown here as it changes; it can be typed over.
+class _EuVatNumberField extends StatefulWidget {
+  const _EuVatNumberField({required this.profile, required this.onChanged});
+
+  final Profile profile;
+  final ValueChanged<Profile> onChanged;
+
+  @override
+  State<_EuVatNumberField> createState() => _EuVatNumberFieldState();
+}
+
+class _EuVatNumberFieldState extends State<_EuVatNumberField> {
+  /// The text of the field.
+  late String _text = widget.profile.euVatNumber;
+
+  /// Raised when the offer changes it: the field is made again with it.
+  /// (Setting a controller's text while building would rebuild the [Form]
+  /// in the middle of it.)
+  int _version = 0;
+
+  // What is typed is stored as this gives it.
+  static String _stored(String text) => parseEuVatNumber(text) ?? text.trim();
+
+  @override
+  void didUpdateWidget(_EuVatNumberField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Changed by the offer, not by typing: shown.
+    final value = widget.profile.euVatNumber;
+    if (value != _stored(_text)) {
+      _text = value;
+      _version++;
+    }
   }
 
-  String? _validateEuVatNumber(String text, AppLocalizations l10n) {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // Another than the tax number's: red with its message at once, not
+    // only when saved (and it can't be saved so).
+    final differs = _differs;
+    return TextFormField(
+      key: ValueKey(_version),
+      initialValue: _text,
+      decoration: InputDecoration(
+        labelText: l10n.euVatNumber,
+        helperText: l10n.euVatNumberHelper,
+      ),
+      style: differs
+          ? TextStyle(color: Theme.of(context).colorScheme.error)
+          : null,
+      forceErrorText: differs ? l10n.euVatNumberMismatch : null,
+      textCapitalization: TextCapitalization.characters,
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'[HUhu\d ]')),
+        LengthLimitingTextInputFormatter(12),
+      ],
+      textInputAction: TextInputAction.done,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+      validator: (text) => _validate(text ?? '', l10n),
+      onChanged: (text) {
+        _text = text;
+        widget.onChanged(widget.profile.copyWith(euVatNumber: _stored(text)));
+      },
+    );
+  }
+
+  /// A valid EU VAT number, but not HU and the base number of the (valid)
+  /// tax number.
+  bool get _differs {
+    final euVatNumber = parseEuVatNumber(widget.profile.euVatNumber);
+    final offered = euVatNumberOf(widget.profile.taxNumber);
+    return euVatNumber != null && offered != null && euVatNumber != offered;
+  }
+
+  // Its difference from the tax number is shown by [_differs].
+  String? _validate(String text, AppLocalizations l10n) {
     if (text.trim().isEmpty) return l10n.euVatNumberRequired;
-    final euVatNumber = parseEuVatNumber(text);
-    if (euVatNumber == null) return l10n.euVatNumberInvalid;
-    final taxNumber = parseTaxNumber(profile.taxNumber);
-    if (taxNumber != null && 'HU${taxNumberBase(taxNumber)}' != euVatNumber) {
-      return l10n.euVatNumberMismatch;
-    }
+    if (parseEuVatNumber(text) == null) return l10n.euVatNumberInvalid;
     return null;
   }
 }
 
 /// A switch with a title and an explanation in an outlined card, like a
 /// [ChoiceCard].
+/// A local business tax rate typed in percent ("2", "1,6") in basis
+/// points; null unless from 0 to 2%.
+int? _localTaxRate(String? text) {
+  final value = double.tryParse((text ?? '').trim().replaceAll(',', '.'));
+  if (value == null || value < 0 || value > 2) return null;
+  return (value * 100).round();
+}
+
 class _SwitchCard extends StatelessWidget {
   const _SwitchCard({
     required this.title,

@@ -39,6 +39,21 @@ void main() {
     });
   });
 
+  group('euVatNumberOf', () {
+    test('offers HU and the base number of a valid tax number', () {
+      expect(euVatNumberOf('10773381-2-44'), 'HU10773381');
+      expect(euVatNumberOf('10773381244'), 'HU10773381');
+      expect(euVatNumberOf('12345676-1-11'), 'HU12345676');
+    });
+
+    test('offers none for an invalid tax number', () {
+      // The base number's check digit would be 6.
+      expect(euVatNumberOf('12345678-1-11'), isNull);
+      expect(euVatNumberOf('1077338'), isNull);
+      expect(euVatNumberOf(''), isNull);
+    });
+  });
+
   group('parseTaxNumber', () {
     test('accepts a number with the right check digit, with or without '
         'dashes', () {

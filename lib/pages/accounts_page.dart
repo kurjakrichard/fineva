@@ -30,10 +30,10 @@ class AccountsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(financeProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.accounts)),
+      appBar: AppBar(title: Text(l10n.accountsName(state.profile))),
       drawer: mainDrawer(context, MainDestination.accounts),
       floatingActionButton: FloatingActionButton(
-        tooltip: l10n.addAccount,
+        tooltip: l10n.addAccountName(state.profile),
         onPressed: () => showAccountDialog(context),
         child: const Icon(Icons.add),
       ),
@@ -55,7 +55,7 @@ class AccountsPage extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text(
-                        l10n.closedAccounts,
+                        l10n.closedAccountsName(state.profile),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),

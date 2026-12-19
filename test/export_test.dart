@@ -224,12 +224,53 @@ void main() {
         '258',
         '10032000-06055912',
         q1.szocho,
+        q1.deadline,
       ]);
       expect(
         transfer.rows.fold(0, (sum, r) => sum + (r.cells[3]! as int)),
         q1.total,
       );
       expect(report.footer.first, 'Határidő: 2026. ápr. 13.');
+      // In main occupation the minimum bases.
+      expect(report.footer[1], contains('(garantált bérminimum)'));
+    });
+
+    test('the allowances and the credits: rows of their own', () {
+      final withAllowances = FlatRateTax(
+        [...huf, euro, _sale('A-4', DateTime(2026, 4, 15), 6000000)],
+        _ev,
+        2026,
+        months: [
+          for (var m = 1; m <= 12; m++)
+            TaxMonth(year: 2026, month: m, under25: true, children: 1),
+        ],
+      );
+      final q2 = withAllowances.quarters[1];
+      expect(q2.allowances, isNotEmpty);
+      final report = flatRateQuarterReport(withAllowances, 2, _ev, l10n);
+      final rows = {
+        for (final row in report.tables.first.rows)
+          row.cells[0]: (row.cells[1], row.cells[2]),
+      };
+      expect(rows['25 év alattiak kedvezménye'], (
+        null,
+        -q2.allowances[TaxAllowance.under25]!,
+      ));
+      expect(rows['SZJA alapja'], (null, q2.szjaBase));
+      expect(rows['SZJA (15%)'], (q2.szjaBase, q2.szja));
+      expect(rows['Családi járulékkedvezmény'], (null, -q2.familyCredit));
+      final summary = flatRateSummaryReport(withAllowances, _ev, l10n);
+      expect(
+        summary.tables.single.rows.map((r) => r.cells[0]),
+        containsAllInOrder([
+          'Adóalap',
+          '25 év alattiak kedvezménye',
+          'SZJA alapja',
+          'SZJA (15%)',
+          'TB-járulék (18,5%)',
+          'Családi járulékkedvezmény',
+        ]),
+      );
     });
 
     test('the summary: a column a quarter and the year', () {

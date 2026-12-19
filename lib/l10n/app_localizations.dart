@@ -929,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @euVatNumberMismatch.
   ///
   /// In en, this message translates to:
-  /// **'It doesn\'t match your tax number: HU and its first 8 digits'**
+  /// **'It differs from your tax number: HU and its first 8 digits'**
   String get euVatNumberMismatch;
 
   /// No description provided for @taxNumberRequired.
@@ -967,18 +967,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retail trade'**
   String get costRatioRetail;
-
-  /// No description provided for @mainOccupation.
-  ///
-  /// In en, this message translates to:
-  /// **'Main occupation'**
-  String get mainOccupation;
-
-  /// No description provided for @mainOccupationText.
-  ///
-  /// In en, this message translates to:
-  /// **'No employment of at least 36 hours a week beside it: the minimum contributions apply'**
-  String get mainOccupationText;
 
   /// No description provided for @vatPeriod.
   ///
@@ -1381,12 +1369,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income record {year}'**
   String incomeRecord(int year);
-
-  /// No description provided for @costRecord.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost record {year}'**
-  String costRecord(int year);
 
   /// No description provided for @grossTotal.
   ///
@@ -2576,6 +2558,48 @@ abstract class AppLocalizations {
   /// **'Revenue record'**
   String get revenueRecord;
 
+  /// No description provided for @incomeAndCostRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and cost record'**
+  String get incomeAndCostRecord;
+
+  /// No description provided for @bankAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank accounts'**
+  String get bankAccounts;
+
+  /// No description provided for @bankAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get bankAccountName;
+
+  /// No description provided for @addBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New bank account'**
+  String get addBankAccount;
+
+  /// No description provided for @editBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bank account'**
+  String get editBankAccount;
+
+  /// No description provided for @bankAccountClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account closed'**
+  String get bankAccountClosed;
+
+  /// No description provided for @closedBankAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed bank accounts'**
+  String get closedBankAccounts;
+
   /// No description provided for @outgoingInvoicesYear.
   ///
   /// In en, this message translates to:
@@ -3001,6 +3025,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tax up to a revenue of {amount} (with this cost ratio).'**
   String taxFreeRevenueNote(String amount);
+
+  /// No description provided for @qualifiedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a secondary qualification'**
+  String get qualifiedActivity;
+
+  /// No description provided for @qualifiedActivityText.
+  ///
+  /// In en, this message translates to:
+  /// **'The activity needs at least a secondary school or vocational qualification: the minimum contribution base is the guaranteed minimum wage, not the minimum wage'**
+  String get qualifiedActivityText;
+
+  /// No description provided for @minimumWageName.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum wage'**
+  String get minimumWageName;
+
+  /// No description provided for @guaranteedMinimumWageName.
+  ///
+  /// In en, this message translates to:
+  /// **'guaranteed minimum wage'**
+  String get guaranteedMinimumWageName;
+
+  /// No description provided for @minimumBaseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Base: {amount}, the minimum (3 × {monthly})'**
+  String minimumBaseHint(String amount, String monthly);
+
+  /// No description provided for @minimumBaseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Main occupation: the TB contribution and the SZOCHO are due on at least {amount} a month ({wage}), also when the income is less.'**
+  String minimumBaseNote(String amount, String wage);
+
+  /// No description provided for @minimumBasesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Main occupation: the TB contribution is due on at least {amount} a month ({wage}), the SZOCHO on at least {szocho} (112.5% of the minimum wage), also when the income is less.'**
+  String minimumBasesNote(String amount, String wage, String szocho);
+
+  /// No description provided for @szjaBase.
+  ///
+  /// In en, this message translates to:
+  /// **'SZJA base'**
+  String get szjaBase;
+
+  /// No description provided for @allowanceMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mothers\' SZJA exemption'**
+  String get allowanceMother;
+
+  /// No description provided for @allowanceUnder25.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 25s\' allowance'**
+  String get allowanceUnder25;
+
+  /// No description provided for @allowancePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal allowance'**
+  String get allowancePersonal;
+
+  /// No description provided for @allowanceFirstMarriage.
+  ///
+  /// In en, this message translates to:
+  /// **'First marriage allowance'**
+  String get allowanceFirstMarriage;
+
+  /// No description provided for @allowanceFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family allowance'**
+  String get allowanceFamily;
+
+  /// No description provided for @reducedCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced work capacity'**
+  String get reducedCapacity;
+
+  /// No description provided for @familyCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Family contribution allowance'**
+  String get familyCredit;
+
+  /// No description provided for @szochoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'SZOCHO allowance'**
+  String get szochoCredit;
+
+  /// No description provided for @minimumBaseHintPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Base: {amount}, the minimum'**
+  String minimumBaseHintPlain(String amount);
+
+  /// No description provided for @yearData.
+  ///
+  /// In en, this message translates to:
+  /// **'The year\'s details'**
+  String get yearData;
+
+  /// No description provided for @yearDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details of {year}'**
+  String yearDataTitle(int year);
+
+  /// No description provided for @yearDataText.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation and allowances month by month: for the whole year, or month by month if they change in it. A new year starts from the last one.'**
+  String get yearDataText;
+
+  /// No description provided for @occupation.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation'**
+  String get occupation;
+
+  /// No description provided for @occupationMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get occupationMain;
+
+  /// No description provided for @occupationSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary'**
+  String get occupationSecondary;
+
+  /// No description provided for @occupationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Main: no employment of at least 36 hours a week beside it, so the contributions have a minimum. Secondary: no minimum.'**
+  String get occupationText;
+
+  /// No description provided for @byMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'By month'**
+  String get byMonth;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @mainMonthsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The months of main occupation:'**
+  String get mainMonthsText;
+
+  /// No description provided for @allowanceMonthsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The months it is due in:'**
+  String get allowanceMonthsText;
+
+  /// No description provided for @children.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependent children'**
+  String get children;
+
+  /// No description provided for @childrenText.
+  ///
+  /// In en, this message translates to:
+  /// **'Children counted for the family allowance; 4 means four or more.'**
+  String get childrenText;
+
+  /// No description provided for @under25Text.
+  ///
+  /// In en, this message translates to:
+  /// **'No SZJA on up to {amount} a month; due last in the month you turn 25.'**
+  String under25Text(String amount);
+
+  /// No description provided for @motherText.
+  ///
+  /// In en, this message translates to:
+  /// **'No SZJA for mothers under 30, or with two, three, four or more children (the age limits as the law says in the year).'**
+  String get motherText;
+
+  /// No description provided for @firstMarriageText.
+  ///
+  /// In en, this message translates to:
+  /// **'5 000 Ft less SZJA a month (a tax base of 33 335 Ft) for 24 months after the wedding; the spouses can share it.'**
+  String get firstMarriageText;
+
+  /// No description provided for @personalAllowanceText.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe disability: the SZJA base is a third of the minimum wage less a month.'**
+  String get personalAllowanceText;
+
+  /// No description provided for @reducedCapacityText.
+  ///
+  /// In en, this message translates to:
+  /// **'No SZOCHO on up to twice the minimum wage a month.'**
+  String get reducedCapacityText;
+
+  /// No description provided for @businessStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the business'**
+  String get businessStart;
+
+  /// No description provided for @businessStartText.
+  ///
+  /// In en, this message translates to:
+  /// **'If it started during the year (or flat-rate taxation, e.g. after KATA): in that year the revenue limit, the minimum contributions and the local tax are for its days.'**
+  String get businessStartText;
+
+  /// No description provided for @noAllowances.
+  ///
+  /// In en, this message translates to:
+  /// **'No allowances'**
+  String get noAllowances;
+
+  /// No description provided for @occupationAllYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{main, select, true{Main occupation} other{Secondary occupation}} all year'**
+  String occupationAllYear(String main);
+
+  /// No description provided for @occupationMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Main occupation in {count} months'**
+  String occupationMonths(int count);
+
+  /// No description provided for @childrenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 child} other{{count} children}}'**
+  String childrenCount(int count);
+
+  /// No description provided for @partYearNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Started on {date}: the revenue limit, the minimum contributions and the local tax are for the days since.'**
+  String partYearNote(String date);
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @localTaxBanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Banded (fixed base)'**
+  String get localTaxBanded;
+
+  /// No description provided for @localTaxBandedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to a yearly revenue of 25 million Ft (a retailer\'s 120 million) a fixed base by the revenue: 2.5, 6 or 8.5 million Ft. To be chosen by 31 May of the year, it stays until revoked; paid once a year by 31 May (an advance equal to the tax of the year before). No exemptions or allowances with it.'**
+  String get localTaxBandedText;
+
+  /// No description provided for @localTaxGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get localTaxGeneral;
+
+  /// No description provided for @localTaxGeneralText.
+  ///
+  /// In en, this message translates to:
+  /// **'On the revenue (the deductions, e.g. materials, the cost of goods sold, subcontractors, aren\'t known here). Advances on 15 March and 15 September, half of the tax of the year before each; the balance by 31 May of the next year.'**
+  String get localTaxGeneralText;
+
+  /// No description provided for @localTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'The municipality\'s rate (%)'**
+  String get localTaxRate;
+
+  /// No description provided for @localTaxRateHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 2%, e.g. 2 or 1.6'**
+  String get localTaxRateHelper;
+
+  /// No description provided for @localTaxRateError.
+  ///
+  /// In en, this message translates to:
+  /// **'A number from 0 to 2'**
+  String get localTaxRateError;
+
+  /// No description provided for @localTaxAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance for {year}, {date}'**
+  String localTaxAdvance(int year, String date);
+
+  /// No description provided for @localTaxBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance of {year}, {date}'**
+  String localTaxBalance(int year, String date);
+
+  /// No description provided for @localTaxYearBanded.
+  ///
+  /// In en, this message translates to:
+  /// **'The local business tax of {year}: {amount} (banded, base {base}, {rate}).'**
+  String localTaxYearBanded(int year, String amount, String base, String rate);
+
+  /// No description provided for @localTaxYearGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'The local business tax of {year}: {amount} (on the revenue, {rate}).'**
+  String localTaxYearGeneral(int year, String amount, String rate);
+
+  /// No description provided for @taxYearProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts of {year} follow the decisions not yet published (the minimum wage decree, the tax laws): to be checked.'**
+  String taxYearProvisional(int year);
+
+  /// No description provided for @rateHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded rates'**
+  String get rateHistory;
+
+  /// No description provided for @rateHistoryText.
+  ///
+  /// In en, this message translates to:
+  /// **'A currency\'s MNB or ECB rates day by day'**
+  String get rateHistoryText;
+
+  /// No description provided for @rateOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate for a day'**
+  String get rateOfDay;
+
+  /// No description provided for @ratePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {date} ({source})'**
+  String ratePublished(String date, String source);
+
+  /// No description provided for @noRateForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloaded rate for this day.'**
+  String get noRateForDay;
+
+  /// No description provided for @noRatesInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloaded rates in this month.'**
+  String get noRatesInMonth;
+
+  /// No description provided for @downloadYearRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the rates of {year}'**
+  String downloadYearRates(int year);
 }
 
 class _AppLocalizationsDelegate

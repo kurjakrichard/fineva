@@ -495,7 +495,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get euVatNumberMismatch =>
-      'Nem egyezik az adószámoddal: HU és az első 8 számjegye';
+      'Eltér az adószámodtól: HU és az első 8 számjegye';
 
   @override
   String get taxNumberRequired =>
@@ -515,13 +515,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get costRatioRetail => 'Kiskereskedelem';
-
-  @override
-  String get mainOccupation => 'Főfoglalkozású';
-
-  @override
-  String get mainOccupationText =>
-      'Nincs mellette legalább heti 36 órás munkaviszonyod: járulékminimumot fizetsz';
 
   @override
   String get vatPeriod => 'Áfabevallás';
@@ -737,11 +730,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String incomeRecord(int year) {
     return 'Bevételi nyilvántartás $year';
-  }
-
-  @override
-  String costRecord(int year) {
-    return 'Költségnyilvántartás $year';
   }
 
   @override
@@ -1456,6 +1444,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get revenueRecord => 'Bevételi nyilvántartás';
 
   @override
+  String get incomeAndCostRecord => 'Bevételi és költségnyilvántartás';
+
+  @override
+  String get bankAccounts => 'Bankszámlák';
+
+  @override
+  String get bankAccountName => 'Bankszámla';
+
+  @override
+  String get addBankAccount => 'Új bankszámla';
+
+  @override
+  String get editBankAccount => 'Bankszámla szerkesztése';
+
+  @override
+  String get bankAccountClosed => 'Bankszámla lezárva';
+
+  @override
+  String get closedBankAccounts => 'Lezárt bankszámlák';
+
+  @override
   String outgoingInvoicesYear(int year) {
     return 'Kimenő számlák $year';
   }
@@ -1719,5 +1728,244 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String taxFreeRevenueNote(String amount) {
     return '$amount bevételig nincs adó (ezzel a költséghányaddal).';
+  }
+
+  @override
+  String get qualifiedActivity => 'Középfokú végzettséget igényel';
+
+  @override
+  String get qualifiedActivityText =>
+      'A tevékenységhez legalább középfokú iskolai végzettség vagy szakképzettség kell: a járulékminimum a garantált bérminimum, nem a minimálbér';
+
+  @override
+  String get minimumWageName => 'minimálbér';
+
+  @override
+  String get guaranteedMinimumWageName => 'garantált bérminimum';
+
+  @override
+  String minimumBaseHint(String amount, String monthly) {
+    return 'Alap: $amount, a minimum (3 × $monthly)';
+  }
+
+  @override
+  String minimumBaseNote(String amount, String wage) {
+    return 'Főfoglalkozásban a TB-járulék és a szocho alapja havonta legalább $amount ($wage), akkor is, ha a jövedelem ennél kevesebb.';
+  }
+
+  @override
+  String minimumBasesNote(String amount, String wage, String szocho) {
+    return 'Főfoglalkozásban a TB-járulék alapja havonta legalább $amount ($wage), a szochóé $szocho (a minimálbér 112,5%-a), akkor is, ha a jövedelem ennél kevesebb.';
+  }
+
+  @override
+  String get szjaBase => 'SZJA alapja';
+
+  @override
+  String get allowanceMother => 'Anyák szja-mentessége';
+
+  @override
+  String get allowanceUnder25 => '25 év alattiak kedvezménye';
+
+  @override
+  String get allowancePersonal => 'Személyi kedvezmény';
+
+  @override
+  String get allowanceFirstMarriage => 'Első házasok kedvezménye';
+
+  @override
+  String get allowanceFamily => 'Családi kedvezmény';
+
+  @override
+  String get reducedCapacity => 'Megváltozott munkaképesség';
+
+  @override
+  String get familyCredit => 'Családi járulékkedvezmény';
+
+  @override
+  String get szochoCredit => 'Szocho-kedvezmény';
+
+  @override
+  String minimumBaseHintPlain(String amount) {
+    return 'Alap: $amount, a minimum';
+  }
+
+  @override
+  String get yearData => 'Az év adatai';
+
+  @override
+  String yearDataTitle(int year) {
+    return '$year adatai';
+  }
+
+  @override
+  String get yearDataText =>
+      'Jogviszony és kedvezmények: egész évre, vagy havonta, ha év közben változnak. Új év az előző év végéből indul.';
+
+  @override
+  String get occupation => 'Jogviszony';
+
+  @override
+  String get occupationMain => 'Főállás';
+
+  @override
+  String get occupationSecondary => 'Mellékállás';
+
+  @override
+  String get occupationText =>
+      'Főállás: nincs mellette legalább heti 36 órás munkaviszonyod, ezért a járulékoknak van minimuma. Mellékállás: nincs minimum.';
+
+  @override
+  String get byMonth => 'Havonta';
+
+  @override
+  String get no => 'Nem';
+
+  @override
+  String get yes => 'Igen';
+
+  @override
+  String get mainMonthsText => 'A főállás hónapjai:';
+
+  @override
+  String get allowanceMonthsText => 'A hónapok, amelyekre jár:';
+
+  @override
+  String get children => 'Eltartott gyerekek';
+
+  @override
+  String get childrenText =>
+      'A családi kedvezményben figyelembe vett eltartottak; a 4 négyet vagy többet jelent.';
+
+  @override
+  String under25Text(String amount) {
+    return 'Havonta legfeljebb $amount jövedelemig nincs SZJA; utoljára abban a hónapban jár, amelyben betöltöd a 25. életévedet.';
+  }
+
+  @override
+  String get motherText =>
+      '30 év alatti, illetve két-, három-, négy- vagy többgyermekes anyaként nincs SZJA (az életkori határok az adott év szabályai szerint).';
+
+  @override
+  String get firstMarriageText =>
+      'Havonta 5 000 Ft-tal kevesebb SZJA (33 335 Ft adóalap) a házasságkötést követő 24 hónapban; a házastársak megoszthatják.';
+
+  @override
+  String get personalAllowanceText =>
+      'Súlyos fogyatékosság: havonta a minimálbér harmadával kisebb az SZJA alapja.';
+
+  @override
+  String get reducedCapacityText =>
+      'Havonta legfeljebb a minimálbér kétszereséig nincs szocho.';
+
+  @override
+  String get businessStart => 'Kezdés napja';
+
+  @override
+  String get businessStartText =>
+      'Ha a vállalkozás (vagy az átalányadózás, pl. KATA után) év közben indult: abban az évben a bevételi határ, a járulékminimum és az iparűzési adó időarányos.';
+
+  @override
+  String get noAllowances => 'Kedvezmény nélkül';
+
+  @override
+  String occupationAllYear(String main) {
+    String _temp0 = intl.Intl.selectLogic(main, {
+      'true': 'Főállás',
+      'other': 'Mellékállás',
+    });
+    return '$_temp0 egész évben';
+  }
+
+  @override
+  String occupationMonths(int count) {
+    return 'Főállás $count hónapban';
+  }
+
+  @override
+  String childrenCount(int count) {
+    return '$count gyerek';
+  }
+
+  @override
+  String partYearNote(String date) {
+    return 'Kezdés: $date; a bevételi határ, a járulékminimum és az iparűzési adó ettől időarányos.';
+  }
+
+  @override
+  String get clear => 'Törlés';
+
+  @override
+  String get localTaxBanded => 'Sávos (tételes)';
+
+  @override
+  String get localTaxBandedText =>
+      'Évi 25 millió Ft bevételig (kiskereskedőnek 120 millióig) a bevételtől függő fix adóalap: 2,5, 6 vagy 8,5 millió Ft. Az év május 31-ig kell választani, visszavonásig érvényes; évente egyszer, május 31-ig fizeted (az előző évi adóval egyező előleget). Adómentesség, kedvezmény nem jár mellé.';
+
+  @override
+  String get localTaxGeneral => 'Általános';
+
+  @override
+  String get localTaxGeneralText =>
+      'A bevétel után (a levonható tételeket, pl. anyagköltség, eladott áruk beszerzési értéke, alvállalkozók, a program nem ismeri). Előleg március 15-én és szeptember 15-én, mindkétszer az előző évi adó fele; a különbözet a következő év május 31-ig.';
+
+  @override
+  String get localTaxRate => 'Az önkormányzat adómértéke (%)';
+
+  @override
+  String get localTaxRateHelper => 'Legfeljebb 2%, pl. 2 vagy 1,6';
+
+  @override
+  String get localTaxRateError => '0 és 2 közötti szám';
+
+  @override
+  String localTaxAdvance(int year, String date) {
+    return '$year. évi előleg, $date';
+  }
+
+  @override
+  String localTaxBalance(int year, String date) {
+    return '$year. évi különbözet, $date';
+  }
+
+  @override
+  String localTaxYearBanded(int year, String amount, String base, String rate) {
+    return 'A $year. évi iparűzési adó: $amount (sávos, $base alap, $rate).';
+  }
+
+  @override
+  String localTaxYearGeneral(int year, String amount, String rate) {
+    return 'A $year. évi iparűzési adó: $amount (a bevétel után, $rate).';
+  }
+
+  @override
+  String taxYearProvisional(int year) {
+    return 'A $year. évi összegek a még ki nem hirdetett döntések (minimálbér-rendelet, adótörvények) szerint: ellenőrizendők.';
+  }
+
+  @override
+  String get rateHistory => 'Letöltött árfolyamok';
+
+  @override
+  String get rateHistoryText =>
+      'Egy pénznem MNB- vagy EKB-árfolyamai naponként';
+
+  @override
+  String get rateOfDay => 'Árfolyam egy napra';
+
+  @override
+  String ratePublished(String date, String source) {
+    return 'Közzétéve: $date ($source)';
+  }
+
+  @override
+  String get noRateForDay => 'Erre a napra nincs letöltött árfolyam.';
+
+  @override
+  String get noRatesInMonth => 'Ebben a hónapban nincs letöltött árfolyam.';
+
+  @override
+  String downloadYearRates(int year) {
+    return 'A $year. évi árfolyamok letöltése';
   }
 }

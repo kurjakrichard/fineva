@@ -48,10 +48,10 @@ enum MainDestination {
       profile?.incomingInvoices ?? true ? l10n.invoices : l10n.outgoingInvoices,
     revenueRecord => l10n.revenueRecord,
     flatRate => l10n.taxRegimeFlatRate,
-    entries => l10n.entries,
+    entries => l10n.entriesName(profile),
     business => l10n.business,
     statistics => l10n.statistics,
-    accounts => l10n.accounts,
+    accounts => l10n.accountsName(profile),
     categories => l10n.categories,
     settings => l10n.settings,
   };
@@ -66,7 +66,11 @@ enum MainDestination {
         return destination;
       }
     }
-    final settingsPages = {Routes.profile.path, Routes.rates.path};
+    final settingsPages = {
+      Routes.profile.path,
+      Routes.rates.path,
+      Routes.rateHistory.path,
+    };
     return settingsPages.contains(location) ? settings : null;
   }
 
@@ -176,7 +180,17 @@ class MainMenu extends ConsumerWidget {
           NavigationDrawerDestination(
             icon: Icon(destination.icon),
             selectedIcon: Icon(destination.selectedIcon),
-            label: Text(destination.label(l10n, profile)),
+            // A long name ("Bevételi és költségnyilvántartás") on two lines.
+            label: Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Text(
+                  destination.label(l10n, profile),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
           ),
       ],
     );
@@ -292,7 +306,16 @@ class _MainRail extends ConsumerWidget {
                   NavigationRailDestination(
                     icon: Icon(destination.icon),
                     selectedIcon: Icon(destination.selectedIcon),
-                    label: Text(destination.label(l10n, profile)),
+                    // A long name on two lines, so the rail stays narrow.
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 128),
+                      child: Text(
+                        destination.label(l10n, profile),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
               ],
             ),

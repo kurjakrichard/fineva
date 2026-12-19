@@ -72,7 +72,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         drawer: mainDrawer(context, MainDestination.accounts),
         appBar: AppBar(
           leading: backButton(context),
-          title: Text(l10n.accounts),
+          title: Text(l10n.accountsName(state.profile)),
         ),
         body: state.loaded
             ? Center(child: Text(l10n.accountNotFound))
@@ -360,7 +360,7 @@ class _Header extends StatelessWidget {
               ),
               // Seldom needed: not in the app bar.
               IconButton(
-                tooltip: l10n.editAccount,
+                tooltip: l10n.editAccountName(state.profile),
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined),
               ),

@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
 import '../widgets/widgets.dart';
+import 'business_tabs.dart';
 
 /// The current user's entries, the newest first. The app bar has the search
 /// (its icon opens the field in place of the title) and the filters by
@@ -83,7 +84,7 @@ class _EntriesPageState extends ConsumerState<EntriesPage> {
                 controller: _search,
                 onChanged: (text) => _setFilter(_filter.withText(text)),
               )
-            : Text(l10n.entries),
+            : Text(l10n.entriesName(state.profile)),
         actions: [
           if (_searching)
             IconButton(
@@ -131,6 +132,15 @@ class _EntriesPageState extends ConsumerState<EntriesPage> {
           return MaxWidth(
             child: CustomScrollView(
               slivers: [
+                // A sole proprietor's record: their invoices in total.
+                if (state.profile case final profile?
+                    when profile.isSoleProprietor && !profile.invoicesOnly)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      child: RecordTotalsCard(state: state),
+                    ),
+                  ),
                 if (_filter.isActive)
                   SliverToBoxAdapter(
                     child: ActiveEntryFilters(

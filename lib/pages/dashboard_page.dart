@@ -401,6 +401,7 @@ class _InvoicesOnlyDashboard extends ConsumerWidget {
                     _NextTaxCard(
                       invoices: state.invoices,
                       profile: profile,
+                      months: state.taxMonthsOf,
                       // That quarter of its year.
                       onOpen: (year, quarter) {
                         ref.read(businessYearProvider.notifier).set(year);
@@ -468,11 +469,15 @@ class _NextTaxCard extends StatelessWidget {
   const _NextTaxCard({
     required this.invoices,
     required this.profile,
+    required this.months,
     required this.onOpen,
   });
 
   final List<Invoice> invoices;
   final Profile profile;
+
+  /// The twelve months of a year (occupation, allowances).
+  final List<TaxMonth> Function(int year) months;
 
   /// Opens the quarter of the year.
   final void Function(int year, int quarter) onOpen;
@@ -483,13 +488,19 @@ class _NextTaxCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final today = currentDay();
     var year = today.year - 1;
-    var quarter = FlatRateTax(invoices, profile, year).quarters.last;
+    var quarter = FlatRateTax(
+      invoices,
+      profile,
+      year,
+      months: months(year),
+    ).quarters.last;
     if (today.isAfter(quarter.deadline)) {
       year = today.year;
       quarter = FlatRateTax(
         invoices,
         profile,
         year,
+        months: months(year),
       ).quarters[(today.month - 1) ~/ 3];
     }
     return _Section(

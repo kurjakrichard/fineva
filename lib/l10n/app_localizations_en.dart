@@ -496,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get euVatNumberMismatch =>
-      'It doesn\'t match your tax number: HU and its first 8 digits';
+      'It differs from your tax number: HU and its first 8 digits';
 
   @override
   String get taxNumberRequired =>
@@ -516,13 +516,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costRatioRetail => 'Retail trade';
-
-  @override
-  String get mainOccupation => 'Main occupation';
-
-  @override
-  String get mainOccupationText =>
-      'No employment of at least 36 hours a week beside it: the minimum contributions apply';
 
   @override
   String get vatPeriod => 'VAT return';
@@ -733,11 +726,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String incomeRecord(int year) {
     return 'Income record $year';
-  }
-
-  @override
-  String costRecord(int year) {
-    return 'Cost record $year';
   }
 
   @override
@@ -1456,6 +1444,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revenueRecord => 'Revenue record';
 
   @override
+  String get incomeAndCostRecord => 'Income and cost record';
+
+  @override
+  String get bankAccounts => 'Bank accounts';
+
+  @override
+  String get bankAccountName => 'Bank account';
+
+  @override
+  String get addBankAccount => 'New bank account';
+
+  @override
+  String get editBankAccount => 'Edit bank account';
+
+  @override
+  String get bankAccountClosed => 'Bank account closed';
+
+  @override
+  String get closedBankAccounts => 'Closed bank accounts';
+
+  @override
   String outgoingInvoicesYear(int year) {
     return 'Outgoing invoices $year';
   }
@@ -1717,5 +1726,249 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String taxFreeRevenueNote(String amount) {
     return 'No tax up to a revenue of $amount (with this cost ratio).';
+  }
+
+  @override
+  String get qualifiedActivity => 'Needs a secondary qualification';
+
+  @override
+  String get qualifiedActivityText =>
+      'The activity needs at least a secondary school or vocational qualification: the minimum contribution base is the guaranteed minimum wage, not the minimum wage';
+
+  @override
+  String get minimumWageName => 'minimum wage';
+
+  @override
+  String get guaranteedMinimumWageName => 'guaranteed minimum wage';
+
+  @override
+  String minimumBaseHint(String amount, String monthly) {
+    return 'Base: $amount, the minimum (3 × $monthly)';
+  }
+
+  @override
+  String minimumBaseNote(String amount, String wage) {
+    return 'Main occupation: the TB contribution and the SZOCHO are due on at least $amount a month ($wage), also when the income is less.';
+  }
+
+  @override
+  String minimumBasesNote(String amount, String wage, String szocho) {
+    return 'Main occupation: the TB contribution is due on at least $amount a month ($wage), the SZOCHO on at least $szocho (112.5% of the minimum wage), also when the income is less.';
+  }
+
+  @override
+  String get szjaBase => 'SZJA base';
+
+  @override
+  String get allowanceMother => 'Mothers\' SZJA exemption';
+
+  @override
+  String get allowanceUnder25 => 'Under 25s\' allowance';
+
+  @override
+  String get allowancePersonal => 'Personal allowance';
+
+  @override
+  String get allowanceFirstMarriage => 'First marriage allowance';
+
+  @override
+  String get allowanceFamily => 'Family allowance';
+
+  @override
+  String get reducedCapacity => 'Reduced work capacity';
+
+  @override
+  String get familyCredit => 'Family contribution allowance';
+
+  @override
+  String get szochoCredit => 'SZOCHO allowance';
+
+  @override
+  String minimumBaseHintPlain(String amount) {
+    return 'Base: $amount, the minimum';
+  }
+
+  @override
+  String get yearData => 'The year\'s details';
+
+  @override
+  String yearDataTitle(int year) {
+    return 'Details of $year';
+  }
+
+  @override
+  String get yearDataText =>
+      'Occupation and allowances month by month: for the whole year, or month by month if they change in it. A new year starts from the last one.';
+
+  @override
+  String get occupation => 'Occupation';
+
+  @override
+  String get occupationMain => 'Main';
+
+  @override
+  String get occupationSecondary => 'Secondary';
+
+  @override
+  String get occupationText =>
+      'Main: no employment of at least 36 hours a week beside it, so the contributions have a minimum. Secondary: no minimum.';
+
+  @override
+  String get byMonth => 'By month';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get mainMonthsText => 'The months of main occupation:';
+
+  @override
+  String get allowanceMonthsText => 'The months it is due in:';
+
+  @override
+  String get children => 'Dependent children';
+
+  @override
+  String get childrenText =>
+      'Children counted for the family allowance; 4 means four or more.';
+
+  @override
+  String under25Text(String amount) {
+    return 'No SZJA on up to $amount a month; due last in the month you turn 25.';
+  }
+
+  @override
+  String get motherText =>
+      'No SZJA for mothers under 30, or with two, three, four or more children (the age limits as the law says in the year).';
+
+  @override
+  String get firstMarriageText =>
+      '5 000 Ft less SZJA a month (a tax base of 33 335 Ft) for 24 months after the wedding; the spouses can share it.';
+
+  @override
+  String get personalAllowanceText =>
+      'Severe disability: the SZJA base is a third of the minimum wage less a month.';
+
+  @override
+  String get reducedCapacityText =>
+      'No SZOCHO on up to twice the minimum wage a month.';
+
+  @override
+  String get businessStart => 'Start of the business';
+
+  @override
+  String get businessStartText =>
+      'If it started during the year (or flat-rate taxation, e.g. after KATA): in that year the revenue limit, the minimum contributions and the local tax are for its days.';
+
+  @override
+  String get noAllowances => 'No allowances';
+
+  @override
+  String occupationAllYear(String main) {
+    String _temp0 = intl.Intl.selectLogic(main, {
+      'true': 'Main occupation',
+      'other': 'Secondary occupation',
+    });
+    return '$_temp0 all year';
+  }
+
+  @override
+  String occupationMonths(int count) {
+    return 'Main occupation in $count months';
+  }
+
+  @override
+  String childrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count children',
+      one: '1 child',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partYearNote(String date) {
+    return 'Started on $date: the revenue limit, the minimum contributions and the local tax are for the days since.';
+  }
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get localTaxBanded => 'Banded (fixed base)';
+
+  @override
+  String get localTaxBandedText =>
+      'Up to a yearly revenue of 25 million Ft (a retailer\'s 120 million) a fixed base by the revenue: 2.5, 6 or 8.5 million Ft. To be chosen by 31 May of the year, it stays until revoked; paid once a year by 31 May (an advance equal to the tax of the year before). No exemptions or allowances with it.';
+
+  @override
+  String get localTaxGeneral => 'General';
+
+  @override
+  String get localTaxGeneralText =>
+      'On the revenue (the deductions, e.g. materials, the cost of goods sold, subcontractors, aren\'t known here). Advances on 15 March and 15 September, half of the tax of the year before each; the balance by 31 May of the next year.';
+
+  @override
+  String get localTaxRate => 'The municipality\'s rate (%)';
+
+  @override
+  String get localTaxRateHelper => 'At most 2%, e.g. 2 or 1.6';
+
+  @override
+  String get localTaxRateError => 'A number from 0 to 2';
+
+  @override
+  String localTaxAdvance(int year, String date) {
+    return 'Advance for $year, $date';
+  }
+
+  @override
+  String localTaxBalance(int year, String date) {
+    return 'Balance of $year, $date';
+  }
+
+  @override
+  String localTaxYearBanded(int year, String amount, String base, String rate) {
+    return 'The local business tax of $year: $amount (banded, base $base, $rate).';
+  }
+
+  @override
+  String localTaxYearGeneral(int year, String amount, String rate) {
+    return 'The local business tax of $year: $amount (on the revenue, $rate).';
+  }
+
+  @override
+  String taxYearProvisional(int year) {
+    return 'The amounts of $year follow the decisions not yet published (the minimum wage decree, the tax laws): to be checked.';
+  }
+
+  @override
+  String get rateHistory => 'Downloaded rates';
+
+  @override
+  String get rateHistoryText => 'A currency\'s MNB or ECB rates day by day';
+
+  @override
+  String get rateOfDay => 'Rate for a day';
+
+  @override
+  String ratePublished(String date, String source) {
+    return 'Published $date ($source)';
+  }
+
+  @override
+  String get noRateForDay => 'No downloaded rate for this day.';
+
+  @override
+  String get noRatesInMonth => 'No downloaded rates in this month.';
+
+  @override
+  String downloadYearRates(int year) {
+    return 'Download the rates of $year';
   }
 }

@@ -71,6 +71,18 @@ class RatesPage extends ConsumerWidget {
                   Text(l10n.currentRates, style: titleStyle),
                   const SizedBox(height: 8),
                   _CurrentRates(state: state),
+                  const SizedBox(height: 8),
+                  // Every downloaded rate of a currency.
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.history),
+                      title: Text(l10n.rateHistory),
+                      subtitle: Text(l10n.rateHistoryText),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.pushNamed(Routes.rateHistory.name),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   Text(l10n.manualRates, style: titleStyle),
                   const SizedBox(height: 8),
@@ -248,8 +260,11 @@ class _CurrentRates extends StatelessWidget {
               state.rateSource,
             )) {
               final quote? => ListTile(
+                onTap: () =>
+                    context.pushNamed(Routes.rateHistory.name, extra: currency),
+                trailing: const Icon(Icons.chevron_right),
                 title: Text(
-                  '1 ${currency.code} = ${_rateText(quote.rate, main, locale)}',
+                  '1 ${currency.code} = ${rateText(quote.rate, main, locale)}',
                 ),
                 subtitle: Text(
                   '${DateFormat.yMMMd(locale).format(quote.date)} · '
@@ -272,7 +287,7 @@ class _CurrentRates extends StatelessWidget {
 
 /// A rate with at least four significant digits: "373,22 Ft", "2,1431 Ft",
 /// "0,0026 €".
-String _rateText(double rate, Currency currency, String locale) {
+String rateText(double rate, Currency currency, String locale) {
   final digits = rate >= 100
       ? 2
       : rate >= 1
@@ -309,7 +324,7 @@ class _ManualRates extends ConsumerWidget {
                   ListTile(
                     title: Text(
                       '1 ${rate.currency.code} = '
-                      '${_rateText(rate.rate, rate.base, locale)}',
+                      '${rateText(rate.rate, rate.base, locale)}',
                     ),
                     subtitle: Text(DateFormat.yMMMd(locale).format(rate.date)),
                     trailing: IconButton(

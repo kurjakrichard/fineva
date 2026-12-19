@@ -45,7 +45,11 @@ const _ev = Profile(
 void main() {
   late _FakeFinance finance;
 
-  Future<void> pumpApp(WidgetTester tester, {Profile profile = _ev}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Profile profile = _ev,
+    String? location,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -82,7 +86,7 @@ void main() {
     );
     final router = GoRouter(
       navigatorKey: navigationKey,
-      initialLocation: Routes.business.path,
+      initialLocation: location ?? Routes.business.path,
       routes: appRoutes,
     );
     addTearDown(router.dispose);
@@ -160,7 +164,51 @@ void main() {
       ),
     );
     expect(find.byType(TabBar), findsNothing);
+    // The totals and the limit are on the record, not with the invoices.
+    expect(find.text('Gross total'), findsNothing);
+    expect(find.text('KATA revenue'), findsNothing);
+  });
+
+  testWidgets('KATA: the revenue record has the invoices in total, with the '
+      'revenue limit', (tester) async {
+    await pumpApp(
+      tester,
+      profile: _ev.copyWith(
+        taxRegime: TaxRegime.kata,
+        vatStatus: VatStatus.exempt,
+      ),
+      location: Routes.entries.path,
+    );
+    expect(find.text('Revenue record'), findsWidgets);
+    expect(find.text('Gross total'), findsOneWidget);
     expect(find.text('KATA revenue'), findsOneWidget);
+    expect(find.text('Costs'), findsNothing);
+  });
+
+  testWidgets('itemized: the income and cost record has the revenue and the '
+      "costs in total, of the business page's year", (tester) async {
+    await pumpApp(
+      tester,
+      profile: _ev.copyWith(taxRegime: TaxRegime.itemized),
+      location: Routes.entries.path,
+    );
+    expect(find.text('Revenue'), findsOneWidget);
+    expect(find.text('Costs'), findsOneWidget);
+    expect(find.text('Gross total'), findsNWidgets(2));
+    final gross = Currency.huf.format(1270000, 'en');
+    expect(find.text(gross), findsOneWidget);
+    expect(find.text('${DateTime.now().year}'), findsOneWidget);
+
+    // The year before: shared with the business page.
+    await tester.tap(find.byTooltip('Previous year'));
+    await tester.pumpAndSettle();
+    expect(find.text('${DateTime.now().year - 1}'), findsOneWidget);
+    expect(find.text(gross), findsNothing);
+    GoRouter.of(tester.element(find.byType(Scaffold).last))
+        .go(Routes.business.path);
+    await tester.pumpAndSettle();
+    expect(find.text('${DateTime.now().year - 1}'), findsOneWidget);
+    expect(find.text('Gross total'), findsNothing);
   });
 
   testWidgets('a new EU invoice offers the EU VAT codes and is saved', (

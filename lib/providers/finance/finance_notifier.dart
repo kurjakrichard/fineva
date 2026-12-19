@@ -44,6 +44,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
         balances,
         invoices,
         assets,
+        taxMonths,
       ) = await (
         _repository.getAccounts(userId),
         _repository.getCategories(userId),
@@ -51,6 +52,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
         _repository.getAccountBalances(userId),
         _repository.getInvoices(userId),
         _repository.getAssets(userId),
+        _repository.getTaxMonths(userId),
       ).wait;
       state = FinanceState(
         profiles: profiles,
@@ -61,6 +63,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
         balances: balances,
         invoices: invoices,
         assets: assets,
+        taxMonths: taxMonths,
         rates: rates,
         loaded: true,
       );
@@ -234,6 +237,11 @@ class FinanceNotifier extends Notifier<FinanceState> {
   Future<bool> deleteInvoice(Invoice invoice) => _write(
     () => _repository.deleteInvoice(invoice.copyWith(userId: _userId)),
   );
+
+  /// The twelve [months] of [year] (occupation, allowances) of the current
+  /// user.
+  Future<bool> saveTaxYear(int year, List<TaxMonth> months) =>
+      _write(() => _repository.saveTaxYear(_userId, year, months));
 
   Future<bool> saveAsset(Asset asset) =>
       _write(() => _repository.saveAsset(asset.copyWith(userId: _userId)));

@@ -285,7 +285,9 @@ class _EntryFilterSheetState extends State<EntryFilterSheet> {
                 DropdownButtonFormField<int?>(
                   key: ValueKey(('account', _filter.accountId)),
                   initialValue: _filter.accountId,
-                  decoration: InputDecoration(labelText: l10n.account),
+                  decoration: InputDecoration(
+                    labelText: l10n.accountName(state.profile),
+                  ),
                   items: [
                     DropdownMenuItem(value: null, child: Text(l10n.filterAll)),
                     for (final a in state.accounts)

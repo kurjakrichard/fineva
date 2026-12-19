@@ -333,6 +333,7 @@ class FlatRateTaxPage extends ConsumerWidget {
       profile: profile,
       invoices: state.invoices,
       year: year,
+      months: state.taxMonthsOf(year),
       quarter: quarter,
     );
     return DefaultTabController(

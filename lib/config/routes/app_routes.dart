@@ -100,9 +100,21 @@ final List<RouteBase> appRoutes = [
         builder: InvoicePage.builder,
       ),
       GoRoute(
+        // The year passed as `extra`.
+        name: Routes.taxYear.name,
+        path: Routes.taxYear.path,
+        builder: TaxYearPage.builder,
+      ),
+      GoRoute(
         name: Routes.rates.name,
         path: Routes.rates.path,
         builder: RatesPage.builder,
+      ),
+      GoRoute(
+        // The [Currency] passed as `extra` first.
+        name: Routes.rateHistory.name,
+        path: Routes.rateHistory.path,
+        builder: RateHistoryPage.builder,
       ),
       GoRoute(
         // The current user without `extra`, another or a new one (without id)

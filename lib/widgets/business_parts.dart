@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/l10n.dart';
 import '../providers/providers.dart';
@@ -175,9 +176,12 @@ class TaxPaymentRow extends StatelessWidget {
     final kind = payment.kind;
     final account = kind.account;
     final code = kind.code;
+    final deadline = payment.deadline;
     final details = [
       if (code != null) l10n.taxCode(code),
       account ?? l10n.municipalityAccount,
+      if (deadline != null)
+        l10n.deadline(DateFormat.yMMMd(context.localeName).format(deadline)),
     ].join(' · ');
     return Row(
       children: [
@@ -238,7 +242,7 @@ class YearBar extends ConsumerWidget {
             tooltip: l10n.nextYear,
             constraints: arrow,
             padding: EdgeInsets.zero,
-            onPressed: year < currentDay().year
+            onPressed: year < BusinessYearNotifier.last
                 ? () => notifier.set(year + 1)
                 : null,
             icon: const Icon(Icons.chevron_right),
