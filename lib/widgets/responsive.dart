@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width class of the window. The menu and the page layouts follow it:
 /// a drawer on phones, a navigation rail on tablets and narrow windows, a

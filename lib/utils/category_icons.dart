@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The icons a category can have, by the key stored in the database. Keys,
 /// not code points: a renamed or removed Material icon can't break the
