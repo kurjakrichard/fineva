@@ -40,8 +40,13 @@ class _FakeRates extends RatesNotifier {
   Future<void> update({bool atStart = false}) async => updates++;
 }
 
-const _anna = Profile(id: 1, name: 'Anna');
-const _euro = Account(id: 2, userId: 1, name: 'Euro', currency: Currency.eur);
+const _anna = Profile(id: '1', name: 'Anna');
+const _euro = Account(
+  id: '2',
+  userId: '1',
+  name: 'Euro',
+  currency: Currency.eur,
+);
 
 void main() {
   late _FakeFinance finance;
@@ -60,7 +65,7 @@ void main() {
         profiles: const [_anna],
         profile: _anna,
         accounts: const [
-          Account(id: 1, userId: 1, name: 'Bank'),
+          Account(id: '1', userId: '1', name: 'Bank'),
           _euro,
         ],
         rates: RateBook([

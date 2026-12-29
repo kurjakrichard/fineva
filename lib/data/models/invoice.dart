@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../utils/utils.dart';
+import '../row_ids.dart';
 import 'db_model.dart';
 import 'entry.dart';
 import 'invoice_payment.dart';
@@ -44,11 +45,11 @@ class Invoice extends Equatable implements DbModel {
   static const int rateScale = exchangeRateScale;
 
   @override
-  final int? id;
+  final String? id;
 
   /// The user (sole proprietor) it belongs to. FinanceNotifier sets it when
   /// saving.
-  final int? userId;
+  final String? userId;
   final InvoiceDirection direction;
 
   /// The invoice's own number (bizonylat sorszáma).
@@ -106,14 +107,14 @@ class Invoice extends Equatable implements DbModel {
 
   /// The account the payment is booked on (an entry linked to the invoice,
   /// see `invoiceEntries`); null: not booked.
-  final int? paidAccountId;
+  final String? paidAccountId;
 
   /// The exchange rate of the payments for booking them on a forint
   /// account (see [rateScale]); null: [exchangeRate].
   final int? paidExchangeRate;
 
   /// The category of the booked entry.
-  final int? categoryId;
+  final String? categoryId;
 
   /// [gross] - [paidAmount].
   int get openAmount => gross - paidAmount;
@@ -182,8 +183,8 @@ class Invoice extends Equatable implements DbModel {
       text == null ? null : DateTime.parse(text as String);
 
   factory Invoice.fromMap(Map<String, Object?> map) => Invoice(
-    id: map['id'] as int,
-    userId: map['user_id'] as int,
+    id: map['id'] as String,
+    userId: map['user_id'] as String,
     direction: InvoiceDirection.values.byName(map['direction'] as String),
     number: map['number'] as String,
     description: map['description'] as String,
@@ -201,9 +202,9 @@ class Invoice extends Equatable implements DbModel {
     netAmount: map['net_amount'] as int,
     vatCode: VatCode.values.byName(map['vat_code'] as String),
     vatAmount: map['vat_amount'] as int,
-    paidAccountId: map['paid_account_id'] as int?,
+    paidAccountId: map['paid_account_id'] as String?,
     paidExchangeRate: map['paid_exchange_rate'] as int?,
-    categoryId: map['category_id'] as int?,
+    categoryId: map['category_id'] as String?,
   );
 
   @override
@@ -229,13 +230,22 @@ class Invoice extends Equatable implements DbModel {
     'category_id': categoryId,
   };
 
+  /// With an id for each payment that has none: the entries booking it get
+  /// theirs from it (`invoiceEntries`).
+  Invoice withPaymentIds() => copyWith(
+    payments: [
+      for (final payment in payments)
+        payment.id == null ? payment.copyWith(id: RowIds.fresh()) : payment,
+    ],
+  );
+
   /// A copy with the given fields; [paidAccountId] and [categoryId] give
   /// the new value (null too).
   Invoice copyWith({
-    int? userId,
+    String? userId,
     List<InvoicePayment>? payments,
-    int? Function()? paidAccountId,
-    int? Function()? categoryId,
+    String? Function()? paidAccountId,
+    String? Function()? categoryId,
   }) => Invoice(
     id: id,
     userId: userId ?? this.userId,

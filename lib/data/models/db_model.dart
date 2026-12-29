@@ -3,8 +3,9 @@
 /// this; each model also has a `fromMap` factory and a `table` constant.
 abstract interface class DbModel {
   /// Null until the row is inserted.
-  int? get id;
+  String? get id;
 
-  /// The row's columns without the id (the database assigns it).
+  /// The row's columns without the id (the datasource assigns it, see
+  /// `RowIds`) and `created_at`.
   Map<String, Object?> toMap();
 }

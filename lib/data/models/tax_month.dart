@@ -28,10 +28,10 @@ class TaxMonth extends Equatable implements DbModel {
   static const int maxChildren = 4;
 
   @override
-  final int? id;
+  final String? id;
 
   /// The user it belongs to. FinanceNotifier sets it when saving.
-  final int? userId;
+  final String? userId;
   final int year;
 
   /// 1-12.
@@ -109,8 +109,8 @@ class TaxMonth extends Equatable implements DbModel {
       !reducedCapacity;
 
   factory TaxMonth.fromMap(Map<String, Object?> map) => TaxMonth(
-    id: map['id'] as int,
-    userId: map['user_id'] as int,
+    id: map['id'] as String,
+    userId: map['user_id'] as String,
     year: map['year'] as int,
     month: map['month'] as int,
     mainOccupation: map['main_occupation'] == 1,
@@ -138,7 +138,7 @@ class TaxMonth extends Equatable implements DbModel {
 
   /// A copy; with [year] or [month] it is another month, without the id.
   TaxMonth copyWith({
-    int? userId,
+    String? userId,
     int? year,
     int? month,
     bool? mainOccupation,

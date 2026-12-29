@@ -90,8 +90,8 @@ class _InvoicePageState extends ConsumerState<InvoicePage> {
   bool _downloadFailed = false;
 
   /// Where the payment is booked; null: not booked.
-  int? _paidAccountId;
-  int? _categoryId;
+  String? _paidAccountId;
+  String? _categoryId;
   bool _saving = false;
 
   bool get _isNew => widget.invoice == null;
@@ -401,6 +401,7 @@ class _InvoicePageState extends ConsumerState<InvoicePage> {
       showMessage(context, l10n.paymentsTooMuch);
       return;
     }
+    if (!await _stillSame() || !mounted) return;
     setState(() => _saving = true);
     final ok = await ref.read(financeProvider.notifier).saveInvoice(invoice);
     if (!mounted) return;
@@ -410,6 +411,31 @@ class _InvoicePageState extends ConsumerState<InvoicePage> {
       setState(() => _saving = false);
       showMessage(context, l10n.saveError);
     }
+  }
+
+  /// False if another device changed or deleted the invoice since it was
+  /// opened, and the user doesn't save over that (over a payment recorded
+  /// there, too).
+  Future<bool> _stillSame() async {
+    final opened = widget.invoice;
+    if (opened == null) return true;
+    // The sorszám changes with other invoices too.
+    Invoice plain(Invoice invoice) => invoice.copyWith(
+      payments: [
+        for (final p in invoice.payments)
+          InvoicePayment.fromMap({'id': p.id, ...p.toMap()}),
+      ],
+    );
+    final now = ref
+        .read(financeProvider)
+        .invoices
+        .where((i) => i.id == opened.id)
+        .firstOrNull;
+    return confirmChangedMeanwhile(
+      context,
+      opened: plain(opened),
+      now: now == null ? null : plain(now),
+    );
   }
 
   Future<void> _delete() async {
@@ -875,15 +901,15 @@ class _Booking extends StatelessWidget {
 
   final List<Account> accounts;
   final List<EntryCategory> categories;
-  final int? accountId;
-  final int? categoryId;
+  final String? accountId;
+  final String? categoryId;
   final Currency currency;
   final TextEditingController rate;
 
   /// The invoice's own rate, used if [rate] is empty.
   final String rateHint;
-  final ValueChanged<int?> onAccountChanged;
-  final ValueChanged<int?> onCategoryChanged;
+  final ValueChanged<String?> onAccountChanged;
+  final ValueChanged<String?> onCategoryChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -895,7 +921,7 @@ class _Booking extends StatelessWidget {
         Text(l10n.bookingText, style: Theme.of(context).textTheme.bodySmall),
         ResponsiveRow(
           children: [
-            DropdownButtonFormField<int?>(
+            DropdownButtonFormField<String?>(
               key: ValueKey(('account', currency, accountId)),
               initialValue: accounts.any((a) => a.id == accountId)
                   ? accountId
@@ -915,7 +941,7 @@ class _Booking extends StatelessWidget {
               ],
               onChanged: onAccountChanged,
             ),
-            DropdownButtonFormField<int?>(
+            DropdownButtonFormField<String?>(
               key: ValueKey(('category', categoryId, categories.length)),
               initialValue: categories.any((c) => c.id == categoryId)
                   ? categoryId

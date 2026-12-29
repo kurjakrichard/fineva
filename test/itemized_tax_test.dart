@@ -78,14 +78,14 @@ void main() {
         for (final (i, MapEntry(key: column, value: treatment))
             in _columns.entries.indexed)
           EntryCategory(
-            id: i + 1,
+            id: '${i + 1}',
             name: column,
             type: treatment.type!,
             taxTreatment: treatment,
           ),
       ];
       final ids = {
-        for (final (i, column) in _columns.keys.indexed) column: i + 1,
+        for (final (i, column) in _columns.keys.indexed) column: '${i + 1}',
       };
       final entries = <Entry>[];
       final perQuarter = List.filled(4, 0);
@@ -99,7 +99,7 @@ void main() {
         final date = DateTime.parse(map['date']! as String);
         entries.add(
           Entry(
-            accountId: 1,
+            accountId: '1',
             categoryId: ids[column],
             // A negative cost (a refund) is an entry of the other type.
             type: amount >= 0
@@ -122,7 +122,7 @@ void main() {
       final tax = ItemizedTax(
         entries: entries,
         categories: categories,
-        accounts: const [Account(id: 1, name: 'Pénztár')],
+        accounts: const [Account(id: '1', name: 'Pénztár')],
         depreciation: [
           for (final q in expected) value(q, 'depreciation').round(),
         ],
@@ -163,36 +163,37 @@ void main() {
     test('a loss is carried to the next quarter', () {
       const categories = [
         EntryCategory(
-          id: 1,
+          id: '1',
           name: 'Bevétel',
           type: EntryType.income,
           taxTreatment: TaxTreatment.revenue,
         ),
         EntryCategory(
-          id: 2,
+          id: '2',
           name: 'Költség',
           type: EntryType.expense,
           taxTreatment: TaxTreatment.otherCost,
         ),
-        EntryCategory(id: 3, name: 'Magán', type: EntryType.expense),
+        EntryCategory(id: '3', name: 'Magán', type: EntryType.expense),
       ];
-      Entry entry(int category, EntryType type, int amount, int month) => Entry(
-        accountId: 1,
-        categoryId: category,
-        type: type,
-        amount: amount,
-        date: DateTime(2026, month, 10),
-      );
+      Entry entry(String category, EntryType type, int amount, int month) =>
+          Entry(
+            accountId: '1',
+            categoryId: category,
+            type: type,
+            amount: amount,
+            date: DateTime(2026, month, 10),
+          );
       final tax = ItemizedTax(
         entries: [
-          entry(1, EntryType.income, 100000, 1),
-          entry(2, EntryType.expense, 400000, 2),
-          entry(1, EntryType.income, 1000000, 4),
+          entry('1', EntryType.income, 100000, 1),
+          entry('2', EntryType.expense, 400000, 2),
+          entry('1', EntryType.income, 1000000, 4),
           // Not a business entry.
-          entry(3, EntryType.expense, 999999, 5),
+          entry('3', EntryType.expense, 999999, 5),
         ],
         categories: categories,
-        accounts: const [Account(id: 1, name: 'Bank')],
+        accounts: const [Account(id: '1', name: 'Bank')],
         depreciation: const [0, 0, 0, 0],
         year: 2026,
       );
@@ -214,7 +215,7 @@ void main() {
     test('a foreign currency entry needs its exchange rate', () {
       const categories = [
         EntryCategory(
-          id: 1,
+          id: '1',
           name: 'Bevétel',
           type: EntryType.income,
           taxTreatment: TaxTreatment.revenue,
@@ -223,16 +224,16 @@ void main() {
       final tax = ItemizedTax(
         entries: [
           Entry(
-            accountId: 1,
-            categoryId: 1,
+            accountId: '1',
+            categoryId: '1',
             type: EntryType.income,
             amount: 833300, // 8 333.00 EUR
             date: DateTime(2026, 1, 5),
             rate: 386.07,
           ),
           Entry(
-            accountId: 1,
-            categoryId: 1,
+            accountId: '1',
+            categoryId: '1',
             type: EntryType.income,
             amount: 100,
             date: DateTime(2026, 1, 6),
@@ -240,7 +241,7 @@ void main() {
         ],
         categories: categories,
         accounts: const [
-          Account(id: 1, name: 'Bank EUR', currency: Currency.eur),
+          Account(id: '1', name: 'Bank EUR', currency: Currency.eur),
         ],
         depreciation: const [0, 0, 0, 0],
         year: 2026,

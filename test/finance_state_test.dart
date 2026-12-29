@@ -6,35 +6,35 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('periodTotals adds up the period in the main currency; currencies '
       'without a rate are left out', () {
-    Entry entry(int accountId, EntryType type, int amount, DateTime date) =>
+    Entry entry(String accountId, EntryType type, int amount, DateTime date) =>
         Entry(accountId: accountId, type: type, amount: amount, date: date);
 
     final state = FinanceState(
       accounts: const [
-        Account(id: 1, name: 'Cash'),
-        Account(id: 2, name: 'Bank'),
-        Account(id: 3, name: 'Euro', currency: Currency.eur),
-        Account(id: 4, name: 'Dollar', currency: Currency.usd),
+        Account(id: '1', name: 'Cash'),
+        Account(id: '2', name: 'Bank'),
+        Account(id: '3', name: 'Euro', currency: Currency.eur),
+        Account(id: '4', name: 'Dollar', currency: Currency.usd),
       ],
       entries: [
-        entry(1, EntryType.income, 1000, DateTime(2026, 11, 30)),
-        entry(2, EntryType.income, 500, DateTime(2026, 11, 1)),
-        entry(2, EntryType.expense, 300, DateTime(2026, 11, 15)),
+        entry('1', EntryType.income, 1000, DateTime(2026, 11, 30)),
+        entry('2', EntryType.income, 500, DateTime(2026, 11, 1)),
+        entry('2', EntryType.expense, 300, DateTime(2026, 11, 15)),
         // 10 EUR at 400.
-        entry(3, EntryType.expense, 1000, DateTime(2026, 11, 16)),
+        entry('3', EntryType.expense, 1000, DateTime(2026, 11, 16)),
         // No USD rate.
-        entry(4, EntryType.expense, 1000, DateTime(2026, 11, 16)),
+        entry('4', EntryType.expense, 1000, DateTime(2026, 11, 16)),
         // No income: an opening balance.
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 5000,
           date: DateTime(2026, 11, 2),
           opening: true,
         ),
         // Other months.
-        entry(1, EntryType.expense, 99, DateTime(2026, 10, 31)),
-        entry(1, EntryType.expense, 99, DateTime(2025, 11, 15)),
+        entry('1', EntryType.expense, 99, DateTime(2026, 10, 31)),
+        entry('1', EntryType.expense, 99, DateTime(2025, 11, 15)),
       ],
       rates: RateBook([
         ExchangeRate(
@@ -58,31 +58,36 @@ void main() {
 
   test("an account's ledger: by day, the newest first, with the balance at "
       "each day's end", () {
-    const cash = Account(id: 1, name: 'Cash');
-    Entry entry(int id, int account, EntryType type, int amount, int day) =>
-        Entry(
-          id: id,
-          accountId: account,
-          type: type,
-          amount: amount,
-          date: DateTime(2026, 11, day),
-        );
+    const cash = Account(id: '1', name: 'Cash');
+    Entry entry(
+      String id,
+      String account,
+      EntryType type,
+      int amount,
+      int day,
+    ) => Entry(
+      id: id,
+      accountId: account,
+      type: type,
+      amount: amount,
+      date: DateTime(2026, 11, day),
+    );
     final state = FinanceState(
       accounts: const [
         cash,
-        Account(id: 2, name: 'Bank'),
+        Account(id: '2', name: 'Bank'),
       ],
       // The newest first, as loaded.
       entries: [
-        entry(5, 1, EntryType.expense, 50, 20),
-        entry(4, 2, EntryType.income, 999, 20),
-        entry(3, 1, EntryType.expense, 200, 3),
-        entry(2, 1, EntryType.income, 500, 3),
-        entry(1, 1, EntryType.expense, 100, 1),
+        entry('5', '1', EntryType.expense, 50, 20),
+        entry('4', '2', EntryType.income, 999, 20),
+        entry('3', '1', EntryType.expense, 200, 3),
+        entry('2', '1', EntryType.income, 500, 3),
+        entry('1', '1', EntryType.expense, 100, 1),
         // The opening one, the oldest of its day.
         Entry(
-          id: 9,
-          accountId: 1,
+          id: '9',
+          accountId: '1',
           type: EntryType.income,
           amount: 1000,
           date: DateTime(2026, 11),
@@ -94,55 +99,55 @@ void main() {
     expect(days.map((d) => d.day.day), [20, 3, 1]);
     expect(days.map((d) => d.balance), [1150, 1200, 900]);
     // The day's entries, the newest first; the other account's left out.
-    expect(days[1].entries.map((e) => e.id), [3, 2]);
-    expect(days[0].entries.map((e) => e.id), [5]);
-    expect(days[2].entries.map((e) => e.id), [1, 9]);
+    expect(days[1].entries.map((e) => e.id), ['3', '2']);
+    expect(days[0].entries.map((e) => e.id), ['5']);
+    expect(days[2].entries.map((e) => e.id), ['1', '9']);
     // Just after an entry, as on the statement: the opening one first.
-    Entry byId(int id) => state.entries.firstWhere((e) => e.id == id);
-    expect(state.balanceAfter(byId(9)), 1000);
-    expect(state.balanceAfter(byId(1)), 900);
-    expect(state.balanceAfter(byId(2)), 1400);
-    expect(state.balanceAfter(byId(3)), 1200);
-    expect(state.balanceAfter(byId(5)), 1150);
-    expect(state.balanceAfter(byId(4)), 999);
-    expect(state.ledger(const Account(id: 3, name: 'Empty')), isEmpty);
+    Entry byId(String id) => state.entries.firstWhere((e) => e.id == id);
+    expect(state.balanceAfter(byId('9')), 1000);
+    expect(state.balanceAfter(byId('1')), 900);
+    expect(state.balanceAfter(byId('2')), 1400);
+    expect(state.balanceAfter(byId('3')), 1200);
+    expect(state.balanceAfter(byId('5')), 1150);
+    expect(state.balanceAfter(byId('4')), 999);
+    expect(state.ledger(const Account(id: '3', name: 'Empty')), isEmpty);
   });
 
   test('the balances at the end of a day', () {
     final state = FinanceState(
       accounts: const [
-        Account(id: 1, name: 'Cash'),
-        Account(id: 2, name: 'Euro', currency: Currency.eur),
+        Account(id: '1', name: 'Cash'),
+        Account(id: '2', name: 'Euro', currency: Currency.eur),
       ],
       entries: [
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 500,
           date: DateTime(2026, 11, 2),
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.expense,
           amount: 300,
           date: DateTime(2026, 10, 31),
         ),
         Entry(
-          accountId: 2,
+          accountId: '2',
           type: EntryType.income,
           amount: 25,
           date: DateTime(2026, 10, 1),
         ),
         // The openings.
         Entry(
-          accountId: 2,
+          accountId: '2',
           type: EntryType.income,
           amount: 50,
           date: DateTime(2026, 9, 1),
           opening: true,
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 1000,
           date: DateTime(2026, 9, 1),
@@ -150,11 +155,11 @@ void main() {
         ),
       ],
     );
-    expect(state.balancesAt(DateTime(2026, 8, 31)), {1: 0, 2: 0});
-    expect(state.balancesAt(DateTime(2026, 9, 30)), {1: 1000, 2: 50});
+    expect(state.balancesAt(DateTime(2026, 8, 31)), {'1': 0, '2': 0});
+    expect(state.balancesAt(DateTime(2026, 9, 30)), {'1': 1000, '2': 50});
     // The day itself counts.
-    expect(state.balancesAt(DateTime(2026, 10, 31)), {1: 700, 2: 75});
-    expect(state.balancesAt(DateTime(2026, 11, 30)), {1: 1200, 2: 75});
+    expect(state.balancesAt(DateTime(2026, 10, 31)), {'1': 700, '2': 75});
+    expect(state.balancesAt(DateTime(2026, 11, 30)), {'1': 1200, '2': 75});
     // No EUR rate: left out.
     final total = state.totalInMain(
       state.balancesAt(DateTime(2026, 10, 31)),
@@ -167,12 +172,12 @@ void main() {
   test('a personal user sees the personal categories, a sole proprietor the '
       'business ones', () {
     const personal = EntryCategory(
-      id: 1,
+      id: '1',
       name: 'Food',
       type: EntryType.expense,
     );
     const business = EntryCategory(
-      id: 2,
+      id: '2',
       name: 'Business expense',
       type: EntryType.expense,
       scope: CategoryScope.business,
@@ -199,12 +204,12 @@ void main() {
     // 1000 EUR bought at 390 (its own rate); the rate is 400 at the end.
     final state = FinanceState(
       accounts: const [
-        Account(id: 1, name: 'Bank'),
-        Account(id: 2, name: 'Euro', currency: Currency.eur),
+        Account(id: '1', name: 'Bank'),
+        Account(id: '2', name: 'Euro', currency: Currency.eur),
       ],
       entries: [
         Entry(
-          accountId: 2,
+          accountId: '2',
           type: EntryType.income,
           amount: 100000,
           date: DateTime(2026, 11, 10),
@@ -212,13 +217,13 @@ void main() {
           rateSource: RateSource.manual,
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.expense,
           amount: 390000,
           date: DateTime(2026, 11, 10),
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 500000,
           date: DateTime(2026, 10, 1),
@@ -272,25 +277,25 @@ void main() {
       'entries; a closed one is left out where new entries go', () {
     final state = FinanceState(
       accounts: [
-        const Account(id: 1, name: 'Bank'),
-        Account(id: 2, name: 'Old', closedDate: DateTime(2026, 6, 30)),
+        const Account(id: '1', name: 'Bank'),
+        Account(id: '2', name: 'Old', closedDate: DateTime(2026, 6, 30)),
       ],
       entries: [
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.expense,
           amount: 100,
           date: DateTime(2026, 7, 2),
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 100,
           date: DateTime(2026, 6, 1),
         ),
       ],
     );
-    const bank = Account(id: 1, name: 'Bank');
+    const bank = Account(id: '1', name: 'Bank');
     expect(state.closingCheck(bank, DateTime(2026, 6, 30)), (
       balance: 100,
       later: 1,
@@ -300,8 +305,8 @@ void main() {
       later: 0,
     ));
     expect(state.lastEntryDay(bank), DateTime(2026, 7, 2));
-    expect(state.openAccounts().map((a) => a.id), [1]);
+    expect(state.openAccounts().map((a) => a.id), ['1']);
     // An entry's own account is kept.
-    expect(state.openAccounts(keep: 2).map((a) => a.id), [1, 2]);
+    expect(state.openAccounts(keep: '2').map((a) => a.id), ['1', '2']);
   });
 }

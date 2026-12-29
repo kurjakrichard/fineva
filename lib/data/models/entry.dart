@@ -17,6 +17,7 @@ class Entry extends Equatable implements DbModel {
     this.rate,
     this.rateSource,
     this.invoiceId,
+    this.paymentId,
     this.opening = false,
     this.transferId,
   });
@@ -24,11 +25,11 @@ class Entry extends Equatable implements DbModel {
   static const String table = 'entries';
 
   @override
-  final int? id;
-  final int accountId;
+  final String? id;
+  final String accountId;
 
   /// Null: no category (also after its category was deleted).
-  final int? categoryId;
+  final String? categoryId;
   final EntryType type;
 
   /// Always positive, in the smallest unit of the account's currency; [type]
@@ -60,7 +61,11 @@ class Entry extends Equatable implements DbModel {
 
   /// The invoice whose payment this entry books; it is changed and deleted
   /// with the invoice, not by itself.
-  final int? invoiceId;
+  final String? invoiceId;
+
+  /// The payment of [invoiceId] it books: deleted with it, and its id is
+  /// made from it (`RowIds.paymentEntry`).
+  final String? paymentId;
 
   /// The account's opening balance (since schema 11): it counts in the
   /// balances, not in the income and expenses; no category. An account can
@@ -72,7 +77,7 @@ class Entry extends Equatable implements DbModel {
   /// expense on the account it goes from, an income on the one it goes to,
   /// the same worth in the main currency. It counts in the balances, not in
   /// the income and expenses; changed and deleted as one.
-  final int? transferId;
+  final String? transferId;
 
   /// A side of a transfer.
   bool get isTransfer => transferId != null;
@@ -89,9 +94,9 @@ class Entry extends Equatable implements DbModel {
   int get signedAmount => type == EntryType.income ? amount : -amount;
 
   factory Entry.fromMap(Map<String, Object?> map) => Entry(
-    id: map['id'] as int,
-    accountId: map['account_id'] as int,
-    categoryId: map['category_id'] as int?,
+    id: map['id'] as String,
+    accountId: map['account_id'] as String,
+    categoryId: map['category_id'] as String?,
     type: EntryType.values.byName(map['type'] as String),
     amount: map['amount'] as int,
     date: DateTime.parse(map['date'] as String),
@@ -101,9 +106,10 @@ class Entry extends Equatable implements DbModel {
       final String name => RateSource.values.byName(name),
       _ => null,
     },
-    invoiceId: map['invoice_id'] as int?,
+    invoiceId: map['invoice_id'] as String?,
+    paymentId: map['payment_id'] as String?,
     opening: map['opening'] == 1,
-    transferId: map['transfer_id'] as int?,
+    transferId: map['transfer_id'] as String?,
   );
 
   @override
@@ -117,6 +123,7 @@ class Entry extends Equatable implements DbModel {
     'rate': rate,
     'rate_source': rateSource?.name,
     'invoice_id': invoiceId,
+    'payment_id': paymentId,
     'opening': opening ? 1 : 0,
     'transfer_id': transferId,
   };
@@ -133,6 +140,7 @@ class Entry extends Equatable implements DbModel {
     rate: rate,
     rateSource: rateSource,
     invoiceId: invoiceId,
+    paymentId: paymentId,
     opening: opening,
     transferId: transferId,
   );
@@ -156,6 +164,7 @@ class Entry extends Equatable implements DbModel {
     rate,
     rateSource,
     invoiceId,
+    paymentId,
     opening,
     transferId,
   ];

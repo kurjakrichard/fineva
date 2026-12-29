@@ -95,6 +95,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (mounted) context.go(Routes.dashboard.path);
   }
 
+  /// The user's data is on the server already, from another device.
+  Future<void> _useServer() async {
+    final l10n = context.l10n;
+    if (!await switchSyncOn(context, ref) || !mounted) return;
+    if (ref.read(financeProvider).profiles.isEmpty) {
+      showMessage(context, l10n.syncNothingOnServer);
+    } else {
+      context.go(Routes.dashboard.path);
+    }
+  }
+
   Future<void> _finish() async {
     final l10n = context.l10n;
     setState(() => _saving = true);
@@ -129,6 +140,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       selected: _profile.id,
                       onSelected: (user) =>
                           setState(() => _profile = user ?? const Profile()),
+                      onUseServer: ref.watch(syncProvider).mode == SyncMode.off
+                          ? _useServer
+                          : null,
                     ),
                   ),
                   _Step(
@@ -243,15 +257,19 @@ class _Welcome extends StatelessWidget {
     required this.users,
     required this.selected,
     required this.onSelected,
+    required this.onUseServer,
   });
 
   final List<Profile> users;
 
   /// Id of the selected user, null for a new one.
-  final int? selected;
+  final String? selected;
 
   /// Called with null for a new user.
   final ValueChanged<Profile?> onSelected;
+
+  /// For a new device of someone who syncs; null if it syncs already.
+  final VoidCallback? onUseServer;
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +301,14 @@ class _Welcome extends StatelessWidget {
         Text(l10n.language, style: textTheme.titleMedium),
         const SizedBox(height: 8),
         const LanguageChoice(),
+        if (users.isEmpty && onUseServer != null) ...[
+          const SizedBox(height: 32),
+          TextButton.icon(
+            onPressed: onUseServer,
+            icon: const Icon(Icons.cloud_download_outlined),
+            label: Text(l10n.syncOnboarding),
+          ),
+        ],
         if (users.isNotEmpty) ...[
           const SizedBox(height: 32),
           Text(l10n.whoUses, style: textTheme.titleMedium),

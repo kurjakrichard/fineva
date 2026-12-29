@@ -24,10 +24,10 @@ class Asset extends Equatable implements DbModel {
   static const int writeOffAtOnce = 10000;
 
   @override
-  final int? id;
+  final String? id;
 
   /// The user it belongs to. FinanceNotifier sets it when saving.
-  final int? userId;
+  final String? userId;
   final String name;
 
   /// Beszerzés / üzembe helyezés: depreciation runs from this day.
@@ -43,8 +43,8 @@ class Asset extends Equatable implements DbModel {
   final int rate;
 
   factory Asset.fromMap(Map<String, Object?> map) => Asset(
-    id: map['id'] as int,
-    userId: map['user_id'] as int,
+    id: map['id'] as String,
+    userId: map['user_id'] as String,
     name: map['name'] as String,
     purchaseDate: DateTime.parse(map['purchase_date'] as String),
     invoiceNumber: map['invoice_number'] as String,
@@ -64,7 +64,7 @@ class Asset extends Equatable implements DbModel {
     'rate': rate,
   };
 
-  Asset copyWith({int? userId}) => Asset(
+  Asset copyWith({String? userId}) => Asset(
     id: id,
     userId: userId ?? this.userId,
     name: name,

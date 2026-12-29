@@ -1,6 +1,6 @@
 # Fineva: online szinkronizálás, átállási terv
 
-Állapot: terv, kód még nem készült belőle. Készült: 2026-12-29.
+Állapot: az 1–7. szakasz kész. A szerver üzemel, a bejelentkezés és a feltöltés a valódi szerverrel is működik. Második eszközzel, ütközéssel a valódi szerveren, valamint Androidon és Windowson még nincs kipróbálva. Készült: 2026-12-29.
 Alap: Supabase + PowerSync, a `flutter_learning` projektben kipróbálva.
 
 ## 1. Cél és alapelv
@@ -13,6 +13,16 @@ A Fineva szinkron nélkül is teljes értékű, helyi app marad. Az online szink
 - **Lejárat vagy lemondás után** a szinkron leáll, a helyi adatok minden eszközön megmaradnak.
 
 Az árfolyamok letöltése ettől független, előfizetés nélkül is működik. Oda csak dátumok és pénznemkódok mennek.
+
+### Első lépés: teszt üzem
+
+Először **fizetés és előfizetés nélkül** készül el, egy egyszerű kapcsolóval, napi használatú kipróbálásra:
+
+- Beállítások → Adatok → **„Online szinkronizálás (teszt)”**, alapból kikapcsolva. Az első bekapcsolás bejelentkezést kér, és mentést készít.
+- **Ki:** szünetel, a kapcsolat megszűnik. A készülék tovább gyűjti a módosításait.
+- **Be:** onnan folytatja, ahol abbahagyta. Napi ki-be kapcsolásnál így semmi nem vész el, és választani sem kell.
+- Külön gomb: „Leválasztás a szerverről”, ez a végleges kikapcsolás (7. pont).
+- A 6. pont (előfizetés) csak a sikeres teszt után készül el, de a szerver szerkezete már most alkalmas rá.
 
 ## 2. A fő műszaki döntés: valódi táblák („raw tables”)
 
@@ -31,7 +41,24 @@ A bekapcsolás itt három triggert jelent táblánként, a kikapcsolás ezek tö
 Következmények:
 - Az idegen kulcsoknak `DEFERRABLE INITIALLY DEFERRED` módúnak kell lenniük, mert a letöltött sorok sorrendje nem garantált.
 - A szervernek kell garantálnia, hogy ne legyen árva sor, különben a letöltés a készüléken elakad. Ezért a szerveren is kellenek az idegen kulcsok.
-- Ezt a módot a próbaprojekt nem fedte le, ezért az 1. szakasz egy újabb, rövid próba.
+
+**A próba eredménye** (`flutter_learning/test/raw_tables_test.dart`, helyi álszerverrel, Linuxon):
+
+| Kérdés | Eredmény |
+|---|---|
+| Kikapcsolva gyűlik-e feltöltési sor | nem |
+| Meglévő adatok feltöltése bekapcsoláskor | jó, a szülő sorok mennek előbb |
+| Kaszkádolt törlés, kategória törlése | felmegy, a törléssel egy tranzakcióban |
+| Csak helyi oszlop (sorszám) | nem megy fel, a letöltés nem írja felül |
+| Gyermek sor a szülője előtt érkezik | jó |
+| Árva sor a szerveren | **az egész letöltés megáll**, amíg ki nem javítják |
+| Letöltési token nélkül | a helyi sorok megmaradnak, de **a feltöltés tovább megy** |
+| Végleges kikapcsolás, törlés, újra bekapcsolás | a kikapcsolva törölt sor **visszajön** a szerverről |
+| Ugyanaz a befizetés két offline eszközön, új azonosítókkal | **duplán könyvel** (300 a 150 helyett) |
+| Ugyanez rögzített azonosítóval | jó (150) |
+| `VACUUM INTO` mentés, `user_version` | működik, szabadon használható |
+
+Nem fedte le: Android és Windows, valamint a feltöltés egy tranzakcióban a valódi szerveren.
 
 Drift nem kell hozzá: a mostani adatréteg kézzel írt SQL-je megtartható.
 
@@ -57,7 +84,7 @@ A tételek kapnak egy `payment_id` oszlopot is, hogy a befizetés törlésével 
 
 ### 3.2 Beépített kategóriák
 
-A `_giveNewBuiltIns` minden induláskor pótolja a hiányzó kategóriákat. Két eszközön ez kettőzött kategóriákat adna. A fenti azonosítók ezt megoldják.
+A `_giveNewBuiltIns` minden induláskor pótolja a hiányzó kategóriákat. Két eszközön ez kettőzött kategóriákat adna. A fenti azonosítók ezt megoldják. A szerveren a beszúrás (`PUT`) nem írhat felül meglévő kategóriát, különben egy később frissített eszköz visszaállítaná az átnevezettet.
 
 ### 3.3 Bevételi nyilvántartás sorszáma
 
@@ -65,11 +92,11 @@ A `record_number` számított érték, a `renumber` írja. Csak helyi oszlop les
 
 ### 3.4 Sorrend
 
-Hét lekérdezés rendez `id` szerint, ami UUID-val véletlenszerű lenne. Új `created_at` oszlop kell, döntetlennél az `id`. Az átalakításkor a régi `id` sorrendjéből kap értéket, így a mostani sorrend és a sorszámok nem változnak.
+Hét lekérdezés rendez `id` szerint, ami UUID-val véletlenszerű lenne. Új `created_at` oszlop van (egész szám, mikroszekundum 1970 óta, a szerveren `bigint`), döntetlennél az `id`. Az átalakított sorokban a régi `id` áll benne, így azok minden új sor elé kerülnek, a régi sorrendben.
 
 ### 3.5 Árfolyamok
 
-A letöltött MNB- és EKB-árfolyam nyilvános adat, minden eszköz maga tölti le, nem szinkronizáljuk. A **kézzel beírt** árfolyamok külön, szinkronizált táblába kerülnek (`manual_rates`).
+A letöltött MNB- és EKB-árfolyam nyilvános adat, minden eszköz maga tölti le, nem szinkronizáljuk. A **kézzel beírt** árfolyamok külön, szinkronizált táblába kerülnek (`manual_rates`). Ezek azonosítója pénznemből és napból készül, tehát **minden fióknál ugyanaz**: a szerveren az elsődleges kulcs az `owner_id` és az `id` együtt.
 
 ### 3.6 Együtt érvényes szabályok
 
@@ -79,6 +106,8 @@ Két külön-külön helyes módosítás együtt lehet hibás: két részbefizet
 
 ### 4.1 Új helyi séma
 
+A sémát az `AppSchema` (`lib/data/datasource/app_schema.dart`) tartalmazza, 21-es verziótól.
+
 - Minden `id` és `..._id` oszlop szöveges UUID.
 - `created_at` minden szinkronizált táblában.
 - A már nem használt oszlopok kimaradnak (`initial_balance`, `entries.exchange_rate`, `paid_date`, `paid_amount`).
@@ -86,7 +115,7 @@ Két külön-külön helyes módosítás együtt lehet hibás: két részbefizet
 
 ### 4.2 A meglévő adatok átalakítása
 
-A táblák helyben nem építhetők át biztonságosan, mert a törlésük kaszkádolna. Ezért új fájl készül:
+A táblák helyben nem építhetők át biztonságosan, mert a törlésük kaszkádolna. Ezért új fájl készül (`fineva_data.db`), az első indításkor:
 
 1. A régi `fineva.db` felhozása a 20-as sémára, a mostani lépésekkel. Ezek változatlanul megmaradnak.
 2. Új adatbázisfájl létrehozása az új sémával.
@@ -101,7 +130,8 @@ A kiválasztott felhasználó mentett azonosítóját (`SharedPreferences`, most
 - Szinkronizált táblák: `profiles`, `accounts`, `categories`, `given_categories`, `entries`, `transfers`, `invoices`, `invoice_payments`, `assets`, `tax_months`, `manual_rates`.
 - Minden táblában `owner_id uuid default auth.uid()`, erre épül a jogosultság (RLS) és a szinkronszabály. Egy fiókhoz több Fineva-felhasználó tartozhat.
 - Idegen kulcsok az `owner_id`-vel együtt, így idegen sorra nem lehet hivatkozni.
-- `updated_at` és `version` oszlop, szerveroldali triggerrel.
+- A táblák közvetlenül nem írhatók és nem olvashatók: írni csak az `upload_changes` és a `resolve_conflict` függvény tud, olvasni a PowerSync.
+- A szerver nem kaszkádol törléskor. Az eszköz minden törölt sort feltölt; ha marad rá hivatkozó sor, az a másik eszközé, és ütközés lesz belőle. Kivétel a kategória: a tétel kategória nélkül marad.
 - Külön Supabase projekt és PowerSync példány a teszthez és az éleshez, a mostani tanulóprojekttől függetlenül.
 
 ## 5. Szinkron működése
@@ -119,11 +149,13 @@ Mezőnkénti összefésülés pénzügyi sornál veszélyes: a nettó az egyik, 
 | Kategória, számla neve, profil | mezőnként, a később feltöltött marad |
 | Számla (invoice), befizetés, tétel, átvezetés, eszköz, adóhónap | **egész sorként**, verzióellenőrzéssel |
 
-Ha a feltöltött sor elavult verzióra épül, a szerver nem írja felül a másikat, hanem az ütközést egy listára teszi. Az app megmutatja a két változatot, és a felhasználó választ.
+**Döntés: a felhasználó választ.** Verziószám nem kell: az eszköz minden módosítással elküldi a sor korábbi állapotát is. Ha a szerveren már más áll, a szerver a tranzakcióból semmit nem alkalmaz, hanem a `sync_conflicts` táblába teszi, és visszaadja a saját sorait. Az app megmutatja a két változatot. A választott módosítást helyben, teljes sorokként menti, és az a szokásos úton megy fel; a `resolve_conflict` ezután csak leveszi a listáról. (Az „enyém” ága oszloponként írna, így a nettó és az áfa két változatból jöhetne, ezért az app nem használja.) Ha mindkét eszköz ugyanarra módosított, az nem ütközés.
+
+Az ütközés után a PowerSync magától visszaállítja a szerver sorait az eszközön, a következő letöltéssel (`test/sync_test.dart`).
 
 ### 5.3 Elutasított módosítás
 
-A próbaprojekt a véglegesen elutasított módosítást eldobja. Itt ez nem elfogadható: bekerül egy „Nem szinkronizált módosítások” listába, és az app jelzi.
+A próbaprojekt a véglegesen elutasított módosítást eldobja. Itt ez nem elfogadható: a szerver ezt is a `sync_conflicts` táblába teszi (`refused`), és bekerül egy „Nem szinkronizált módosítások” listába, és az app jelzi.
 
 ### 5.4 Folyamatos működés
 
@@ -140,7 +172,7 @@ Az előfizetést a **szerver** ellenőrzi, az app csak megjeleníti. Az appban l
 
 - `subscriptions` tábla: fiók, állapot, lejárat, vásárlás forrása. Csak a szerver írhatja, a felhasználó a sajátját olvashatja.
 - **Letöltés:** a PowerSynchez külön, rövid életű tokent ad egy szerverfüggvény, kizárólag érvényes előfizetéssel. (A próbában a Supabase saját tokenje volt, azt minden bejelentkezett felhasználó megkapja.)
-- **Feltöltés:** a feltöltő függvény is ellenőrzi az előfizetést. A táblák közvetlenül nem írhatók, különben megkerülhető lenne.
+- **Feltöltés:** a feltöltő függvény is ellenőrzi az előfizetést. (A próba igazolta: a letöltési token hiánya a feltöltést nem állítja meg.) A táblák közvetlenül nem írhatók, különben megkerülhető lenne.
 
 **Fontos:** az előfizetést nem szabad a szinkronszabályokban szűrni. Ott a lejárat úgy hatna, mintha a sorok megszűntek volna, és a PowerSync **a készülékről is törölné az adatokat**. A token megtagadása csak a kapcsolatot szünteti meg.
 
@@ -178,6 +210,10 @@ Az első változathoz elég, ha az előfizetést **te kapcsolod be kézzel** a S
 
 Automatikus összefésülés nincs, mert kettőzött számlákat adna.
 
+Ha ugyanaz a felhasználó mindkét oldalon megvan (leválasztás vagy visszaállítás után), csak a szerver adatai választhatók: a két változat keveredne. A helyi mentés megmarad.
+
+Új eszközön a bevezető első oldaláról is be lehet jelentkezni (`Már használom a Finevát egy másik eszközön`).
+
 **Kikapcsolás:** a helyi adat marad, a kapcsolat megszűnik, a triggerek és a feltöltési sor törlődnek. A lejárat ettől eltér, lásd 6.2. Külön lehetőség a szerveren tárolt adatok törlése.
 
 **Másik fiók:** az előző fiók adatai és fel nem töltött módosításai nem kerülhetnek át.
@@ -186,33 +222,44 @@ Automatikus összefésülés nincs, mert kettőzött számlákat adna.
 
 ## 8. Szakaszok
 
-Minden szakasz végén működő app van, és a következő csak a jóváhagyásod után indul.
+A 2–4. szakasz a döntésed szerint egyben készült el, a `main` ágon.
 
 | # | Szakasz | Méret | Szerver kell? |
 |---|---|---|---|
-| 0 | A `material_ui` átállás commitja | kicsi | nem |
-| 1 | Raw tables próba a `flutter_learning`-ben: idegen kulcs, kaszkád, be- és kikapcsolás, feltöltés egy tranzakcióban; Android és Windows is | közepes | a mostani teszt |
-| 2 | Rögzített azonosítók előkészítése: mentés helyben módosítással (3.1), `created_at`, sorrend | közepes | nem |
-| 3 | UUID a modellekben, az adatrétegben és az oldalakon; adatátalakító (4.2) | nagy | nem |
-| 4 | Adatréteg átültetése a PowerSync adatbázisára, hálózat nélkül; mentés és visszaállítás | nagy | nem |
-| 5 | Szerver: séma, jogosultságok, feltöltő függvény, szinkronszabályok | közepes | igen |
-| 6 | Bejelentkezés, be- és kikapcsolás, folyamatos szinkron, állapotjelző; előfizetés kézi engedélyezéssel (6.1, 6.2) | nagy | igen |
-| 7 | Ütközések és elutasított módosítások kezelése | közepes | igen |
-| 8 | Fizetés és automatikus előfizetés-kezelés (6.3) | nagy | igen |
+| 0 | A `material_ui` átállás commitja. **Kész** | kicsi | nem |
+| 1 | Raw tables próba a `flutter_learning`-ben. **Kész** Linuxon, álszerverrel | közepes | nem |
+| 2 | Rögzített azonosítók: mentés helyben módosítással (3.1), `created_at`, sorrend. **Kész** | közepes | nem |
+| 3 | UUID a modellekben, az adatrétegben és az oldalakon; adatátalakító (4.2). **Kész** | nagy | nem |
+| 4 | Adatréteg átültetése a PowerSync adatbázisára, hálózat nélkül; mentés és visszaállítás. **Kész** Linuxon | nagy | nem |
+| 5 | Szerver: séma, jogosultságok, feltöltő függvény, szinkronszabályok. **Kész**, a teszt projekt üzemel | közepes | igen |
+| 6 | Bejelentkezés, **teszt kapcsoló**, folyamatos szinkron, állapotjelző. **Kész** Linuxon, álszerverrel tesztelve; Android és Windows hátravan | nagy | igen |
+| 7 | Ütközések és elutasított módosítások kezelése, ellenőrzés letöltés után, nyitott űrlap védelme. **Kész**, álszerverrel tesztelve | közepes | igen |
+| – | **Napi használat teszt üzemben**, több eszközön | | igen |
+| 8 | Előfizetés és fizetés (6. pont), csak a sikeres teszt után | nagy | igen |
 | 9 | Kiadás előkészítése (10. pont) | közepes | igen |
 
 A 0–4. szakasz szerver és költség nélkül elvégezhető. **A 4. után az app ugyanazt tudja, mint most**, és itt meg lehet állni.
 
 A 3. szakasz mérete: az `int` azonosítók 21 fájlban szerepelnek, a tesztekben kb. 140 helyen.
 
+### Az 5. szakasz üzembe helyezése
+
+1. Új Supabase projekt a Finevának, EU régióban. A tanulóprojekttől külön.
+2. SQL Editor: `supabase/schema.sql`, majd `supabase/powersync.sql`. A jelszót csak a szerkesztőben írd át, a fájlba ne mentsd.
+3. Authentication: e-mailes bejelentkezés bekapcsolva. A saját tesztfiókod létrehozása után az új regisztráció tiltása, mert most minden bejelentkezett fiók szinkronizálhat.
+4. Új PowerSync példány az EU-ban, a `powersync_role` felhasználóval, Supabase hitelesítéssel.
+5. Sync Streams: a `supabase/sync-config.yaml` tartalma, validálás, deploy.
+6. Az appba a Project URL, a publishable key és a PowerSync URL kell. Ezek nyilvánosak. `secret` vagy `service_role` kulcs nem kerülhet az appba.
+
 ## 9. Tesztelés
 
-- A meglévő 236 teszt minden szakasz végén átmegy.
-- Átalakító: minden korábbi sémaverzióról, és a 6 tesztfelhasználóval. Az adóeredményeknek előtte és utána egyezniük kell (`FINEVA_RESULTS`).
+- A teljes tesztsor minden szakasz végén átmegy.
+- Átalakító: minden korábbi sémaverzióról, és a 6 tesztfelhasználóval. Az adóeredmények, tételek, egyenlegek és sorszámok a régi és az új kóddal megegyeztek (2026-12-29).
 - Előfizetés nélkül automatikus teszt ellenőrzi, hogy nincs kapcsolat a szinkronszerverrel, és nem gyűlik feltöltési sor.
 - Lejárat: a szinkron leáll, és **egyetlen helyi sor sem tűnik el**. Előfizetés nélkül a szerver a módosított appot is elutasítja.
 - Két eszköz, offline: ugyanaz a számla, törlés és módosítás, két részbefizetés, átvezetés, új kategória.
 - Feltöltés közbeni megszakadás, lejárt munkamenet, fiókváltás.
+- Szerver: `flutter test tool/server_test.dart` (Podman kell hozzá) eldobható PostgreSQL-lel, két valódi app-adatbázissal mint eszközzel.
 - Jogosultság: két fiók nem látja és nem módosítja egymás sorait.
 
 ## 10. Kiadás előtt
@@ -249,23 +296,21 @@ A PowerSync saját szerveren is futtatható, ez a fix költséget csökkentheti,
 | Dupla könyvelés | rögzített azonosítók, célzott teszt |
 | Lejáratkor eltűnő helyi adatok | az előfizetés a tokennél dől el, nem a szinkronszabályban; külön teszt |
 | Kevés előfizető, veszteséges szolgáltatás | indulás kézi engedélyezéssel, pár ügyféllel |
-| A raw tables nem válik be | az 1. szakasz kideríti, mielőtt a Finevához nyúlunk; tartalék az alapmód külön helyi táblákkal |
+| A raw tables gondot okoz Androidon vagy Windowson | a próbateszt és az app futtatása ott is, az 5. szakasz előtt |
+| Hiba a teszt üzemben, valódi adatokkal | automatikus helyi mentés naponta, amíg a teszt kapcsoló be van kapcsolva |
 | Az app és a szerver sémája eltér | előbb a szerver bővül, a régi app verziója kompatibilis marad; minimális appverzió ellenőrzése |
 | Szolgáltató megszűnése, áremelés | a helyi adatbázis a teljes adat, a szinkron kikapcsolható |
 
 ## 12. Döntések
 
-**Eldőlt (2026-12-29):** a szinkron fizetős kiegészítő, és előfizetéssel folyamatosan működik.
-
-**Nyitott, az 5. szakasz előtt kell:**
-
-1. **Ütközésnél** a felhasználó válasszon (javasolt), vagy maradjon mindig a később feltöltött?
-2. **Bejelentkezés:** elég az e-mail és jelszó, vagy Google-fiók is kell?
-3. **Lejárat után** mennyi ideig maradjon meg a szerveren az adat? (javaslat: 90 nap)
+**Eldőlt (2026-12-29):**
+- A szinkron fizetős kiegészítő lesz, és előfizetéssel folyamatosan működik.
+- Előbb teszt jelleggel készül el, egyszerű ki-be kapcsolóval, napi használatra.
+- Ütközésnél a felhasználó választ (5.2).
+- Bejelentkezés: e-mail és jelszó.
 
 **Nyitott, a 8. szakasz előtt kell:**
 
-4. **Hol árulod** az appot: Google Play, Microsoft Store, saját weboldal?
-5. **Ár,** havi vagy éves előfizetés, legyen-e próbaidőszak?
-
-Az 1–4. szakaszhoz egyik válasz sem szükséges.
+1. **Lejárat után** mennyi ideig maradjon meg a szerveren az adat? (javaslat: 90 nap)
+2. **Hol árulod** az appot: Google Play, Microsoft Store, saját weboldal?
+3. **Ár,** havi vagy éves előfizetés, legyen-e próbaidőszak?

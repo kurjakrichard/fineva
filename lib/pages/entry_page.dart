@@ -57,7 +57,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
   late final TextEditingController _note;
   late final TextEditingController _rate;
   late EntryType _type;
-  int? _accountId;
+  String? _accountId;
 
   /// An opening entry ([Entry.opening]).
   late bool _opening;
@@ -75,7 +75,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     _rate.text = value == null ? '' : rateInput(value);
   }
 
-  int? _categoryId;
+  String? _categoryId;
   late DateTime _date;
   bool _saving = false;
 
@@ -95,8 +95,12 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     _load(widget.entry);
   }
 
+  /// What the form was filled from: the sync may change it meanwhile.
+  Entry? _opened;
+
   /// The form's fields from [entry] (a new one's if null).
   void _load(Entry? entry) {
+    _opened = entry;
     final state = ref.read(financeProvider);
     final now = DateTime.now();
     _type = entry?.type ?? EntryType.expense;
@@ -162,6 +166,22 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     _editing = true;
   });
 
+  /// False if another device changed or deleted it meanwhile, and the user
+  /// doesn't save over that.
+  Future<bool> _stillSame() async {
+    final opened = _opened;
+    if (opened == null) return true;
+    return confirmChangedMeanwhile(
+      context,
+      opened: opened,
+      now: ref
+          .read(financeProvider)
+          .entries
+          .where((e) => e.id == opened.id)
+          .firstOrNull,
+    );
+  }
+
   /// Back to looking at the entry, the changes dropped.
   void _stopEditing() => setState(() => _editing = false);
 
@@ -202,7 +222,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     return closed != null && _date.isAfter(closed) ? closed : null;
   }
 
-  Account? _account(int? id) =>
+  Account? _account(String? id) =>
       id == null ? null : ref.read(financeProvider).account(id);
 
   Future<void> _save() async {
@@ -227,6 +247,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
       rateSource: rate == null ? null : _rateSource ?? RateSource.manual,
       opening: _opening,
     );
+    if (!await _stillSame() || !mounted) return;
     setState(() => _saving = true);
     final notifier = ref.read(financeProvider.notifier);
     // A rate typed in is the day's rate from now on.
@@ -406,7 +427,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                     if (type == null) {
                       context.pushReplacementNamed(
                         Routes.transfer.name,
-                        extra: state.account(_accountId ?? -1),
+                        extra: state.account(_accountId ?? ''),
                       );
                       return;
                     }
@@ -446,7 +467,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                 },
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
+              DropdownButtonFormField<String>(
                 initialValue: _accountId,
                 decoration: InputDecoration(
                   labelText: l10n.accountName(state.profile),
@@ -468,7 +489,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
               ),
               if (!_opening) ...[
                 const SizedBox(height: 16),
-                DropdownButtonFormField<int?>(
+                DropdownButtonFormField<String?>(
                   // A new field when the type changes: the choices change too.
                   key: ValueKey(_type),
                   initialValue: _categoryId,

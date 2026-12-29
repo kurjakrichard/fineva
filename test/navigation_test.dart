@@ -26,7 +26,10 @@ class _FakeFinance extends FinanceNotifier {
   /// A new user saved becomes the current one.
   @override
   Future<bool> saveProfile(Profile profile, {bool select = false}) async {
-    final saved = Profile(id: state.profiles.length + 1, name: profile.name);
+    final saved = Profile(
+      id: '${state.profiles.length + 1}',
+      name: profile.name,
+    );
     state = FinanceState(
       loaded: true,
       profiles: [...state.profiles, saved],
@@ -60,7 +63,7 @@ class _FakeFinance extends FinanceNotifier {
   }
 }
 
-const _anna = Profile(id: 1, name: 'Kiss Anna');
+const _anna = Profile(id: '1', name: 'Kiss Anna');
 
 FinanceState _state({int entries = 7}) {
   final today = DateTime.now();
@@ -68,12 +71,12 @@ FinanceState _state({int entries = 7}) {
     loaded: true,
     profiles: const [_anna],
     profile: _anna,
-    accounts: const [Account(id: 1, userId: 1, name: 'Wallet')],
+    accounts: const [Account(id: '1', userId: '1', name: 'Wallet')],
     entries: [
       for (var i = 0; i < entries; i++)
         Entry(
-          id: i + 1,
-          accountId: 1,
+          id: '${i + 1}',
+          accountId: '1',
           type: i == 0 ? EntryType.income : EntryType.expense,
           amount: i == 0 ? 10000 : 100,
           date: today,
@@ -296,8 +299,8 @@ void main() {
       tester,
     ) async {
       const food = EntryCategory(
-        id: 1,
-        userId: 1,
+        id: '1',
+        userId: '1',
         name: 'Food',
         type: EntryType.expense,
       );
@@ -313,9 +316,9 @@ void main() {
           categories: const [food],
           entries: [
             Entry(
-              id: 1,
-              accountId: 1,
-              categoryId: 1,
+              id: '1',
+              accountId: '1',
+              categoryId: '1',
               type: EntryType.expense,
               amount: 100,
               date: DateTime.now(),
@@ -346,7 +349,7 @@ void main() {
       // The category field, as wide as the form.
       expect(
         find.descendant(
-          of: find.byType(DropdownButtonFormField<int?>),
+          of: find.byType(DropdownButtonFormField<String?>),
           matching: find.text('Food'),
         ),
         findsOneWidget,
@@ -438,35 +441,35 @@ void main() {
         profiles: const [_anna],
         profile: _anna,
         accounts: const [
-          Account(id: 1, userId: 1, name: 'Wallet'),
-          Account(id: 2, userId: 1, name: 'Bank'),
+          Account(id: '1', userId: '1', name: 'Wallet'),
+          Account(id: '2', userId: '1', name: 'Bank'),
         ],
-        balances: const {1: 900, 2: 5000},
+        balances: const {'1': 900, '2': 5000},
         entries: [
           Entry(
-            id: 3,
-            accountId: 1,
+            id: '3',
+            accountId: '1',
             type: EntryType.expense,
             amount: 300,
             date: DateTime(today.year, today.month, today.day),
           ),
           Entry(
-            id: 2,
-            accountId: 2,
+            id: '2',
+            accountId: '2',
             type: EntryType.income,
             amount: 5000,
             date: yesterday,
           ),
           Entry(
-            id: 1,
-            accountId: 1,
+            id: '1',
+            accountId: '1',
             type: EntryType.income,
             amount: 200,
             date: yesterday,
           ),
           Entry(
-            id: 4,
-            accountId: 1,
+            id: '4',
+            accountId: '1',
             type: EntryType.income,
             amount: 1000,
             date: DateTime(today.year, today.month, today.day - 2),
@@ -506,7 +509,7 @@ void main() {
     await tester.pumpAndSettle();
     // No account to choose: it's this one.
     expect(
-      find.widgetWithText(DropdownButtonFormField<int?>, 'Account'),
+      find.widgetWithText(DropdownButtonFormField<String?>, 'Account'),
       findsNothing,
     );
     await tester.tap(find.text('Income').last);
@@ -559,7 +562,7 @@ void main() {
     expect(find.byType(NavigationDrawer), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(DropdownButtonFormField<int>),
+        of: find.byType(DropdownButtonFormField<String>),
         matching: find.text('Wallet (HUF)'),
       ),
       findsOneWidget,
@@ -592,7 +595,7 @@ void main() {
     expect(title(tester), 'Give the opening balance');
     // A signed amount, no type or category.
     expect(find.byType(SegmentedButton<EntryType>), findsNothing);
-    expect(find.byType(DropdownButtonFormField<int?>), findsNothing);
+    expect(find.byType(DropdownButtonFormField<String?>), findsNothing);
     await tester.enterText(find.byType(TextFormField).first, '0');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -615,7 +618,7 @@ void main() {
   testWidgets("the user is switched in the menu's dropdown, after asking", (
     tester,
   ) async {
-    const bela = Profile(id: 2, name: 'Nagy Béla');
+    const bela = Profile(id: '2', name: 'Nagy Béla');
     final state = _state();
     await pumpApp(
       tester,
@@ -727,8 +730,8 @@ void main() {
         accounts: [
           ...state.accounts,
           Account(
-            id: 2,
-            userId: 1,
+            id: '2',
+            userId: '1',
             name: 'Old bank',
             type: AccountType.bank,
             closedDate: DateTime(2026, 6, 30),
@@ -782,7 +785,7 @@ void main() {
   group("a sole proprietor's entries are named by the record of their "
       'taxation, the accounts are bank accounts', () {
     const itemized = Profile(
-      id: 1,
+      id: '1',
       name: 'Kiss Anna',
       userType: UserType.soleProprietor,
       taxRegime: TaxRegime.itemized,
@@ -804,7 +807,7 @@ void main() {
           loaded: true,
           profiles: [profile],
           profile: profile,
-          accounts: const [Account(id: 1, userId: 1, name: 'Wallet')],
+          accounts: const [Account(id: '1', userId: '1', name: 'Wallet')],
         ),
       );
       expect(find.text('Entries'), findsNothing);
@@ -882,8 +885,8 @@ void main() {
         profiles: state.profiles,
         profile: state.profile,
         accounts: const [
-          Account(id: 1, userId: 1, name: 'Wallet'),
-          Account(id: 2, userId: 1, name: 'Euro', currency: Currency.eur),
+          Account(id: '1', userId: '1', name: 'Wallet'),
+          Account(id: '2', userId: '1', name: 'Euro', currency: Currency.eur),
         ],
         entries: state.entries,
       ),

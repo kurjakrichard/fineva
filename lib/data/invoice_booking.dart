@@ -1,5 +1,6 @@
 import '../utils/utils.dart';
 import 'models/models.dart';
+import 'row_ids.dart';
 
 /// The entries that book [invoice]'s payments on [account], each on its
 /// day: none while it is unpaid or has no account, or if [account]'s
@@ -12,6 +13,9 @@ import 'models/models.dart';
 /// category for a cost, in the non-taxable income for a sale, if
 /// [categories] has one. A negative payment (a credit note) books the other
 /// way.
+///
+/// Each payment must have its id ([Invoice.withPaymentIds]): an entry's id is
+/// made from it, so booking it again gives the same entry.
 List<Entry> invoiceEntries(
   Invoice invoice, {
   required Account? account,
@@ -43,19 +47,22 @@ List<Entry> invoiceEntries(
     if (invoice.partnerName.isNotEmpty) invoice.partnerName,
   ].join(' · ');
 
-  Entry? entry(DateTime date, int amount, EntryCategory? category) {
+  Entry? entry(InvoicePayment payment, int amount, {bool vat = false}) {
     final value = inAccount(amount);
     if (value == 0) return null;
     final income = outgoing == value > 0;
+    final paymentId = payment.id!;
     return Entry(
+      id: RowIds.paymentEntry(paymentId, vat: vat),
       accountId: account.id!,
-      categoryId: category?.id,
+      categoryId: (vat ? vatCategory : category)?.id,
       type: income ? EntryType.income : EntryType.expense,
       amount: value.abs(),
-      date: date,
+      date: payment.date,
       note: note,
       rate: account.currency == Currency.huf ? null : rate / exchangeRateScale,
       invoiceId: invoice.id,
+      paymentId: paymentId,
     );
   }
 
@@ -67,8 +74,8 @@ List<Entry> invoiceEntries(
             ? 0
             : (paid * invoice.vatAmount / invoice.gross).round();
         return [
-          ?entry(payment.date, paid - vatPart, category),
-          if (vatPart != 0) ?entry(payment.date, vatPart, vatCategory),
+          ?entry(payment, paid - vatPart),
+          if (vatPart != 0) ?entry(payment, vatPart, vat: true),
         ];
       }(),
   ];

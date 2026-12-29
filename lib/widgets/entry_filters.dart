@@ -231,7 +231,7 @@ class EntryFilterSheet extends StatefulWidget {
 
 class _EntryFilterSheetState extends State<EntryFilterSheet> {
   /// The menu item of the entries without category (no real id).
-  static const int _noCategory = -1;
+  static const String _noCategory = '';
 
   late EntryFilter _filter = widget.filter;
 
@@ -282,7 +282,7 @@ class _EntryFilterSheetState extends State<EntryFilterSheet> {
                     _set(_filter.withType(value.firstOrNull)),
               ),
               if (widget.withAccount)
-                DropdownButtonFormField<int?>(
+                DropdownButtonFormField<String?>(
                   key: ValueKey(('account', _filter.accountId)),
                   initialValue: _filter.accountId,
                   decoration: InputDecoration(
@@ -295,7 +295,7 @@ class _EntryFilterSheetState extends State<EntryFilterSheet> {
                   ],
                   onChanged: (id) => _set(_filter.withAccount(id)),
                 ),
-              DropdownButtonFormField<int?>(
+              DropdownButtonFormField<String?>(
                 // Other choices for another type.
                 key: ValueKey(('category', _filter.type, categoryId)),
                 initialValue: categoryId,

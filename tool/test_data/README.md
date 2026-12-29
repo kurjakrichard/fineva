@@ -34,7 +34,7 @@ them.
 
 ```bash
 python3 tool/test_data/build_test_data.py
-FINEVA_DB=~/.local/share/com.example.fineva/fineva.db flutter test tool/seed_test_data.dart
+FINEVA_DB=~/.local/share/com.example.fineva/fineva_data.db flutter test tool/seed_test_data.dart
 ```
 
 The first writes `test_data.json` and fills the workbooks (standard library

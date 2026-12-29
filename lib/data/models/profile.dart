@@ -43,7 +43,7 @@ class Profile extends Equatable implements DbModel {
 
   /// Null until saved.
   @override
-  final int? id;
+  final String? id;
 
   /// The user's name. Empty only in a profile saved before schema 3.
   final String name;
@@ -146,7 +146,7 @@ class Profile extends Equatable implements DbModel {
               (!euReporting || parseEuVatNumber(euVatNumber) != null)));
 
   factory Profile.fromMap(Map<String, Object?> map) => Profile(
-    id: map['id'] as int,
+    id: map['id'] as String,
     name: map['name'] as String,
     address: map['address'] as String,
     taxId: map['tax_id'] as String,

@@ -23,11 +23,11 @@ class EntryCategory extends Equatable implements DbModel {
   static const String table = 'categories';
 
   @override
-  final int? id;
+  final String? id;
 
   /// The user ([Profile]) the category belongs to. FinanceNotifier sets it
   /// when saving, FinanceDatasource.insertProfile for the built-in ones.
-  final int? userId;
+  final String? userId;
 
   /// Name given by the user. Built-in categories show their translated name
   /// instead (see [systemKey]).
@@ -54,8 +54,8 @@ class EntryCategory extends Equatable implements DbModel {
   final String? icon;
 
   factory EntryCategory.fromMap(Map<String, Object?> map) => EntryCategory(
-    id: map['id'] as int,
-    userId: map['user_id'] as int?,
+    id: map['id'] as String,
+    userId: map['user_id'] as String?,
     name: map['name'] as String,
     type: EntryType.values.byName(map['type'] as String),
     color: map['color'] as int,
@@ -80,7 +80,7 @@ class EntryCategory extends Equatable implements DbModel {
   /// A copy with the given fields. A new [name] makes it the user's own
   /// category: [systemKey] is cleared, so it's no longer shown translated.
   EntryCategory copyWith({
-    int? userId,
+    String? userId,
     String? name,
     EntryType? type,
     int? color,

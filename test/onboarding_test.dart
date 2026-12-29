@@ -259,9 +259,9 @@ void main() {
   });
 
   group('with users', () {
-    const anna = Profile(id: 1, name: 'Kiss Anna');
+    const anna = Profile(id: '1', name: 'Kiss Anna');
     const bela = Profile(
-      id: 2,
+      id: '2',
       name: 'Nagy Béla',
       taxNumber: '10773381-2-44',
       userType: UserType.soleProprietor,

@@ -67,8 +67,8 @@ void main() {
         profiles: [profile],
         profile: profile,
         accounts: const [
-          Account(id: 1, userId: 1, name: 'Bank'),
-          Account(id: 2, userId: 1, name: 'Euro', currency: Currency.eur),
+          Account(id: '1', userId: '1', name: 'Bank'),
+          Account(id: '2', userId: '1', name: 'Euro', currency: Currency.eur),
         ],
         rates: RateBook([
           ExchangeRate(
@@ -102,7 +102,7 @@ void main() {
 
   testWidgets("today's rate of each other currency; another source "
       'downloads', (tester) async {
-    await pumpPage(tester, const Profile(id: 1, name: 'Anna'));
+    await pumpPage(tester, const Profile(id: '1', name: 'Anna'));
     expect(find.text('1 EUR = 380.00 Ft'), findsOneWidget);
     expect(find.textContaining('MNB'), findsWidgets);
     // Chosen when the user was made: not here.
@@ -121,7 +121,7 @@ void main() {
   });
 
   testWidgets('a rate typed in, in the main currency', (tester) async {
-    await pumpPage(tester, const Profile(id: 1, name: 'Anna'));
+    await pumpPage(tester, const Profile(id: '1', name: 'Anna'));
     await tester.tap(find.text('Manual rate'));
     await tester.pumpAndSettle();
     // The user's currency first.
@@ -147,7 +147,7 @@ void main() {
     await pumpPage(
       tester,
       const Profile(
-        id: 1,
+        id: '1',
         name: 'Béla',
         taxNumber: '10773381-2-44',
         userType: UserType.soleProprietor,
@@ -178,7 +178,7 @@ void main() {
       base: source.pivot!,
       rate: rate,
     );
-    const profile = Profile(id: 1, name: 'Anna');
+    const profile = Profile(id: '1', name: 'Anna');
     finance = _FakeFinance(
       FinanceState(
         loaded: true,

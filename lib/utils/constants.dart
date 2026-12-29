@@ -3,15 +3,28 @@ import 'package:material_ui/material_ui.dart';
 // SharedPreferences keys
 const String shareLocaleKey = 'locale';
 const String shareModeKey = 'mode';
-const String shareCurrentUserKey = 'currentUser';
+const String shareCurrentUserKey = 'currentUserId';
+
+/// The current user's whole number id, from before the sync.
+const String shareLegacyCurrentUserKey = 'currentUser';
 const String shareOnboardingKey = 'onboardingAtStart';
 const String shareRatesAtStartKey = 'ratesAtStart';
+
+/// The account this device syncs with; none if the sync is off.
+const String shareSyncAccountKey = 'syncAccountId';
+const String shareSyncEmailKey = 'syncEmail';
+const String shareSyncQueueKey = 'syncQueueId';
+const String shareSyncPausedKey = 'syncPaused';
 
 /// Widest content on large screens (forms, lists).
 const double maxWidth = 900;
 
 /// The app's database, in the app support folder.
-const String dbName = 'fineva.db';
+const String dbName = 'fineva_data.db';
+
+/// The database from before the sync, in the same folder: converted once,
+/// then kept as it was.
+const String legacyDbName = 'fineva.db';
 
 // ---------------------------------------------------------------------------
 // Colors

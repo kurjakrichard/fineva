@@ -45,7 +45,7 @@ class FinanceState extends Equatable {
   final List<Entry> entries;
 
   /// Balance of every account by id.
-  final Map<int, int> balances;
+  final Map<String, int> balances;
 
   /// The current user's invoices (sole proprietors), the newest first.
   final List<Invoice> invoices;
@@ -70,14 +70,14 @@ class FinanceState extends Equatable {
   List<TaxMonth> taxMonthsOf(int year) =>
       TaxMonth.ofYear(taxMonths, year, profile ?? const Profile());
 
-  Account? account(int id) {
+  Account? account(String id) {
     for (final account in accounts) {
       if (account.id == id) return account;
     }
     return null;
   }
 
-  EntryCategory? category(int? id) {
+  EntryCategory? category(String? id) {
     if (id == null) return null;
     for (final category in categories) {
       if (category.id == id) return category;
@@ -101,7 +101,7 @@ class FinanceState extends Equatable {
 
   /// The two sides of the transfer with [transferId]: the one it goes
   /// from (an expense) and the one it goes to; null if not both are there.
-  ({Entry from, Entry to})? transferSides(int transferId) {
+  ({Entry from, Entry to})? transferSides(String transferId) {
     Entry? from;
     Entry? to;
     for (final entry in entries) {
@@ -178,7 +178,7 @@ class FinanceState extends Equatable {
 
   /// The accounts new entries can go on: the open ones, and [keep] (an
   /// entry's own, even if closed since).
-  List<Account> openAccounts({int? keep}) => [
+  List<Account> openAccounts({String? keep}) => [
     for (final account in accounts)
       if (!account.isClosed || account.id == keep) account,
   ];
@@ -260,7 +260,7 @@ class FinanceState extends Equatable {
   /// in [mainCurrency] at the rates of [date], and the currencies left out
   /// for want of a rate.
   ({int total, Set<Currency> missing}) totalInMain(
-    Map<int, int> balances,
+    Map<String, int> balances,
     DateTime date,
   ) {
     var total = 0;
@@ -279,7 +279,7 @@ class FinanceState extends Equatable {
 
   /// The balance of every account by id at the end of [day]: its entries
   /// up to that day (the opening one too).
-  Map<int, int> balancesAt(DateTime day) {
+  Map<String, int> balancesAt(DateTime day) {
     final end = DateTime(day.year, day.month, day.day + 1);
     final result = {for (final account in accounts) ?account.id: 0};
     for (final entry in entries) {

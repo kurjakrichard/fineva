@@ -70,6 +70,7 @@ enum MainDestination {
       Routes.profile.path,
       Routes.rates.path,
       Routes.rateHistory.path,
+      Routes.syncConflicts.path,
     };
     return settingsPages.contains(location) ? settings : null;
   }

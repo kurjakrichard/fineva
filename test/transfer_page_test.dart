@@ -22,7 +22,7 @@ class _FakeFinance extends FinanceNotifier {
 
   @override
   Future<bool> saveTransfer(
-    int? id,
+    String? id,
     Entry from,
     Entry to, {
     List<ExchangeRate> dayRates = const [],
@@ -32,10 +32,10 @@ class _FakeFinance extends FinanceNotifier {
   }
 }
 
-const _anna = Profile(id: 1, name: 'Anna');
+const _anna = Profile(id: '1', name: 'Anna');
 const _accounts = [
-  Account(id: 1, userId: 1, name: 'Bank'),
-  Account(id: 2, userId: 1, name: 'Euro', currency: Currency.eur),
+  Account(id: '1', userId: '1', name: 'Bank'),
+  Account(id: '2', userId: '1', name: 'Euro', currency: Currency.eur),
 ];
 
 void main() {
@@ -92,7 +92,9 @@ void main() {
     expect(find.text('New transfer'), findsOneWidget);
 
     // From the bank (the entry's account) to the euro account.
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<int>, 'To'));
+    await tester.tap(
+      find.widgetWithText(DropdownButtonFormField<String>, 'To'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Euro (EUR)').last);
     await tester.pumpAndSettle();
@@ -110,9 +112,9 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final saved = finance.saved!;
-    expect(saved.from.accountId, 1);
+    expect(saved.from.accountId, '1');
     expect(saved.from.amount, 390000);
-    expect(saved.to.accountId, 2);
+    expect(saved.to.accountId, '2');
     expect(saved.to.amount, 100000);
     expect(saved.to.rate, 390);
     expect(saved.dayRates.single.rate, 390);
@@ -124,7 +126,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<int>, 'To'));
+    await tester.tap(
+      find.widgetWithText(DropdownButtonFormField<String>, 'To'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bank (HUF)').last);
     await tester.pumpAndSettle();
@@ -142,22 +146,22 @@ void main() {
       tester,
       entries: [
         Entry(
-          id: 2,
-          accountId: 2,
+          id: '2',
+          accountId: '2',
           type: EntryType.income,
           amount: 100000,
           date: day,
           rate: 390,
           rateSource: RateSource.manual,
-          transferId: 7,
+          transferId: '7',
         ),
         Entry(
-          id: 1,
-          accountId: 1,
+          id: '1',
+          accountId: '1',
           type: EntryType.expense,
           amount: 390000,
           date: day,
-          transferId: 7,
+          transferId: '7',
         ),
       ],
     );

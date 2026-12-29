@@ -35,10 +35,10 @@ class EntryFilter extends Equatable {
   /// the amount; every word must be found. Case and accents don't matter.
   final String text;
   final EntryType? type;
-  final int? accountId;
+  final String? accountId;
 
   /// One category; see [withoutCategory] for the entries without one.
-  final int? categoryId;
+  final String? categoryId;
   final bool withoutCategory;
 
   /// Null for all time (never [DatePeriod.all]).
@@ -65,11 +65,12 @@ class EntryFilter extends Equatable {
 
   EntryFilter withText(String text) => _copy(text: text);
   EntryFilter withType(EntryType? type) => _copy(type: () => type);
-  EntryFilter withAccount(int? accountId) => _copy(accountId: () => accountId);
+  EntryFilter withAccount(String? accountId) =>
+      _copy(accountId: () => accountId);
 
   /// One category, or [none] for the entries without category, or neither
   /// for every entry.
-  EntryFilter withCategory(int? categoryId, {bool none = false}) =>
+  EntryFilter withCategory(String? categoryId, {bool none = false}) =>
       _copy(categoryId: () => none ? null : categoryId, withoutCategory: none);
   EntryFilter withPeriod(DatePeriod? period) =>
       _copy(period: () => period == null || period.isAll ? null : period);
@@ -82,8 +83,8 @@ class EntryFilter extends Equatable {
   EntryFilter _copy({
     String? text,
     EntryType? Function()? type,
-    int? Function()? accountId,
-    int? Function()? categoryId,
+    String? Function()? accountId,
+    String? Function()? categoryId,
     bool? withoutCategory,
     DatePeriod? Function()? period,
     EntrySort? sort,

@@ -78,7 +78,7 @@ class _OfflineRates extends RatesNotifier {
 
 /// A flat-rate, VAT exempt sole proprietor: invoices only.
 const _ev = Profile(
-  id: 1,
+  id: '1',
   name: 'Kiss Anna',
   taxNumber: '10773381-1-44',
   userType: UserType.soleProprietor,
@@ -87,7 +87,7 @@ const _ev = Profile(
 final _year = DateTime.now().year;
 
 Invoice _sale(
-  int id,
+  String id,
   String number,
   int month,
   int net, {
@@ -95,7 +95,7 @@ Invoice _sale(
   int? paidAmount,
 }) => Invoice(
   id: id,
-  userId: 1,
+  userId: '1',
   direction: InvoiceDirection.outgoing,
   number: number,
   partnerName: 'Ügyfél $id',
@@ -120,9 +120,9 @@ void main() {
 
   // Newest first, as loaded.
   final invoices = [
-    _sale(3, '$_year/003', 2, 300000),
-    _sale(2, '$_year/002', 1, 900000, paidMonth: 2, paidAmount: 500000),
-    _sale(1, '$_year/001', 1, 650000, paidMonth: 1),
+    _sale('3', '$_year/003', 2, 300000),
+    _sale('2', '$_year/002', 1, 900000, paidMonth: 2, paidAmount: 500000),
+    _sale('1', '$_year/001', 1, 650000, paidMonth: 1),
   ];
 
   Future<void> pumpApp(
@@ -374,7 +374,7 @@ void main() {
     await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
     await tester.pumpAndSettle();
     final saved = finance.saved!;
-    expect(saved.id, 2);
+    expect(saved.id, '2');
     expect(saved.payments.map((p) => p.amount), [500000, 400000]);
     expect(saved.isPaid, isTrue);
 
@@ -446,7 +446,7 @@ void main() {
     await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
     await tester.pumpAndSettle();
     expect(finance.moved, isNull);
-    expect(finance.saved!.id, 1);
+    expect(finance.saved!.id, '1');
     expect(finance.saved!.payments.single.amount, 650000);
   });
 
@@ -480,11 +480,11 @@ void main() {
     await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
     await tester.pumpAndSettle();
     final (to, payment, from) = finance.moved!;
-    expect(to.id, 3);
-    expect(from.id, 2);
+    expect(to.id, '3');
+    expect(from.id, '2');
     expect(payment.amount, 300000);
     expect(payment.date, DateTime(_year, 2, 10));
-    expect(payment.invoiceId, 3);
+    expect(payment.invoiceId, '3');
   });
 
   testWidgets('the flat-rate tax: the current quarter first; another one or '
@@ -664,8 +664,8 @@ void main() {
   testWidgets('another currency: the MNB rate of the issue day (before the '
       'fulfillment) if reported to NAV; downloaded if missing', (tester) async {
     final euro = Invoice(
-      id: 9,
-      userId: 1,
+      id: '9',
+      userId: '1',
       direction: InvoiceDirection.outgoing,
       number: 'E-1',
       partnerName: 'Kunde GmbH',
@@ -714,8 +714,8 @@ void main() {
   testWidgets('the ECB reported but no rate yet: downloaded, the failure '
       'shown, not saved', (tester) async {
     final euro = Invoice(
-      id: 9,
-      userId: 1,
+      id: '9',
+      userId: '1',
       direction: InvoiceDirection.outgoing,
       number: 'E-1',
       partnerName: 'Kunde GmbH',

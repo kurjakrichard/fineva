@@ -23,8 +23,10 @@ class ExchangeRate extends Equatable implements DbModel {
 
   static const String table = 'exchange_rates';
 
+  /// Null for a downloaded one too: only the ones typed in
+  /// (RateSource.manual) are rows of their own, which sync.
   @override
-  final int? id;
+  final String? id;
   final RateSource source;
   final DateTime date;
   final Currency currency;
@@ -32,7 +34,7 @@ class ExchangeRate extends Equatable implements DbModel {
   final double rate;
 
   factory ExchangeRate.fromMap(Map<String, Object?> map) => ExchangeRate(
-    id: map['id'] as int,
+    id: map['id'] as String?,
     source: RateSource.values.byName(map['source'] as String),
     date: DateTime.parse(map['date'] as String),
     currency: Currency.fromCode(map['currency'] as String),

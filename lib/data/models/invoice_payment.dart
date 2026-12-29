@@ -27,8 +27,8 @@ class InvoicePayment extends Equatable implements DbModel {
   static const String table = 'invoice_payments';
 
   @override
-  final int? id;
-  final int? invoiceId;
+  final String? id;
+  final String? invoiceId;
 
   /// When it came in (or went out): the revenue counts on this day.
   final DateTime date;
@@ -45,12 +45,13 @@ class InvoicePayment extends Equatable implements DbModel {
   /// payments of a user's outgoing invoices numbered in the order received
   /// (`FinanceDatasource.revenueOrder`), renumbered by the datasource after
   /// every change, whatever order they were recorded in; null for an
-  /// incoming invoice's or one not saved yet. Not written by [toMap].
+  /// incoming invoice's or one not saved yet. Not written by
+  /// [toMap], and not synced: each device counts it.
   final int? recordNumber;
 
   factory InvoicePayment.fromMap(Map<String, Object?> map) => InvoicePayment(
-    id: map['id'] as int,
-    invoiceId: map['invoice_id'] as int,
+    id: map['id'] as String,
+    invoiceId: map['invoice_id'] as String,
     date: DateTime.parse(map['date'] as String),
     amount: map['amount'] as int,
     method: PaymentMethod.values.byName(map['method'] as String),
@@ -68,13 +69,14 @@ class InvoicePayment extends Equatable implements DbModel {
   };
 
   InvoicePayment copyWith({
-    int? invoiceId,
+    String? id,
+    String? invoiceId,
     DateTime? date,
     int? amount,
     PaymentMethod? method,
     String? note,
   }) => InvoicePayment(
-    id: id,
+    id: id ?? this.id,
     invoiceId: invoiceId ?? this.invoiceId,
     date: date ?? this.date,
     amount: amount ?? this.amount,

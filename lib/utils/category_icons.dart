@@ -53,6 +53,15 @@ const Map<String, IconData> categoryIcons = {
 
 /// The icon of [key]; for no or an unknown key one picked by [id], so it
 /// stays the same.
-IconData categoryIcon(String? key, int? id) =>
-    categoryIcons[key] ??
-    categoryIcons.values.elementAt((id ?? 0) % categoryIcons.length);
+IconData categoryIcon(String? key, String? id) =>
+    categoryIcons[key] ?? categoryIcons.values.elementAt(categoryIconIndex(id));
+
+/// The place of the icon [categoryIcon] picks for a category of [id].
+int categoryIconIndex(String? id) {
+  // Counted here: a String's hashCode isn't the same at every start.
+  var sum = 0;
+  for (final unit in (id ?? '').codeUnits) {
+    sum = (sum * 31 + unit) % categoryIcons.length;
+  }
+  return sum;
+}

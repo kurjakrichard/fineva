@@ -24,19 +24,37 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return const FinanceState.initial();
   }
 
-  Future<void> load() async {
+  Future<void> _loading = Future.value();
+
+  /// Loads everything again, after the loading started before (if any): a
+  /// change from the sync can come during one, and the older state must not
+  /// be the last.
+  Future<void> load() => _loading = _loading.then((_) => _load());
+
+  Future<void> _load() async {
+    if (!ref.mounted) return;
+    // Read before waiting: it may finish after the app's container is gone.
+    final repository = _repository;
+    final settings = _settings;
     try {
-      final profiles = await _repository.getProfiles();
-      final savedId = _settings.getCurrentUser();
+      final profiles = await repository.getProfiles();
+      var savedId = settings.getCurrentUser();
+      if (savedId == null) {
+        if (settings.getLegacyCurrentUser() case final oldId?) {
+          savedId = await repository.convertedProfile(oldId);
+          if (savedId != null) settings.setCurrentUser(savedId);
+        }
+      }
       final profile =
           profiles.where((p) => p.id == savedId).firstOrNull ??
           profiles.firstOrNull;
       final userId = profile?.id;
       if (userId == null) {
+        if (!ref.mounted) return;
         state = const FinanceState(loaded: true);
         return;
       }
-      final rates = RateBook(await _repository.getRates());
+      final rates = RateBook(await repository.getRates());
       final (
         accounts,
         categories,
@@ -46,14 +64,15 @@ class FinanceNotifier extends Notifier<FinanceState> {
         assets,
         taxMonths,
       ) = await (
-        _repository.getAccounts(userId),
-        _repository.getCategories(userId),
-        _repository.getEntries(userId),
-        _repository.getAccountBalances(userId),
-        _repository.getInvoices(userId),
-        _repository.getAssets(userId),
-        _repository.getTaxMonths(userId),
+        repository.getAccounts(userId),
+        repository.getCategories(userId),
+        repository.getEntries(userId),
+        repository.getAccountBalances(userId),
+        repository.getInvoices(userId),
+        repository.getAssets(userId),
+        repository.getTaxMonths(userId),
       ).wait;
+      if (!ref.mounted) return;
       state = FinanceState(
         profiles: profiles,
         profile: profile,
@@ -69,6 +88,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
       );
     } catch (e) {
       debugPrint('Loading failed: $e');
+      if (!ref.mounted) return;
       state = state.copyWith(loaded: true, error: e.toString());
     }
   }
@@ -99,7 +119,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
   /// The current user: every write is theirs only. Another user's account,
   /// category, entry, invoice, asset or transfer is refused (the
   /// repository throws, the write returns false), even if one got here.
-  int get _userId => state.profile!.id!;
+  String get _userId => state.profile!.id!;
 
   /// Saves [account]; a new one gets an opening entry of [opening] (signed,
   /// none for 0) on [openingDate] (today by default). A closed one only if
@@ -168,9 +188,10 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _repository.saveInvoice(saved, entries);
   });
 
-  /// [invoice] as the current user's, with the entries booking its
+  /// [unbooked] as the current user's, with the entries booking its
   /// payments (none for an invoices only user, whose isn't booked).
-  (Invoice, List<Entry>) _booked(Invoice invoice) {
+  (Invoice, List<Entry>) _booked(Invoice unbooked) {
+    final invoice = unbooked.withPaymentIds();
     final current = state;
     final booked = !current.profile!.invoicesOnly;
     final accountId = booked ? invoice.paidAccountId : null;
@@ -192,16 +213,18 @@ class FinanceNotifier extends Notifier<FinanceState> {
     );
   }
 
-  /// Adds [payment] to [invoice]'s payments, or replaces the one with its
+  /// Adds [payment] to the invoice's ([opened]'s) payments, or replaces the one with its
   /// id; saved with the invoice ([saveInvoice]). With [from], another
   /// invoice it was a payment of (chosen wrong): moved from that one to
   /// [invoice], keeping its day and amount, both saved at once (refused if
   /// more than [invoice]'s open amount).
   Future<bool> savePayment(
-    Invoice invoice,
+    Invoice opened,
     InvoicePayment payment, {
     Invoice? from,
   }) {
+    final invoice = _latest(opened);
+    if (from != null) from = _latest(from);
     final payments = [
       for (final p in invoice.payments)
         if (payment.id == null || p.id != payment.id) p,
@@ -223,12 +246,46 @@ class FinanceNotifier extends Notifier<FinanceState> {
     });
   }
 
-  /// Deletes [payment] of [invoice].
-  Future<bool> deletePayment(Invoice invoice, InvoicePayment payment) =>
+  /// [opened] as it is now: the sync may have changed it, or brought it a
+  /// payment, since its dialog was opened.
+  Invoice _latest(Invoice opened) =>
+      state.invoices.where((i) => i.id == opened.id).firstOrNull ?? opened;
+
+  /// Books the payments of the invoice with [id] again, whoever's it is:
+  /// after one of its versions was chosen (a conflict of the sync), its
+  /// entries may be of the other one. Nothing changes if they are right.
+  Future<void> rebook(String id) async {
+    final repository = _repository;
+    for (final profile in await repository.getProfiles()) {
+      final userId = profile.id!;
+      final invoice = (await repository.getInvoices(userId))
+          .where((i) => i.id == id)
+          .firstOrNull;
+      if (invoice == null) continue;
+      final categories = await repository.getCategories(userId);
+      final accounts = await repository.getAccounts(userId);
+      final entries = profile.invoicesOnly
+          ? const <Entry>[]
+          : invoiceEntries(
+              invoice,
+              account: accounts
+                  .where((a) => a.id == invoice.paidAccountId)
+                  .firstOrNull,
+              category: categories
+                  .where((c) => c.id == invoice.categoryId)
+                  .firstOrNull,
+              categories: categories,
+            );
+      await repository.saveInvoice(invoice, entries);
+    }
+  }
+
+  /// Deletes [payment] of the invoice ([opened]).
+  Future<bool> deletePayment(Invoice opened, InvoicePayment payment) =>
       saveInvoice(
-        invoice.copyWith(
+        _latest(opened).copyWith(
           payments: [
-            for (final p in invoice.payments)
+            for (final p in _latest(opened).payments)
               if (p.id != payment.id) p,
           ],
         ),
@@ -252,7 +309,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
   /// Saves a transfer (a new one without [id]) as its two sides (see
   /// `transferSides`), and [dayRates] as the days' rates.
   Future<bool> saveTransfer(
-    int? id,
+    String? id,
     Entry from,
     Entry to, {
     List<ExchangeRate> dayRates = const [],
@@ -262,7 +319,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
   });
 
   /// Deletes a transfer, both its sides.
-  Future<bool> deleteTransfer(int id) =>
+  Future<bool> deleteTransfer(String id) =>
       _write(() => _repository.deleteTransfer(id, _userId));
 
   /// A rate typed in; replaces one of the same currency, base and day.
@@ -306,13 +363,21 @@ final financeProvider = NotifierProvider<FinanceNotifier, FinanceState>(
   FinanceNotifier.new,
 );
 
-/// A StateError unless [invoice]'s payments are not 0 and add up to at
-/// most its gross amount (a credit note's to at least it).
-void checkPayments(Invoice invoice) {
+/// Whether [invoice]'s payments are not 0 and add up to at most its gross
+/// amount (a credit note's to at least it).
+bool paymentsFit(Invoice invoice) {
   final gross = invoice.gross;
   final paid = invoice.paidAmount;
   final over = gross >= 0 ? paid > gross || paid < 0 : paid < gross || paid > 0;
-  if (over || invoice.payments.any((p) => p.amount == 0)) {
-    throw StateError('Payments of ${invoice.number}: $paid of $gross');
+  return !over && !invoice.payments.any((p) => p.amount == 0);
+}
+
+/// A StateError unless [paymentsFit].
+void checkPayments(Invoice invoice) {
+  if (!paymentsFit(invoice)) {
+    throw StateError(
+      'Payments of ${invoice.number}: ${invoice.paidAmount} of '
+      '${invoice.gross}',
+    );
   }
 }

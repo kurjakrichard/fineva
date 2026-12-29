@@ -18,7 +18,7 @@ class TransferPage extends ConsumerStatefulWidget {
   static TransferPage builder(BuildContext context, GoRouterState state) {
     final edit = state.uri.queryParameters[editEntryParameter] == '1';
     return switch (state.extra) {
-      final int id => TransferPage(transferId: id, edit: edit),
+      final String id => TransferPage(transferId: id, edit: edit),
       final Account account => TransferPage(from: account),
       _ => const TransferPage(),
     };
@@ -32,7 +32,7 @@ class TransferPage extends ConsumerStatefulWidget {
   });
 
   /// Null for a new transfer.
-  final int? transferId;
+  final String? transferId;
 
   /// A new transfer's account to go from; the first one if null.
   final Account? from;
@@ -50,8 +50,8 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   final _received = TextEditingController();
   final _rate = TextEditingController();
   final _note = TextEditingController();
-  int? _fromId;
-  int? _toId;
+  String? _fromId;
+  String? _toId;
   late DateTime _date;
   bool _saving = false;
 
@@ -87,7 +87,7 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     return id == null ? null : ref.read(financeProvider).transferSides(id);
   }
 
-  Account? _account(int? id) =>
+  Account? _account(String? id) =>
       id == null ? null : ref.read(financeProvider).account(id);
 
   Currency get _main => ref.read(financeProvider).mainCurrency;
@@ -97,10 +97,13 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   /// Neither account is of the main currency: the worth needs a rate.
   bool get _needsRate => _fromCurrency != _main && _toCurrency != _main;
 
+  /// What the form was filled from: the sync may change it meanwhile.
+  ({Entry from, Entry to})? _opened;
+
   /// The form's fields from the saved transfer, or a new one's.
   void _load() {
     final state = ref.read(financeProvider);
-    final sides = _sides;
+    final sides = _opened = _sides;
     if (sides != null) {
       _fromId = sides.from.accountId;
       _toId = sides.to.accountId;
@@ -187,6 +190,15 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     if (made == null) {
       showMessage(context, l10n.saveError);
       return;
+    }
+    final opened = _opened;
+    if (opened != null) {
+      final same = await confirmChangedMeanwhile(
+        context,
+        opened: opened,
+        now: _sides,
+      );
+      if (!same || !mounted) return;
     }
     setState(() => _saving = true);
     final ok = await ref
@@ -278,11 +290,11 @@ class _TransferPageState extends ConsumerState<TransferPage> {
         : toCurrency != main
         ? (toCurrency, made.to.rate)
         : null;
-    DropdownButtonFormField<int> accountField(
+    DropdownButtonFormField<String> accountField(
       String label,
-      int? value,
-      ValueChanged<int?> onChanged,
-    ) => DropdownButtonFormField<int>(
+      String? value,
+      ValueChanged<String?> onChanged,
+    ) => DropdownButtonFormField<String>(
       key: ValueKey((label, value)),
       initialValue: value,
       isExpanded: true,

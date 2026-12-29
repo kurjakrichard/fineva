@@ -34,7 +34,7 @@ class _FakeFinance extends FinanceNotifier {
 }
 
 const _ev = Profile(
-  id: 1,
+  id: '1',
   name: 'Kiss Anna',
   taxNumber: '10773381-2-44',
   userType: UserType.soleProprietor,
@@ -61,11 +61,11 @@ void main() {
         loaded: true,
         profiles: [profile],
         profile: profile,
-        accounts: const [Account(id: 1, userId: 1, name: 'Bank')],
+        accounts: const [Account(id: '1', userId: '1', name: 'Bank')],
         invoices: [
           Invoice(
-            id: 1,
-            userId: 1,
+            id: '1',
+            userId: '1',
             direction: InvoiceDirection.outgoing,
             number: '2026/001',
             partnerName: 'Ügyfél Kft.',

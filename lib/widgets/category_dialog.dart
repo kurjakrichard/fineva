@@ -58,9 +58,7 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog> {
     _icon = category == null
         ? categoryIcons.keys.elementAt(Random().nextInt(categoryIcons.length))
         : category.icon ??
-              categoryIcons.keys.elementAt(
-                (category.id ?? 0) % categoryIcons.length,
-              );
+              categoryIcons.keys.elementAt(categoryIconIndex(category.id));
   }
 
   @override

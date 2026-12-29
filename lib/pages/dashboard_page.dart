@@ -41,6 +41,7 @@ class DashboardPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: [
+          const SyncStatusIcon(),
           PeriodBar(
             period: period,
             color: onBar,
@@ -374,7 +375,10 @@ class _InvoicesOnlyDashboard extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: const [SyncStatusIcon()],
+      ),
       drawer: mainDrawer(context, MainDestination.dashboard),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.pushNamed(

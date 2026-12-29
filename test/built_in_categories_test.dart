@@ -31,7 +31,7 @@ BuiltInCategory extra(
 );
 
 /// The keys of [user]'s categories (null for the user's own).
-Future<List<String?>> keysOf(FinanceDatasource db, int user) async => [
+Future<List<String?>> keysOf(FinanceDatasource db, String user) async => [
   for (final c in await db.getAll(
     EntryCategory.table,
     EntryCategory.fromMap,
@@ -193,11 +193,8 @@ void main() {
     setUp(() async => testDb = await TestDatabase.create());
     tearDown(() => testDb.dispose());
 
-    FinanceDatasource open(BuiltInCategories catalog) => FinanceDatasource(
-      path: testDb.path,
-      factory: testDatabaseFactory,
-      builtIns: catalog,
-    );
+    FinanceDatasource open(BuiltInCategories catalog) =>
+        testDb.open(builtIns: catalog);
 
     test('a category added to the file is given to every user of its set at '
         'the next start, once; deleted, it doesn\'t come back', () async {

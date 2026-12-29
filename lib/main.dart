@@ -28,6 +28,8 @@ void main() async {
   runApp(
     UncontrolledProviderScope(container: container, child: const Fineva()),
   );
+  // The online sync goes on if it was left on; otherwise this does nothing.
+  container.read(syncProvider);
   // The missing exchange rates, if Settings allow it; nothing waits for it.
   unawaited(container.read(ratesProvider.notifier).update(atStart: true));
 }

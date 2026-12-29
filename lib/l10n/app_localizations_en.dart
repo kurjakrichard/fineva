@@ -1971,4 +1971,258 @@ class AppLocalizationsEn extends AppLocalizations {
   String downloadYearRates(int year) {
     return 'Download the rates of $year';
   }
+
+  @override
+  String get syncTitle => 'Online sync (test)';
+
+  @override
+  String get syncOffText =>
+      'Your data on several devices, through a server. Off: nothing leaves this device.';
+
+  @override
+  String get syncSignInText =>
+      'The data of every user on this device, with the tax identifiers, will be stored on Fineva\'s server under this account. Before that a backup is made on this device.';
+
+  @override
+  String get syncEmail => 'E-mail';
+
+  @override
+  String get syncPassword => 'Password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInRequired => 'Fill this in';
+
+  @override
+  String get signInRefused => 'Wrong e-mail or password';
+
+  @override
+  String get signInOffline =>
+      'The server can\'t be reached. Check the network connection.';
+
+  @override
+  String get signInOtherAccount =>
+      'This device syncs with another account. To change it, leave the server first.';
+
+  @override
+  String get syncPreparing => 'Looking at the server\'s data…';
+
+  @override
+  String get syncStarting => 'Syncing for the first time…';
+
+  @override
+  String get syncStartError => 'The sync couldn\'t be switched on';
+
+  @override
+  String get syncChoiceTitle => 'There is data on both sides';
+
+  @override
+  String syncChoiceText(String server, String device) {
+    return 'On the server: $server\nOn this device: $device';
+  }
+
+  @override
+  String get syncUseServer => 'Use the server\'s data';
+
+  @override
+  String get syncUseServerText =>
+      'It replaces every user\'s data on this device. A backup of this device\'s data is kept (Automatic backups).';
+
+  @override
+  String get syncKeepBoth => 'Keep both';
+
+  @override
+  String get syncKeepBothText =>
+      'This device\'s users go up beside the server\'s, as separate users. Nothing is merged.';
+
+  @override
+  String get syncSameUsers =>
+      'The same user is on both sides, so they can\'t be kept apart: only the server\'s data can be used. What was changed on this device while the sync was off stays only in the backup.';
+
+  @override
+  String get syncDone => 'Synced';
+
+  @override
+  String get syncWorking => 'Syncing…';
+
+  @override
+  String get syncOffline => 'Offline; the changes go up later';
+
+  @override
+  String get syncError => 'Sync error; it tries again';
+
+  @override
+  String get syncSignedOut => 'Signed out: sign in again';
+
+  @override
+  String get syncPaused => 'Paused; the changes are collected';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not uploaded',
+      one: '1 change not uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0 clashed with another device\'s: choose which one stays';
+  }
+
+  @override
+  String get syncSignInAgain => 'Sign in again';
+
+  @override
+  String get syncLeave => 'Leave the server';
+
+  @override
+  String get syncLeaveText =>
+      'Stops the sync for good; the data stays on this device and on the server';
+
+  @override
+  String get syncLeaveConfirm =>
+      'The sync stops for good, and this device\'s later changes won\'t go up. The data stays on this device and on the server. To stop it only for a while, use the switch.';
+
+  @override
+  String syncLeavePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes aren\'t',
+      one: '1 change isn\'t',
+    );
+    return '$_temp0 on the server yet, and will stay only on this device.';
+  }
+
+  @override
+  String get syncLeaveError => 'Leaving the server failed';
+
+  @override
+  String get syncRestoreNote =>
+      'The online sync will be switched off, the server\'s data stays as it is.';
+
+  @override
+  String get autoBackups => 'Automatic backups';
+
+  @override
+  String get autoBackupsText =>
+      'Made while the sync is on; restore one of them';
+
+  @override
+  String get autoBackupStart => 'Before the sync was switched on';
+
+  @override
+  String get autoBackupDaily => 'Daily';
+
+  @override
+  String get syncOnboarding => 'I already use Fineva on another device';
+
+  @override
+  String get syncNothingOnServer =>
+      'There is no data on the server yet. Set up a user here, it will be synced.';
+
+  @override
+  String get syncDecisions => 'Sync: to be decided';
+
+  @override
+  String syncDecisionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things wait',
+      one: '1 thing waits',
+    );
+    return '$_temp0 for you';
+  }
+
+  @override
+  String get syncNoDecisions => 'Nothing to decide: the devices agree.';
+
+  @override
+  String get syncConflictText =>
+      'Made on one of your devices, but another device had changed the same. Until you choose, the current one is valid. If there are several, decide them from the top.';
+
+  @override
+  String syncConflictMade(String date) {
+    return 'Clashing change, $date';
+  }
+
+  @override
+  String syncRefusedMade(String date) {
+    return 'Change refused by the server, $date';
+  }
+
+  @override
+  String get syncVersionChanged => 'The change';
+
+  @override
+  String get syncVersionCurrent => 'Current';
+
+  @override
+  String get syncUseChange => 'Use the change';
+
+  @override
+  String get syncKeepCurrent => 'Keep the current';
+
+  @override
+  String get syncDeleted => 'Deleted';
+
+  @override
+  String get syncMissing => 'None';
+
+  @override
+  String get syncSettled =>
+      'The two are the same by now, there is nothing to choose.';
+
+  @override
+  String get syncSettle => 'Remove from the list';
+
+  @override
+  String get syncOtherDetails => 'Other details differ';
+
+  @override
+  String get syncApplyError =>
+      'This change can\'t be used: what it belongs to is deleted, or it is in use on another device. The current one stays.';
+
+  @override
+  String get syncDropError =>
+      'The server can\'t be reached. Decide it again when the sync works.';
+
+  @override
+  String get syncDecideOnline => 'Deciding needs a working sync.';
+
+  @override
+  String get syncProblems => 'To be checked';
+
+  @override
+  String get syncProblemsText =>
+      'Each change was right by itself, but made on two devices at once they don\'t fit together.';
+
+  @override
+  String get syncOverpaid => 'The payments add up to more than the invoice';
+
+  @override
+  String syncClosedUsed(String name) {
+    return 'Closed account with a balance or later entries: $name';
+  }
+
+  @override
+  String get changedMeanwhile =>
+      'Another device changed this while you had it open. Saving puts your version in place of that one. Save it?';
+
+  @override
+  String get deletedMeanwhile =>
+      'Another device deleted this while you had it open, it can\'t be saved.';
 }

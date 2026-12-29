@@ -1,0 +1,21 @@
+# PowerSync Sync Streams (PowerSync Dashboard -> Sync Streams): every account
+# gets its own rows. Never filter by the subscription here: PowerSync would
+# delete the rows from the devices (docs/szinkron_terv.md, 6.1).
+config:
+  edition: 3
+streams:
+  owner_data:
+    auto_subscribe: true
+    queries:
+      - SELECT id, created_at, name, address, tax_id, tax_number, user_type, tax_regime, vat_status, eu_reporting, eu_vat_number, vat_period, cost_ratio, main_occupation, qualified_activity, main_currency, rate_source, rate_source_reported, business_start, local_tax_rate, local_tax_method FROM profiles WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, name, type, currency, description, bank_account, swift, closed_date FROM accounts WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, name, type, color, system_key, tax_treatment, scope, icon FROM categories WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, key FROM given_categories WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id FROM transfers WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, direction, number, description, partner_name, partner_tax_number, partner_location, payment_method, issue_date, fulfillment_date, due_date, currency, exchange_rate, net_amount, vat_code, vat_amount, paid_account_id, paid_exchange_rate, category_id FROM invoices WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, invoice_id, date, amount, method, note FROM invoice_payments WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, account_id, category_id, type, amount, date, note, rate, rate_source, opening, invoice_id, payment_id, transfer_id FROM entries WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, name, purchase_date, invoice_number, supplier, amount, rate FROM assets WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, year, month, main_occupation, children, under25, mother, first_marriage, severely_disabled, reduced_capacity FROM tax_months WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, date, currency, base, rate FROM manual_rates WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, kind, detail, changes, server_rows FROM sync_conflicts WHERE owner_id = auth.user_id()

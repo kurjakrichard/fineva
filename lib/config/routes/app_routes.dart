@@ -67,7 +67,7 @@ final List<RouteBase> appRoutes = [
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: AccountsPage()),
         routes: [
-          // An account's entries with the daily balances: /accounts/3.
+          // An account's entries with the daily balances: /accounts/<id>.
           GoRoute(
             name: Routes.account.name,
             path: ':id',
@@ -115,6 +115,11 @@ final List<RouteBase> appRoutes = [
         name: Routes.rateHistory.name,
         path: Routes.rateHistory.path,
         builder: RateHistoryPage.builder,
+      ),
+      GoRoute(
+        name: Routes.syncConflicts.name,
+        path: Routes.syncConflicts.path,
+        builder: SyncConflictsPage.builder,
       ),
       GoRoute(
         // The current user without `extra`, another or a new one (without id)

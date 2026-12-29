@@ -574,7 +574,7 @@ void main() {
   });
 
   group('TaxMonth.ofYear', () {
-    const profile = Profile(id: 1, userType: UserType.soleProprietor);
+    const profile = Profile(id: '1', userType: UserType.soleProprietor);
 
     test('nothing saved: the profile\'s occupation, no allowances', () {
       final months = TaxMonth.ofYear(
@@ -593,8 +593,8 @@ void main() {
       final saved = [
         for (var m = 1; m <= 12; m++)
           TaxMonth(
-            id: m,
-            userId: 1,
+            id: '$m',
+            userId: '1',
             year: 2025,
             month: m,
             children: m < 12 ? 1 : 2,

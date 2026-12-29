@@ -6,3 +6,4 @@ export 'onboarding_provider.dart';
 export 'period_provider.dart';
 export 'rates_provider.dart';
 export 'shared_preferences_provider.dart';
+export 'sync_provider.dart';

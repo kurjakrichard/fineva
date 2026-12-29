@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Statistics', () {
-    const food = EntryCategory(id: 1, name: 'Food', type: EntryType.expense);
-    const rent = EntryCategory(id: 2, name: 'Rent', type: EntryType.expense);
+    const food = EntryCategory(id: '1', name: 'Food', type: EntryType.expense);
+    const rent = EntryCategory(id: '2', name: 'Rent', type: EntryType.expense);
     Entry entry(
-      int accountId,
+      String accountId,
       EntryType type,
       int amount,
       DateTime date, [
-      int? categoryId,
+      String? categoryId,
     ]) => Entry(
       accountId: accountId,
       type: type,
@@ -23,29 +23,29 @@ void main() {
 
     final state = FinanceState(
       accounts: const [
-        Account(id: 1, name: 'Cash'),
-        Account(id: 2, name: 'Bank'),
-        Account(id: 3, name: 'Euro', currency: Currency.eur),
+        Account(id: '1', name: 'Cash'),
+        Account(id: '2', name: 'Bank'),
+        Account(id: '3', name: 'Euro', currency: Currency.eur),
       ],
       categories: const [food, rent],
       // The newest first, as FinanceState has them.
       entries: [
-        entry(3, EntryType.expense, 999, DateTime(2026, 11, 20), 1),
-        entry(1, EntryType.expense, 300, DateTime(2026, 11, 15), 1),
-        entry(2, EntryType.expense, 400, DateTime(2026, 11, 3), 2),
-        entry(2, EntryType.expense, 100, DateTime(2026, 11, 2)),
-        entry(1, EntryType.income, 2000, DateTime(2026, 11, 1)),
-        entry(1, EntryType.expense, 50, DateTime(2026, 10, 31), 1),
+        entry('3', EntryType.expense, 999, DateTime(2026, 11, 20), '1'),
+        entry('1', EntryType.expense, 300, DateTime(2026, 11, 15), '1'),
+        entry('2', EntryType.expense, 400, DateTime(2026, 11, 3), '2'),
+        entry('2', EntryType.expense, 100, DateTime(2026, 11, 2)),
+        entry('1', EntryType.income, 2000, DateTime(2026, 11, 1)),
+        entry('1', EntryType.expense, 50, DateTime(2026, 10, 31), '1'),
         // The opening balances: only in the balances.
         Entry(
-          accountId: 2,
+          accountId: '2',
           type: EntryType.income,
           amount: 500,
           date: DateTime(2026, 10),
           opening: true,
         ),
         Entry(
-          accountId: 1,
+          accountId: '1',
           type: EntryType.income,
           amount: 1000,
           date: DateTime(2026, 10),

@@ -3,7 +3,7 @@
 // user, then writes what the app calculates from it for comparing with the
 // workbooks:
 //
-//   FINEVA_DB=~/.local/share/com.example.fineva/fineva.db \
+//   FINEVA_DB=~/.local/share/com.example.fineva/fineva_data.db \
 //   FINEVA_RESULTS=/some/where/app_results.json \
 //   flutter test tool/seed_test_data.dart
 //
@@ -16,8 +16,6 @@ import 'package:fineva/data/data_export.dart';
 import 'package:fineva/providers/providers.dart';
 import 'package:fineva/utils/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../test/test_database.dart' show testDatabaseFactory;
 
 DateTime? _date(Object? text) =>
     text == null ? null : DateTime.parse(text as String);
@@ -38,10 +36,7 @@ void main() {
     BuiltInCategories.current = BuiltInCategories.parse(
       File(BuiltInCategories.asset).readAsStringSync(),
     );
-    final datasource = FinanceDatasource(
-      path: dbPath,
-      factory: testDatabaseFactory,
-    );
+    final datasource = FinanceDatasource(path: dbPath);
     final repo = FinanceRepositoryImpl(datasource);
 
     for (final old in await repo.getProfiles()) {
@@ -79,7 +74,7 @@ void main() {
         for (final c in await repo.getCategories(userId)) c.systemKey: c.id,
       };
 
-      final accounts = <String, int>{};
+      final accounts = <String, String>{};
       for (final account in u['accounts']! as List) {
         final a = account as Map<String, Object?>;
         final id = await repo.saveAccount(
@@ -190,7 +185,7 @@ void main() {
           paidAccountId: paidAccount,
           paidExchangeRate: i['paidExchangeRate'] as int?,
           categoryId: category,
-        );
+        ).withPaymentIds();
         // Booked as the invoice page books it.
         final entries = invoiceEntries(
           saved,

@@ -24,7 +24,9 @@ enum Routes {
   profile(name: 'profile', path: '/profile'),
   rates(name: 'rates', path: '/rates'),
   // The downloaded rates of a currency (RateHistoryPage).
-  rateHistory(name: 'rateHistory', path: '/rate-history');
+  rateHistory(name: 'rateHistory', path: '/rate-history'),
+  // What the online sync needs the user for (SyncConflictsPage).
+  syncConflicts(name: 'syncConflicts', path: '/sync-conflicts');
 
   const Routes({required this.name, required this.path});
 

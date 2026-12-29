@@ -1,9 +1,11 @@
 import 'package:fineva/data/data_export.dart';
+import 'package:fineva/data/datasource/legacy_schema.dart';
 import 'package:fineva/providers/providers.dart';
 import 'package:fineva/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'test_database.dart';
 
@@ -28,6 +30,26 @@ void main() {
   tearDown(() async {
     container.dispose();
     await testDb.dispose();
+  });
+
+  test('the current user saved before the sync, by a whole number id, stays '
+      'the current one', () async {
+    final legacy = sqlite3.open(testDb.legacyPath);
+    LegacySchema.upgrade(legacy, 0);
+    for (final name in ['Anna', 'Béla']) {
+      legacy.execute(
+        'INSERT INTO profiles (name, user_type, tax_regime, vat_status) '
+        "VALUES (?, 'personal', 'flatRate', 'exempt')",
+        [name],
+      );
+    }
+    legacy.close();
+    final prefs = container.read(sharedPreferencesProvider);
+    await prefs.setInt(shareLegacyCurrentUserKey, 2);
+    await notifier().load();
+    expect(state().profile!.name, 'Béla');
+    expect(prefs.getString(shareCurrentUserKey), state().profile!.id);
+    expect(prefs.containsKey(shareLegacyCurrentUserKey), isFalse);
   });
 
   test(
@@ -269,7 +291,7 @@ void main() {
     // Amount 0 breaks the CHECK constraint.
     final ok = await notifier.saveEntry(
       Entry(
-        accountId: 1,
+        accountId: '1',
         type: EntryType.income,
         amount: 0,
         date: DateTime(2026),

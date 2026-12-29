@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_database.dart';
 
 void main() {
-  const bank = Account(id: 1, name: 'Bank');
-  const cash = Account(id: 2, name: 'Cash');
-  const euro = Account(id: 3, name: 'Euro', currency: Currency.eur);
-  const dollar = Account(id: 4, name: 'Dollar', currency: Currency.usd);
-  const euro2 = Account(id: 5, name: 'Euro 2', currency: Currency.eur);
+  const bank = Account(id: '1', name: 'Bank');
+  const cash = Account(id: '2', name: 'Cash');
+  const euro = Account(id: '3', name: 'Euro', currency: Currency.eur);
+  const dollar = Account(id: '4', name: 'Dollar', currency: Currency.usd);
+  const euro2 = Account(id: '5', name: 'Euro 2', currency: Currency.eur);
   final day = DateTime(2026, 11, 10);
 
   group('transferSides: the same worth in the main currency', () {
@@ -165,25 +165,25 @@ void main() {
       accounts: const [bank, euro],
       entries: [
         Entry(
-          id: 2,
-          accountId: 3,
+          id: '2',
+          accountId: '3',
           type: EntryType.income,
           amount: 100000,
           date: day,
           rate: 390,
-          transferId: 1,
+          transferId: '1',
         ),
         Entry(
-          id: 1,
-          accountId: 1,
+          id: '1',
+          accountId: '1',
           type: EntryType.expense,
           amount: 390000,
           date: day,
-          transferId: 1,
+          transferId: '1',
         ),
         Entry(
-          id: 0,
-          accountId: 1,
+          id: '0',
+          accountId: '1',
           type: EntryType.income,
           amount: 500000,
           date: DateTime(2026, 10),
@@ -209,8 +209,8 @@ void main() {
     expect(change.result, 0);
     expect(change.revaluation, 10000);
 
-    expect(state.transferSides(1)!.from.accountId, bank.id);
-    expect(state.transferSides(1)!.to.accountId, euro.id);
+    expect(state.transferSides('1')!.from.accountId, bank.id);
+    expect(state.transferSides('1')!.to.accountId, euro.id);
     expect(state.transferPeer(state.entries.first), bank);
     expect(state.transferPeer(state.entries.last), isNull);
   });
@@ -232,7 +232,7 @@ void main() {
         Account.table,
         Account(userId: user, name: 'Cash'),
       );
-      Entry side(int account, EntryType type, int amount) =>
+      Entry side(String account, EntryType type, int amount) =>
           Entry(accountId: account, type: type, amount: amount, date: day);
       final id = await db.saveTransfer(
         null,

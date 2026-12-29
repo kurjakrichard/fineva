@@ -8,21 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'test_database.dart';
 
 void main() {
-  const huf = Account(id: 1, name: 'Bank', type: AccountType.bank);
+  const huf = Account(id: '1', name: 'Bank', type: AccountType.bank);
   const eur = Account(
-    id: 2,
+    id: '2',
     name: 'Bank EUR',
     type: AccountType.bank,
     currency: Currency.eur,
   );
-  const usd = Account(id: 3, name: 'USD', currency: Currency.usd);
+  const usd = Account(id: '3', name: 'USD', currency: Currency.usd);
   final categories = [
     for (final (i, c) in [
       ...BuiltInCategories.current.ofSet(BuiltInSet.business),
       ...BuiltInCategories.current.itemized,
     ].indexed)
       EntryCategory(
-        id: i + 1,
+        id: '${i + 1}',
         name: c.name,
         type: c.type,
         systemKey: c.systemKey,
@@ -43,7 +43,7 @@ void main() {
     int rate = Invoice.rateScale,
     int? paidRate,
   }) => Invoice(
-    id: 7,
+    id: '7',
     direction: direction,
     number: 'A-1',
     partnerName: 'Partner Kft.',
@@ -63,13 +63,28 @@ void main() {
 
   List<Entry> book(Invoice invoice, Account? account, String categoryKey) =>
       invoiceEntries(
-        invoice,
+        invoice.withPaymentIds(),
         account: account,
         category: category(categoryKey),
         categories: categories,
       );
 
   group('invoiceEntries', () {
+    test('booked again it gives the same entries, by the payment', () {
+      final paid = invoice(
+        paid: DateTime(2026, 3, 10),
+        net: 100000,
+        vat: 27000,
+      ).withPaymentIds();
+      final entries = book(paid, huf, 'bizRevenue');
+      expect(book(paid, huf, 'bizRevenue'), entries);
+      final payment = paid.payments.single.id!;
+      expect(entries.map((e) => (e.id, e.paymentId)), [
+        (RowIds.paymentEntry(payment), payment),
+        (RowIds.paymentEntry(payment, vat: true), payment),
+      ]);
+    });
+
     test('an unpaid invoice or one without account books nothing', () {
       expect(book(invoice(), huf, 'businessIncome'), isEmpty);
       expect(
@@ -91,7 +106,7 @@ void main() {
       expect(entry.amount, 127000);
       expect(entry.date, DateTime(2026, 3, 5));
       expect(entry.note, 'A-1 · Partner Kft.');
-      expect(entry.invoiceId, 7);
+      expect(entry.invoiceId, '7');
       expect(entry.exchangeRate, isNull);
     });
 
@@ -192,7 +207,7 @@ void main() {
 
   test('an invoice paid in parts: an entry for each payment, on its day', () {
     final invoice = Invoice(
-      id: 7,
+      id: '7',
       direction: InvoiceDirection.outgoing,
       number: 'A-7',
       issueDate: DateTime(2026, 3, 1),
@@ -205,8 +220,8 @@ void main() {
       ],
     );
     final entries = invoiceEntries(
-      invoice,
-      account: const Account(id: 1, name: 'Bank'),
+      invoice.withPaymentIds(),
+      account: const Account(id: '1', name: 'Bank'),
       category: null,
       categories: const [],
     );
@@ -214,7 +229,7 @@ void main() {
       (DateTime(2026, 3, 10), 60000, EntryType.income),
       (DateTime(2026, 4, 2), 40000, EntryType.income),
     ]);
-    expect(entries.map((e) => e.invoiceId), [7, 7]);
+    expect(entries.map((e) => e.invoiceId), ['7', '7']);
   });
 
   group('booking through the notifier', () {
@@ -258,7 +273,7 @@ void main() {
       final income = state().categories.firstWhere(
         (c) => c.systemKey == 'businessIncome',
       );
-      Invoice sale({int? id, DateTime? paid, int paidAmount = 0}) => Invoice(
+      Invoice sale({String? id, DateTime? paid, int paidAmount = 0}) => Invoice(
         id: id,
         direction: InvoiceDirection.outgoing,
         number: 'A-1',
@@ -324,7 +339,7 @@ void main() {
       final income = state().categories.firstWhere(
         (c) => c.systemKey == 'businessIncome',
       );
-      Invoice sale({int? id}) => Invoice(
+      Invoice sale({String? id}) => Invoice(
         id: id,
         direction: InvoiceDirection.outgoing,
         number: 'A-1',

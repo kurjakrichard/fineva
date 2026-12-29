@@ -45,7 +45,8 @@ class RevenueRecord {
             if (payment.date.year == year) (invoice, payment),
     ];
     // In the order received; on a day in the order of the invoices, then
-    // as recorded (the database's `FinanceDatasource.revenueOrder`).
+    // as recorded (the database's `FinanceDatasource.revenueOrder`, which
+    // the saved numbers follow).
     int compare(int a, int b) => a.compareTo(b);
     received.sort(
       (a, b) => [
@@ -53,7 +54,7 @@ class RevenueRecord {
         a.$1.fulfillmentDate.compareTo(b.$1.fulfillmentDate),
         a.$1.number.compareTo(b.$1.number),
         // Not saved yet: after the saved ones.
-        compare(a.$2.id ?? 1 << 62, b.$2.id ?? 1 << 62),
+        compare(a.$2.recordNumber ?? 1 << 62, b.$2.recordNumber ?? 1 << 62),
       ].firstWhere((c) => c != 0, orElse: () => 0),
     );
     var cumulative = 0;

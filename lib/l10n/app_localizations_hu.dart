@@ -1968,4 +1968,233 @@ class AppLocalizationsHu extends AppLocalizations {
   String downloadYearRates(int year) {
     return 'A $year. évi árfolyamok letöltése';
   }
+
+  @override
+  String get syncTitle => 'Online szinkronizálás (teszt)';
+
+  @override
+  String get syncOffText =>
+      'Az adataid több eszközön, egy szerveren keresztül. Kikapcsolva semmi nem hagyja el ezt az eszközt.';
+
+  @override
+  String get syncSignInText =>
+      'Az eszközön lévő összes felhasználó adata, az adóazonosítókkal együtt, a Fineva szerverére kerül, ehhez a fiókhoz. Előtte mentés készül ezen az eszközön.';
+
+  @override
+  String get syncEmail => 'E-mail';
+
+  @override
+  String get syncPassword => 'Jelszó';
+
+  @override
+  String get signIn => 'Bejelentkezés';
+
+  @override
+  String get signInRequired => 'Töltsd ki';
+
+  @override
+  String get signInRefused => 'Hibás e-mail vagy jelszó';
+
+  @override
+  String get signInOffline =>
+      'A szerver nem érhető el. Ellenőrizd az internetkapcsolatot.';
+
+  @override
+  String get signInOtherAccount =>
+      'Ez az eszköz egy másik fiókkal szinkronizál. A váltáshoz előbb válaszd le a szerverről.';
+
+  @override
+  String get syncPreparing => 'A szerver adatainak megnézése…';
+
+  @override
+  String get syncStarting => 'Első szinkronizálás…';
+
+  @override
+  String get syncStartError => 'A szinkronizálást nem sikerült bekapcsolni';
+
+  @override
+  String get syncChoiceTitle => 'Mindkét oldalon vannak adatok';
+
+  @override
+  String syncChoiceText(String server, String device) {
+    return 'A szerveren: $server\nEzen az eszközön: $device';
+  }
+
+  @override
+  String get syncUseServer => 'A szerver adatai legyenek itt';
+
+  @override
+  String get syncUseServerText =>
+      'Lecserélik az eszközön minden felhasználó adatait. Az eszköz adatairól mentés marad (Automatikus mentések).';
+
+  @override
+  String get syncKeepBoth => 'Mindkettő maradjon meg';
+
+  @override
+  String get syncKeepBothText =>
+      'Az eszköz felhasználói külön felhasználóként kerülnek a szerverre a meglévők mellé. Semmi nem olvad össze.';
+
+  @override
+  String get syncSameUsers =>
+      'Ugyanaz a felhasználó mindkét oldalon megvan, ezért nem tarthatók meg külön: csak a szerver adatai használhatók. Amit az eszközön kikapcsolt szinkronnal módosítottál, csak a mentésben marad meg.';
+
+  @override
+  String get syncDone => 'Szinkronizálva';
+
+  @override
+  String get syncWorking => 'Szinkronizálás…';
+
+  @override
+  String get syncOffline => 'Offline; a módosítások később mennek fel';
+
+  @override
+  String get syncError => 'Szinkronizálási hiba; újrapróbálja';
+
+  @override
+  String get syncSignedOut => 'Kijelentkezve: jelentkezz be újra';
+
+  @override
+  String get syncPaused => 'Szünetel; a módosítások gyűlnek';
+
+  @override
+  String syncPending(int count) {
+    return '$count módosítás nincs még feltöltve';
+  }
+
+  @override
+  String syncConflicts(int count) {
+    return '$count módosítás ütközött egy másik eszközével: válaszd ki, melyik maradjon';
+  }
+
+  @override
+  String get syncSignInAgain => 'Bejelentkezés újra';
+
+  @override
+  String get syncLeave => 'Leválasztás a szerverről';
+
+  @override
+  String get syncLeaveText =>
+      'Végleg leállítja a szinkronizálást; az adatok itt és a szerveren is megmaradnak';
+
+  @override
+  String get syncLeaveConfirm =>
+      'A szinkronizálás végleg leáll, az eszköz későbbi módosításai nem mennek fel. Az adatok itt és a szerveren is megmaradnak. Átmeneti leállításhoz a kapcsolót használd.';
+
+  @override
+  String syncLeavePending(int count) {
+    return '$count módosítás még nincs a szerveren, ezek csak ezen az eszközön maradnak meg.';
+  }
+
+  @override
+  String get syncLeaveError => 'A leválasztás nem sikerült';
+
+  @override
+  String get syncRestoreNote =>
+      'Az online szinkronizálás kikapcsol, a szerver adatai változatlanul megmaradnak.';
+
+  @override
+  String get autoBackups => 'Automatikus mentések';
+
+  @override
+  String get autoBackupsText =>
+      'A bekapcsolt szinkron mellett készülnek; bármelyik visszatölthető';
+
+  @override
+  String get autoBackupStart => 'A szinkron bekapcsolása előtt';
+
+  @override
+  String get autoBackupDaily => 'Napi';
+
+  @override
+  String get syncOnboarding => 'Már használom a Finevát egy másik eszközön';
+
+  @override
+  String get syncNothingOnServer =>
+      'A szerveren még nincs adat. Hozz létre itt egy felhasználót, az szinkronizálódni fog.';
+
+  @override
+  String get syncDecisions => 'Szinkron: döntésre vár';
+
+  @override
+  String syncDecisionsCount(int count) {
+    return '$count dolog vár a döntésedre';
+  }
+
+  @override
+  String get syncNoDecisions => 'Nincs miről dönteni: az eszközök egyeznek.';
+
+  @override
+  String get syncConflictText =>
+      'Az egyik eszközödön készült, de közben egy másik eszköz ugyanazt módosította. Amíg nem választasz, a mostani érvényes. Ha több van, felülről lefelé dönts.';
+
+  @override
+  String syncConflictMade(String date) {
+    return 'Ütköző módosítás, $date';
+  }
+
+  @override
+  String syncRefusedMade(String date) {
+    return 'A szerver által elutasított módosítás, $date';
+  }
+
+  @override
+  String get syncVersionChanged => 'A módosítás';
+
+  @override
+  String get syncVersionCurrent => 'Mostani';
+
+  @override
+  String get syncUseChange => 'A módosítás legyen';
+
+  @override
+  String get syncKeepCurrent => 'Maradjon a mostani';
+
+  @override
+  String get syncDeleted => 'Törölve';
+
+  @override
+  String get syncMissing => 'Nincs';
+
+  @override
+  String get syncSettled => 'A kettő már megegyezik, nincs miből választani.';
+
+  @override
+  String get syncSettle => 'Levétel a listáról';
+
+  @override
+  String get syncOtherDetails => 'Más részletek térnek el';
+
+  @override
+  String get syncApplyError =>
+      'Ez a módosítás nem használható: amihez tartozik, azt törölték, vagy egy másik eszközön már használatban van. A mostani marad.';
+
+  @override
+  String get syncDropError =>
+      'A szerver nem érhető el. Döntsd el újra, amikor a szinkron működik.';
+
+  @override
+  String get syncDecideOnline => 'A döntéshez működő szinkron kell.';
+
+  @override
+  String get syncProblems => 'Ellenőrizendő';
+
+  @override
+  String get syncProblemsText =>
+      'Külön-külön minden módosítás helyes volt, de két eszközön egyszerre készültek, és együtt nem férnek össze.';
+
+  @override
+  String get syncOverpaid => 'A kiegyenlítések összege több a számlánál';
+
+  @override
+  String syncClosedUsed(String name) {
+    return 'Lezárt számla egyenleggel vagy későbbi tétellel: $name';
+  }
+
+  @override
+  String get changedMeanwhile =>
+      'Egy másik eszköz módosította ezt, amíg nálad nyitva volt. A mentéssel a te változatod kerül a helyére. Mented?';
+
+  @override
+  String get deletedMeanwhile =>
+      'Egy másik eszköz törölte ezt, amíg nálad nyitva volt, ezért nem menthető.';
 }

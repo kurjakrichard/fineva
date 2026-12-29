@@ -262,7 +262,7 @@ Future<Object?> showInvoiceChoice(
   required String title,
   String? text,
   bool withNew = false,
-  int? current,
+  String? current,
 }) => showModalBottomSheet<Object>(
   context: context,
   isScrollControlled: true,
@@ -289,7 +289,7 @@ class _InvoiceChoiceSheet extends StatelessWidget {
   final String title;
   final String? text;
   final bool withNew;
-  final int? current;
+  final String? current;
 
   @override
   Widget build(BuildContext context) {

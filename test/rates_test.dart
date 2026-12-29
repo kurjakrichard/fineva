@@ -509,7 +509,7 @@ void main() {
     test("after the download a personal user's entries without a rate get "
         "their day's, a sole proprietor's don't", () async {
       final db = testDb.datasource;
-      Future<int> entryOf(int user) async {
+      Future<String> entryOf(String user) async {
         final account = await db.insert(
           Account.table,
           Account(userId: user, name: 'Euro', currency: Currency.eur),

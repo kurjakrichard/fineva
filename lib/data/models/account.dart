@@ -21,17 +21,16 @@ class Account extends Equatable implements DbModel {
   static const String table = 'accounts';
 
   @override
-  final int? id;
+  final String? id;
 
   /// The user ([Profile]) the account belongs to. FinanceNotifier sets it
   /// when saving.
-  final int? userId;
+  final String? userId;
   final String name;
   final AccountType type;
 
   /// Every entry of the account is in this currency. The balance is the sum
-  /// of the entries, the opening one ([Entry.opening]) too; the table's
-  /// old `initial_balance` column is 0 since schema 11.
+  /// of the entries, the opening one ([Entry.opening]) too.
   final Currency currency;
 
   /// Anything about the account; optional (since schema 14, as the next
@@ -53,8 +52,8 @@ class Account extends Equatable implements DbModel {
   bool get isClosed => closedDate != null;
 
   factory Account.fromMap(Map<String, Object?> map) => Account(
-    id: map['id'] as int,
-    userId: map['user_id'] as int?,
+    id: map['id'] as String,
+    userId: map['user_id'] as String?,
     name: map['name'] as String,
     type: AccountType.values.byName(map['type'] as String),
     currency: Currency.fromCode(map['currency'] as String),
@@ -83,7 +82,7 @@ class Account extends Equatable implements DbModel {
   };
 
   Account copyWith({
-    int? userId,
+    String? userId,
     String? name,
     AccountType? type,
     Currency? currency,

@@ -95,7 +95,7 @@ class Statistics {
 
   /// The sum of each category of [type], the largest first.
   List<CategoryTotal> categoryTotals(EntryType type) {
-    final sums = <int?, int>{};
+    final sums = <String?, int>{};
     for (final (:entry, :amount) in _inPeriod) {
       if (entry.type != type) continue;
       sums.update(

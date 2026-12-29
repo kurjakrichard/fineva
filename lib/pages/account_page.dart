@@ -17,12 +17,12 @@ import 'accounts_page.dart';
 /// button adds one on this account; the balance card edits the account.
 class AccountPage extends ConsumerStatefulWidget {
   static AccountPage builder(BuildContext context, GoRouterState state) =>
-      AccountPage(accountId: int.tryParse(state.pathParameters['id'] ?? ''));
+      AccountPage(accountId: state.pathParameters['id']);
 
   const AccountPage({super.key, required this.accountId});
 
   /// Null for a route that isn't an account's.
-  final int? accountId;
+  final String? accountId;
 
   /// The route of [account]'s page.
   static String location(Account account) =>

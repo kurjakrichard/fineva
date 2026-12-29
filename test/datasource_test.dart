@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:fineva/data/data_export.dart';
 import 'package:fineva/utils/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'test_database.dart';
 
@@ -18,11 +19,17 @@ void main() {
   });
   tearDown(() => testDb.dispose());
 
-  Future<int> addEntry(
-    int accountId,
+  /// An account of a new user.
+  Future<String> addAccount(String name) async => db.insert(
+    Account.table,
+    Account(userId: await db.insertProfile(const Profile()), name: name),
+  );
+
+  Future<String> addEntry(
+    String accountId,
     EntryType type,
     int amount, {
-    int? categoryId,
+    String? categoryId,
     bool opening = false,
   }) => db.insert(
     Entry.table,
@@ -37,8 +44,8 @@ void main() {
   );
 
   test('a new database has the schema version and no user yet', () async {
-    final rows = await (await db.database).rawQuery('PRAGMA user_version');
-    expect(rows.first.values.first, FinanceDatasource.schemaVersion);
+    final row = await (await db.database).get('PRAGMA user_version');
+    expect(row.values.first, FinanceDatasource.schemaVersion);
     expect(await db.getAll(Profile.table, Profile.fromMap), isEmpty);
     // The built-in categories come with a user.
     expect(
@@ -285,13 +292,13 @@ void main() {
 
     // Made incoming: out of the record, the others renumbered.
     final raw = await db.database;
-    await raw.update(
-      Invoice.table,
-      {'direction': InvoiceDirection.incoming.name},
-      where: 'id = ?',
-      whereArgs: [march],
-    );
-    await FinanceDatasource.renumber(raw, user);
+    await raw.writeTransaction((tx) async {
+      await tx.execute(
+        'UPDATE ${Invoice.table} SET direction = ? WHERE id = ?',
+        [InvoiceDirection.incoming.name, march],
+      );
+      await FinanceDatasource.renumber(tx, user);
+    });
     expect((await numbers())['A-3 3'], isNull);
     expect((await numbers())['A-1 4'], 1);
 
@@ -350,22 +357,25 @@ void main() {
     expect(moved.recordNumber, 1);
     expect(invoices.firstWhere((i) => i.number == 'A-1').payments, isEmpty);
 
-    // Another user's invoice can't take it: a new payment of theirs.
+    // Another user's invoice can't take it.
     final other = await db.insertProfile(
       const Profile(name: 'Béla', userType: UserType.soleProprietor),
     );
-    await db.saveInvoice(
-      Invoice(
-        userId: other,
-        direction: InvoiceDirection.outgoing,
-        number: 'B-1',
-        issueDate: DateTime(2026, 3),
-        fulfillmentDate: DateTime(2026, 3),
-        netAmount: 1000,
-        vatCode: VatCode.aam,
-        payments: [moved],
+    await expectLater(
+      db.saveInvoice(
+        Invoice(
+          userId: other,
+          direction: InvoiceDirection.outgoing,
+          number: 'B-1',
+          issueDate: DateTime(2026, 3),
+          fulfillmentDate: DateTime(2026, 3),
+          netAmount: 1000,
+          vatCode: VatCode.aam,
+          payments: [moved],
+        ),
+        const [],
       ),
-      const [],
+      throwsStateError,
     );
     expect(
       (await repo.getInvoices(user))
@@ -375,10 +385,8 @@ void main() {
           .id,
       payment.id,
     );
-    expect(
-      (await repo.getInvoices(other)).single.payments.single.id,
-      isNot(payment.id),
-    );
+    // Nothing of it was saved.
+    expect(await repo.getInvoices(other), isEmpty);
   });
 
   test("another user's row is refused: changing, deleting, an entry on "
@@ -401,13 +409,10 @@ void main() {
     );
 
     // Hers: as her, yes; as his, no.
-    expect(
-      await db.update(
-        EntryCategory.table,
-        category.copyWith(name: 'Renamed'),
-        userId: anna,
-      ),
-      1,
+    await db.update(
+      EntryCategory.table,
+      category.copyWith(name: 'Renamed'),
+      userId: anna,
     );
     expect(
       () => db.update(
@@ -459,14 +464,15 @@ void main() {
   });
 
   test('generic insert, read, update and delete', () async {
+    final user = await db.insertProfile(const Profile());
     final id = await db.insert(
       Account.table,
-      const Account(name: 'Wallet', type: AccountType.bank),
+      Account(userId: user, name: 'Wallet', type: AccountType.bank),
     );
     var account = await db.getById(Account.table, id, Account.fromMap);
     expect(
       account,
-      const Account(id: 1, name: 'Wallet', type: AccountType.bank),
+      Account(id: id, userId: user, name: 'Wallet', type: AccountType.bank),
     );
 
     await db.update(Account.table, account!.copyWith(name: 'Cash'));
@@ -478,10 +484,7 @@ void main() {
   });
 
   test('an entry is read back as it was saved', () async {
-    final accountId = await db.insert(
-      Account.table,
-      const Account(name: 'Bank'),
-    );
+    final accountId = await addAccount('Bank');
     final entry = Entry(
       accountId: accountId,
       type: EntryType.expense,
@@ -543,8 +546,8 @@ void main() {
   });
 
   test('deleting an account deletes its entries', () async {
-    final keep = await db.insert(Account.table, const Account(name: 'Keep'));
-    final gone = await db.insert(Account.table, const Account(name: 'Gone'));
+    final keep = await addAccount('Keep');
+    final gone = await addAccount('Gone');
     await addEntry(keep, EntryType.income, 1);
     await addEntry(gone, EntryType.income, 2);
 
@@ -554,10 +557,14 @@ void main() {
   });
 
   test('deleting a category keeps its entries without category', () async {
-    final account = await db.insert(Account.table, const Account(name: 'A'));
+    final account = await addAccount('A');
     final category = await db.insert(
       EntryCategory.table,
-      const EntryCategory(name: 'Mine', type: EntryType.expense),
+      EntryCategory(
+        userId: await db.insertProfile(const Profile()),
+        name: 'Mine',
+        type: EntryType.expense,
+      ),
     );
     final entry = await addEntry(
       account,
@@ -572,7 +579,7 @@ void main() {
   });
 
   test('an amount of zero is refused', () async {
-    final account = await db.insert(Account.table, const Account(name: 'A'));
+    final account = await addAccount('A');
     expect(addEntry(account, EntryType.income, 0), throwsA(anything));
   });
 
@@ -616,11 +623,13 @@ void main() {
     });
 
     test('a backup of a newer version is refused', () async {
-      final newer = await otherDb.datasource.database;
-      await newer.execute(
-        'PRAGMA user_version = ${FinanceDatasource.schemaVersion + 1}',
-      );
-      final bytes = await otherDb.datasource.backup();
+      await otherDb.datasource.insertProfile(const Profile());
+      final file = File('${otherDb.path}.newer')
+        ..writeAsBytesSync(await otherDb.datasource.backup());
+      sqlite3.open(file.path)
+        ..userVersion = FinanceDatasource.schemaVersion + 1
+        ..close();
+      final bytes = file.readAsBytesSync();
 
       await expectLater(
         db.restore(bytes),

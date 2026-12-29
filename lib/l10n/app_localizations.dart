@@ -3400,6 +3400,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download the rates of {year}'**
   String downloadYearRates(int year);
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online sync (test)'**
+  String get syncTitle;
+
+  /// No description provided for @syncOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data on several devices, through a server. Off: nothing leaves this device.'**
+  String get syncOffText;
+
+  /// No description provided for @syncSignInText.
+  ///
+  /// In en, this message translates to:
+  /// **'The data of every user on this device, with the tax identifiers, will be stored on Fineva\'s server under this account. Before that a backup is made on this device.'**
+  String get syncSignInText;
+
+  /// No description provided for @syncEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get syncEmail;
+
+  /// No description provided for @syncPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get syncPassword;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this in'**
+  String get signInRequired;
+
+  /// No description provided for @signInRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong e-mail or password'**
+  String get signInRefused;
+
+  /// No description provided for @signInOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t be reached. Check the network connection.'**
+  String get signInOffline;
+
+  /// No description provided for @signInOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This device syncs with another account. To change it, leave the server first.'**
+  String get signInOtherAccount;
+
+  /// No description provided for @syncPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the server\'s data…'**
+  String get syncPreparing;
+
+  /// No description provided for @syncStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing for the first time…'**
+  String get syncStarting;
+
+  /// No description provided for @syncStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync couldn\'t be switched on'**
+  String get syncStartError;
+
+  /// No description provided for @syncChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'There is data on both sides'**
+  String get syncChoiceTitle;
+
+  /// No description provided for @syncChoiceText.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server: {server}\nOn this device: {device}'**
+  String syncChoiceText(String server, String device);
+
+  /// No description provided for @syncUseServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the server\'s data'**
+  String get syncUseServer;
+
+  /// No description provided for @syncUseServerText.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces every user\'s data on this device. A backup of this device\'s data is kept (Automatic backups).'**
+  String get syncUseServerText;
+
+  /// No description provided for @syncKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get syncKeepBoth;
+
+  /// No description provided for @syncKeepBothText.
+  ///
+  /// In en, this message translates to:
+  /// **'This device\'s users go up beside the server\'s, as separate users. Nothing is merged.'**
+  String get syncKeepBothText;
+
+  /// No description provided for @syncSameUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'The same user is on both sides, so they can\'t be kept apart: only the server\'s data can be used. What was changed on this device while the sync was off stays only in the backup.'**
+  String get syncSameUsers;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncDone;
+
+  /// No description provided for @syncWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncWorking;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline; the changes go up later'**
+  String get syncOffline;
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync error; it tries again'**
+  String get syncError;
+
+  /// No description provided for @syncSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out: sign in again'**
+  String get syncSignedOut;
+
+  /// No description provided for @syncPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused; the changes are collected'**
+  String get syncPaused;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change not uploaded} other{{count} changes not uploaded}}'**
+  String syncPending(int count);
+
+  /// No description provided for @syncConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}} clashed with another device\'s: choose which one stays'**
+  String syncConflicts(int count);
+
+  /// No description provided for @syncSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get syncSignInAgain;
+
+  /// No description provided for @syncLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the server'**
+  String get syncLeave;
+
+  /// No description provided for @syncLeaveText.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the sync for good; the data stays on this device and on the server'**
+  String get syncLeaveText;
+
+  /// No description provided for @syncLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync stops for good, and this device\'s later changes won\'t go up. The data stays on this device and on the server. To stop it only for a while, use the switch.'**
+  String get syncLeaveConfirm;
+
+  /// No description provided for @syncLeavePending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change isn\'t} other{{count} changes aren\'t}} on the server yet, and will stay only on this device.'**
+  String syncLeavePending(int count);
+
+  /// No description provided for @syncLeaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving the server failed'**
+  String get syncLeaveError;
+
+  /// No description provided for @syncRestoreNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The online sync will be switched off, the server\'s data stays as it is.'**
+  String get syncRestoreNote;
+
+  /// No description provided for @autoBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get autoBackups;
+
+  /// No description provided for @autoBackupsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Made while the sync is on; restore one of them'**
+  String get autoBackupsText;
+
+  /// No description provided for @autoBackupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the sync was switched on'**
+  String get autoBackupStart;
+
+  /// No description provided for @autoBackupDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get autoBackupDaily;
+
+  /// No description provided for @syncOnboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'I already use Fineva on another device'**
+  String get syncOnboarding;
+
+  /// No description provided for @syncNothingOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no data on the server yet. Set up a user here, it will be synced.'**
+  String get syncNothingOnServer;
+
+  /// No description provided for @syncDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync: to be decided'**
+  String get syncDecisions;
+
+  /// No description provided for @syncDecisionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing waits} other{{count} things wait}} for you'**
+  String syncDecisionsCount(int count);
+
+  /// No description provided for @syncNoDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to decide: the devices agree.'**
+  String get syncNoDecisions;
+
+  /// No description provided for @syncConflictText.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on one of your devices, but another device had changed the same. Until you choose, the current one is valid. If there are several, decide them from the top.'**
+  String get syncConflictText;
+
+  /// No description provided for @syncConflictMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Clashing change, {date}'**
+  String syncConflictMade(String date);
+
+  /// No description provided for @syncRefusedMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Change refused by the server, {date}'**
+  String syncRefusedMade(String date);
+
+  /// No description provided for @syncVersionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The change'**
+  String get syncVersionChanged;
+
+  /// No description provided for @syncVersionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get syncVersionCurrent;
+
+  /// No description provided for @syncUseChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the change'**
+  String get syncUseChange;
+
+  /// No description provided for @syncKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the current'**
+  String get syncKeepCurrent;
+
+  /// No description provided for @syncDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncDeleted;
+
+  /// No description provided for @syncMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get syncMissing;
+
+  /// No description provided for @syncSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'The two are the same by now, there is nothing to choose.'**
+  String get syncSettled;
+
+  /// No description provided for @syncSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the list'**
+  String get syncSettle;
+
+  /// No description provided for @syncOtherDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Other details differ'**
+  String get syncOtherDetails;
+
+  /// No description provided for @syncApplyError.
+  ///
+  /// In en, this message translates to:
+  /// **'This change can\'t be used: what it belongs to is deleted, or it is in use on another device. The current one stays.'**
+  String get syncApplyError;
+
+  /// No description provided for @syncDropError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t be reached. Decide it again when the sync works.'**
+  String get syncDropError;
+
+  /// No description provided for @syncDecideOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deciding needs a working sync.'**
+  String get syncDecideOnline;
+
+  /// No description provided for @syncProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'To be checked'**
+  String get syncProblems;
+
+  /// No description provided for @syncProblemsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Each change was right by itself, but made on two devices at once they don\'t fit together.'**
+  String get syncProblemsText;
+
+  /// No description provided for @syncOverpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The payments add up to more than the invoice'**
+  String get syncOverpaid;
+
+  /// No description provided for @syncClosedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed account with a balance or later entries: {name}'**
+  String syncClosedUsed(String name);
+
+  /// No description provided for @changedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device changed this while you had it open. Saving puts your version in place of that one. Save it?'**
+  String get changedMeanwhile;
+
+  /// No description provided for @deletedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device deleted this while you had it open, it can\'t be saved.'**
+  String get deletedMeanwhile;
 }
 
 class _AppLocalizationsDelegate
