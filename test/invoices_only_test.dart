@@ -5,6 +5,7 @@ import 'package:fineva/pages/business_tabs.dart';
 import 'package:fineva/l10n/l10n.dart';
 import 'package:fineva/providers/providers.dart';
 import 'package:fineva/utils/utils.dart';
+import 'package:fineva/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,22 +42,6 @@ class _FakeFinance extends FinanceNotifier {
         ...months,
       ],
     );
-    return true;
-  }
-
-  /// A payment moved: (to, payment, from).
-  (Invoice, InvoicePayment, Invoice)? moved;
-
-  @override
-  Future<bool> savePayment(
-    Invoice invoice,
-    InvoicePayment payment, {
-    Invoice? from,
-  }) async {
-    if (from == null || from.id == invoice.id) {
-      return super.savePayment(invoice, payment);
-    }
-    moved = (invoice, payment, from);
     return true;
   }
 }
@@ -205,14 +190,13 @@ void main() {
 
   String huf(int amount) => Currency.huf.format(amount, 'en');
 
-  testWidgets('the menu: invoices, revenue record, flat-rate tax; no '
+  testWidgets('the menu: revenue record, flat-rate tax; no invoices, '
       'accounts, entries, statistics or categories', (tester) async {
     await pumpApp(tester);
     await openMenu(tester);
     final menu = find.byType(NavigationDrawer);
     for (final item in [
       'Dashboard',
-      'Outgoing invoices',
       'Revenue record',
       'Flat-rate tax',
       'Settings',
@@ -223,7 +207,13 @@ void main() {
         reason: item,
       );
     }
-    for (final item in ['Entries', 'Accounts', 'Statistics', 'Categories']) {
+    for (final item in [
+      'Invoices',
+      'Entries',
+      'Accounts',
+      'Statistics',
+      'Categories',
+    ]) {
       expect(
         find.descendant(of: menu, matching: find.text(item)),
         findsNothing,
@@ -257,22 +247,27 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Latest invoices'), findsOneWidget);
-    expect(find.text('New invoice'), findsOneWidget);
+    expect(find.text('New revenue'), findsOneWidget);
   });
 
   testWidgets('the revenue record: what came in, in the order received, '
-      'with the running total', (tester) async {
+      'with the total; the open ones above', (tester) async {
     await pumpApp(tester, location: Routes.revenueRecord.path);
-    expect(find.text('Income record $_year'), findsOneWidget);
-    expect(find.text(huf(1150000)), findsWidgets);
-    expect(find.text('Ügyfél 1'), findsOneWidget);
-    expect(find.text('Ügyfél 2'), findsOneWidget);
-    // Unpaid: not revenue.
-    expect(find.text('Ügyfél 3'), findsNothing);
-    expect(find.text(huf(500000)), findsWidgets);
-    expect(find.text('Cumulative ${huf(1150000)}'), findsOneWidget);
-    expect(find.text('January'), findsOneWidget);
-    expect(find.text('February'), findsOneWidget);
+    final list = find.byType(Scrollable).first;
+    expect(find.byType(YearBar), findsOneWidget);
+    // Unpaid, and paid in part.
+    expect(find.text('Open, not received yet (2)'), findsOneWidget);
+    expect(find.text('Ügyfél 3'), findsOneWidget);
+    for (final text in ['January', 'Ügyfél 1', 'February', 'Summary']) {
+      await tester.scrollUntilVisible(find.text(text), 150, scrollable: list);
+    }
+    await tester.scrollUntilVisible(
+      find.widgetWithText(AmountRow, huf(1150000)).first,
+      150,
+      scrollable: list,
+    );
+    // Net and gross.
+    expect(find.widgetWithText(AmountRow, huf(1150000)), findsNWidgets(2));
   });
 
   testWidgets('the revenue record is sent or saved as PDF or XLSX', (
@@ -293,13 +288,24 @@ void main() {
 
   testWidgets('a new invoice: outgoing, without booking on an account; '
       'paid in parts, paid when they add up to it', (tester) async {
-    await pumpApp(tester, location: Routes.invoices.path);
-    expect(find.text('Outgoing invoices $_year'), findsOneWidget);
+    await pumpApp(tester, location: Routes.revenueRecord.path);
+    await tester.tap(find.text('New revenue'));
+    await tester.pumpAndSettle();
     // No direction to choose.
     expect(find.byType(SegmentedButton<InvoiceDirection>), findsNothing);
-
-    await tap(tester, find.text('New invoice'));
-    expect(find.text('Outgoing (revenue)'), findsNothing);
+    // Not received yet: the day (today) cleared.
+    await tester.scrollUntilVisible(
+      find.byIcon(Icons.clear),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Invoice number'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await enter(tester, 'Invoice number', '$_year/004');
     await enter(tester, 'Net', '1000');
     expect(find.text('Not paid yet.'), findsOneWidget);
@@ -339,152 +345,19 @@ void main() {
     expect(saved.paidAccountId, isNull);
   });
 
-  testWidgets('the revenue record: a new revenue is a payment of an open '
-      'invoice chosen, or a new invoice paid the whole', (tester) async {
+  testWidgets('a new revenue on one form: received today, paid the whole; '
+      'no account to book it on', (tester) async {
     await pumpApp(tester, location: Routes.revenueRecord.path);
     await tester.tap(find.text('New revenue'));
     await tester.pumpAndSettle();
-    final sheet = find.byType(BottomSheet);
-    // The open ones, with what is open: the unpaid and the partly paid.
-    expect(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 3')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: sheet, matching: find.text(huf(400000))),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 1')),
-      findsNothing,
-    );
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 2')),
-    );
-    await tester.pumpAndSettle();
-    // What is still open, today.
-    final dialog = find.byType(AlertDialog);
-    expect(
-      find.descendant(
-        of: dialog,
-        matching: find.widgetWithText(TextFormField, '400000'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
-    await tester.pumpAndSettle();
-    final saved = finance.saved!;
-    expect(saved.id, '2');
-    expect(saved.payments.map((p) => p.amount), [500000, 400000]);
-    expect(saved.isPaid, isTrue);
-
-    // A new invoice: paid the whole today.
-    await tester.tap(find.text('New revenue'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('New invoice')),
-    );
-    await tester.pumpAndSettle();
+    await enter(tester, 'Invoice number', 'A-9');
     await enter(tester, 'Net', '2000');
-    await tester.scrollUntilVisible(
-      find.text('the whole amount'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Paid'), findsOneWidget);
-  });
-
-  testWidgets('a revenue chosen for the wrong invoice: another one chosen '
-      'instead, another partner\'s, its day and amount kept', (tester) async {
-    await pumpApp(tester, location: Routes.revenueRecord.path);
-    await tester.tap(find.text('Ügyfél 1'));
-    await tester.pumpAndSettle();
-    final dialog = find.byType(AlertDialog);
-    expect(
-      find.descendant(
-        of: dialog,
-        matching: find.widgetWithText(TextFormField, '650000'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.descendant(of: dialog, matching: find.textContaining('Ügyfél 1')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Which invoice was paid?'), findsOneWidget);
-    // The open ones: the unpaid and the partly paid; this one marked.
-    final sheet = find.byType(BottomSheet);
-    expect(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 3')),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 3')),
-    );
-    await tester.pumpAndSettle();
-    // 650 000 is more than its 300 000 open.
-    await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: dialog,
-        matching: find.text('At most ${huf(300000)}'),
-      ),
-      findsOneWidget,
-    );
-    expect(finance.moved, isNull);
-
-    // Back to its own: saved there, nothing moved.
-    await tester.tap(
-      find.descendant(of: dialog, matching: find.textContaining('Ügyfél 3')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Ügyfél 1')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
-    await tester.pumpAndSettle();
-    expect(finance.moved, isNull);
-    expect(finance.saved!.id, '1');
-    expect(finance.saved!.payments.single.amount, 650000);
-  });
-
-  testWidgets('a revenue moved to another invoice', (tester) async {
-    await pumpApp(tester, location: Routes.revenueRecord.path);
-    // The partly paid one's 500 000.
-    await tester.tap(find.text('Ügyfél 2'));
-    await tester.pumpAndSettle();
-    final dialog = find.byType(AlertDialog);
-    // Deleting it is beside the title.
-    expect(
-      find.descendant(of: dialog, matching: find.byTooltip('Delete')),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.descendant(of: dialog, matching: find.textContaining('Ügyfél 2')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Ügyfél 3'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    // It is 300 000: what came in for it.
-    await tester.enterText(
-      find.descendant(of: dialog, matching: find.byType(TextFormField)).first,
-      '300000',
-    );
-    await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
-    await tester.pumpAndSettle();
-    final (to, payment, from) = finance.moved!;
-    expect(to.id, '3');
-    expect(from.id, '2');
-    expect(payment.amount, 300000);
-    expect(payment.date, DateTime(_year, 2, 10));
-    expect(payment.invoiceId, '3');
+    await tap(tester, find.text('Save'));
+    final saved = finance.saved!;
+    expect(saved.payments.single.amount, 2000);
+    expect(saved.payments.single.date, currentDay());
+    expect(saved.isPaid, isTrue);
+    expect(saved.paidAccountId, isNull);
   });
 
   testWidgets('the flat-rate tax: the current quarter first; another one or '
@@ -646,12 +519,13 @@ void main() {
     tester,
   ) async {
     final eu = _ev.copyWith(euReporting: true, euVatNumber: 'HU10773381');
-    await pumpApp(tester, profile: eu, location: Routes.invoices.path);
-    expect(find.byType(SegmentedButton<InvoiceDirection>), findsOneWidget);
+    await pumpApp(tester, profile: eu, location: Routes.business.path);
+    expect(find.text('Incoming invoices $_year'), findsOneWidget);
+    expect(find.byType(SegmentedButton<InvoiceDirection>), findsNothing);
     await openMenu(tester);
     final menu = find.byType(NavigationDrawer);
     expect(
-      find.descendant(of: menu, matching: find.text('Invoices')),
+      find.descendant(of: menu, matching: find.text('Incoming invoices')),
       findsOneWidget,
     );
     await tester.tap(
@@ -687,7 +561,7 @@ void main() {
     await pumpApp(
       tester,
       profile: _ev.copyWith(rateSourceReported: true),
-      location: Routes.invoices.path,
+      location: Routes.revenueRecord.path,
       withInvoices: [euro],
       rates: RateBook([mnb(2, 390), mnb(5, 395)]),
     );
@@ -732,7 +606,7 @@ void main() {
         rateSource: RateSource.ecb,
         rateSourceReported: true,
       ),
-      location: Routes.invoices.path,
+      location: Routes.revenueRecord.path,
       withInvoices: [euro],
     );
     await tester.tap(find.text('Kunde GmbH'));

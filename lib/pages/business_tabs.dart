@@ -11,14 +11,15 @@ import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
 import '../widgets/widgets.dart';
+import 'entries_page.dart';
 
 // The tabs of the sole proprietors' pages: the business page, and an
 // invoices only user's (Profile.invoicesOnly) invoices and flat-rate tax.
 
 /// The invoices of the year, outgoing or incoming (chosen above them
-/// unless [onDirectionChanged] is null); an invoices only user's with their
-/// totals ([InvoiceTotals]; the others have them on their record,
-/// [RecordTotalsCard]).
+/// unless [onDirectionChanged] is null); a flat-rate or KATA user's (only
+/// the incoming ones) with their totals ([InvoiceTotals]; an itemized user
+/// has them on their record, [RecordTotalsCard]).
 class InvoicesTab extends StatelessWidget {
   const InvoicesTab({
     super.key,
@@ -63,7 +64,7 @@ class InvoicesTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if (profile.invoicesOnly) ...[
+        if (profile.recordsRevenueOnly) ...[
           BusinessCard(
             title: direction == InvoiceDirection.outgoing
                 ? l10n.outgoingInvoicesYear(year)
@@ -71,7 +72,6 @@ class InvoicesTab extends StatelessWidget {
             children: [
               InvoiceTotals(
                 invoices: invoices,
-                profile: profile,
                 year: year,
                 direction: direction,
               ),
@@ -113,19 +113,16 @@ List<Invoice> _invoicesOf(
 ];
 
 /// The invoices of [direction] of [year] in total, in forints: gross and
-/// still open; the outgoing ones of a flat-rate or KATA [profile] with
-/// their revenue limit.
+/// still open.
 class InvoiceTotals extends StatelessWidget {
   const InvoiceTotals({
     super.key,
     required this.invoices,
-    required this.profile,
     required this.year,
     required this.direction,
   });
 
   final List<Invoice> invoices;
-  final Profile profile;
   final int year;
   final InvoiceDirection direction;
 
@@ -135,47 +132,70 @@ class InvoiceTotals extends StatelessWidget {
     final shown = _invoicesOf(invoices, direction, year);
     final gross = shown.fold(0, (sum, i) => sum + i.huf(i.gross));
     final open = shown.fold(0, (sum, i) => sum + i.huf(i.openAmount));
-    final outgoing = direction == InvoiceDirection.outgoing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AmountRow(l10n.grossTotal, gross),
         AmountRow(l10n.openTotal, open),
-        // An invoices only user has the limit on their own pages.
-        if (outgoing &&
-            !profile.invoicesOnly &&
-            profile.taxRegime == TaxRegime.flatRate) ...[
-          const SizedBox(height: 8),
-          () {
-            final tax = FlatRateTax(invoices, profile, year);
-            return LimitBar(
-              label: l10n.flatRateRevenue,
-              used: tax.revenue,
-              limit: tax.revenueLimit,
-            );
-          }(),
-        ],
-        if (outgoing && profile.taxRegime == TaxRegime.kata) ...[
-          const SizedBox(height: 8),
-          LimitBar(
-            label: l10n.kataRevenue,
-            used: kataRevenue(invoices, year),
-            limit: TaxYear.kataRevenueLimit,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.kataTaxText(
-              Currency.huf.format(TaxYear.kataMonthlyTax, context.localeName),
-            ),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
       ],
     );
   }
 }
 
-/// A sole proprietor's invoices in total on their record (the entries
+/// A warning in red above a tax calculation if there are revenues without an
+/// invoice from [start] to before [end] ([RecordEntries.isUnlinked]): they
+/// aren't in it. Its button opens them in the record.
+class UnlinkedWarning extends ConsumerWidget {
+  const UnlinkedWarning({super.key, required this.start, required this.end});
+
+  final DateTime start;
+  final DateTime end;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final state = ref.watch(financeProvider);
+    final entries = state.unlinkedIn(start, end);
+    if (entries.isEmpty) return const SizedBox.shrink();
+    final sum = entries.fold(0, (s, e) => s + (state.entryInMain(e) ?? 0));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: scheme.errorContainer,
+        child: ListTile(
+          leading: Icon(Icons.warning_amber, color: scheme.onErrorContainer),
+          title: Text(
+            l10n.unlinkedWarning(
+              entries.length,
+              Currency.huf.format(sum, context.localeName),
+            ),
+            style: TextStyle(color: scheme.onErrorContainer),
+          ),
+          trailing: Icon(Icons.chevron_right, color: scheme.onErrorContainer),
+          onTap: () {
+            if (state.profile?.recordsRevenueOnly ?? false) {
+              ref.read(businessYearProvider.notifier).set(start.year);
+              context.go(Routes.revenueRecord.path);
+              return;
+            }
+            context.go(
+              EntriesPage.location(
+                DatePeriod.range(
+                  start,
+                  DateTime(end.year, end.month, end.day - 1),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// An itemized sole proprietor's invoices in total on their record (the entries
 /// page, named by [L10nNames.entriesName]), of the business page's year,
 /// chosen in its corner too: the revenue, for itemized taxation the costs
 /// too.
@@ -187,27 +207,23 @@ class RecordTotalsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final profile = state.profile!;
     final year = ref.watch(businessYearProvider);
     final titleStyle = Theme.of(context).textTheme.titleSmall;
     InvoiceTotals totals(InvoiceDirection direction) => InvoiceTotals(
       invoices: state.invoices,
-      profile: profile,
       year: year,
       direction: direction,
     );
     return BusinessCard(
       title: l10n.invoices,
       trailing: const YearBar(),
-      children: profile.taxRegime == TaxRegime.itemized
-          ? [
-              Text(l10n.revenue, style: titleStyle),
-              totals(InvoiceDirection.outgoing),
-              const SizedBox(height: 12),
-              Text(l10n.costs, style: titleStyle),
-              totals(InvoiceDirection.incoming),
-            ]
-          : [totals(InvoiceDirection.outgoing)],
+      children: [
+        Text(l10n.revenue, style: titleStyle),
+        totals(InvoiceDirection.outgoing),
+        const SizedBox(height: 12),
+        Text(l10n.costs, style: titleStyle),
+        totals(InvoiceDirection.incoming),
+      ],
     );
   }
 }
@@ -307,6 +323,11 @@ class _FlatRateTaxViewState extends State<FlatRateTaxView> {
               ),
             ],
           ),
+        ),
+        // The taxes are counted from the year's start.
+        UnlinkedWarning(
+          start: DateTime(widget.year),
+          end: DateTime(widget.year, _view == 0 ? 13 : _view * 3 + 1),
         ),
         TaxYearCard(tax: tax),
         const SizedBox(height: 12),
@@ -755,6 +776,7 @@ class _VatTabState extends State<VatTab> {
           style: textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
+        UnlinkedWarning(start: periods[index].start, end: periods[index].end),
         BusinessCard(
           title: l10n.vatPayable,
           trailing: Text(
@@ -795,12 +817,14 @@ class _VatTabState extends State<VatTab> {
                     hint: l10n.baseHint(Currency.huf.format(line.base, locale)),
                   ),
               if (summary.reverseCharge.base != 0)
-                AmountRow(l10n.reverseCharge, summary.reverseCharge.vat),
+                AmountRow(l10n.reverseCharge, summary.reverseChargeDeductible),
               AmountRow(
                 l10n.vatTotalRounded,
                 summary.totalDeductible,
                 strong: true,
               ),
+              if (summary.notDeductible != 0)
+                AmountRow(l10n.vatNotDeductible, summary.notDeductible),
             ],
           ),
           const SizedBox(height: 12),
@@ -830,4 +854,79 @@ class _VatTabState extends State<VatTab> {
       ],
     );
   }
+}
+
+/// An app bar's title, smaller on a narrow phone beside the year.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text),
+  );
+}
+
+/// [builder] with the sole proprietor once the data is loaded
+/// ([FinanceContent]); a note for anyone else, or to complete the profile.
+class SoleProprietorContent extends StatelessWidget {
+  const SoleProprietorContent({
+    super.key,
+    required this.state,
+    required this.builder,
+  });
+
+  final FinanceState state;
+  final Widget Function(Profile profile) builder;
+
+  @override
+  Widget build(BuildContext context) => FinanceContent(
+    state: state,
+    // The invoices and the taxes need no account.
+    needsAccount: false,
+    builder: (context) {
+      final l10n = context.l10n;
+      final profile = state.profile;
+      if (profile == null || !profile.isSoleProprietor) {
+        return _Note(text: l10n.businessOnlyText);
+      }
+      if (!profile.isComplete) {
+        return _Note(
+          text: l10n.businessIncompleteText,
+          action: FilledButton(
+            onPressed: () => context.pushNamed(Routes.profile.name),
+            child: Text(l10n.profile),
+          ),
+        );
+      }
+      return builder(profile);
+    },
+  );
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text, this.action});
+
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text, textAlign: TextAlign.center),
+          if (action case final action?) ...[
+            const SizedBox(height: 16),
+            action,
+          ],
+        ],
+      ),
+    ),
+  );
 }

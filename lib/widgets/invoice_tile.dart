@@ -39,7 +39,10 @@ class InvoiceTile extends StatelessWidget {
       details: [
         if (partner.isNotEmpty) invoice.number,
         DateFormat.yMMMd(locale).format(invoice.fulfillmentDate),
-        invoice.vatCode.nav ?? '${invoice.vatCode.rate}%',
+        invoice.vatCode.nav ??
+            (invoice.vatCode.reverseCharge
+                ? l10n.reverseCharge
+                : '${invoice.vatCode.rate}%'),
         if (invoice.partnerLocation != PartnerLocation.domestic)
           l10n.partnerLocationName(invoice.partnerLocation),
         if (invoice.description.isNotEmpty) invoice.description,
@@ -56,11 +59,15 @@ class InvoiceTile extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              invoice.openAmount == 0
-                  ? l10n.paid
-                  : l10n.openAmount(
-                      invoice.currency.format(invoice.openAmount, locale),
-                    ),
+              [
+                invoice.openAmount == 0
+                    ? l10n.paid
+                    : l10n.openAmount(
+                        invoice.currency.format(invoice.openAmount, locale),
+                      ),
+                if (invoice.vatDeductible != 100)
+                  l10n.vatDeductibleHint(invoice.vatDeductible),
+              ].join(' · '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

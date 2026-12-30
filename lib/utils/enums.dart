@@ -9,9 +9,10 @@ enum Routes {
   entry(name: 'entry', path: '/entry'),
   transfer(name: 'transfer', path: '/transfer'),
   business(name: 'business', path: '/business'),
-  // An invoices only user's (Profile.invoicesOnly) menu.
-  invoices(name: 'invoices', path: '/invoices'),
+  taxation(name: 'taxation', path: '/taxation'),
+  // A flat-rate or KATA user's.
   revenueRecord(name: 'revenueRecord', path: '/revenue-record'),
+  // An invoices only user's (Profile.invoicesOnly).
   flatRate(name: 'flatRate', path: '/flat-rate'),
   // The details of a year of the flat-rate tax (TaxYearPage).
   taxYear(name: 'taxYear', path: '/tax-year'),

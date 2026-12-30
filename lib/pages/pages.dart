@@ -12,6 +12,7 @@ export 'onboarding_page.dart';
 export 'profile_page.dart';
 export 'rate_history_page.dart';
 export 'rates_page.dart';
+export 'revenue_record_page.dart';
 export 'settings_page.dart';
 export 'splash_page.dart';
 export 'statistics_page.dart';

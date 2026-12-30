@@ -121,6 +121,10 @@ class FinanceDatasource {
     if (version > schemaVersion) {
       throw StateError('The database is of a newer version: $version');
     }
+    // An upgrade isn't a change to upload, and the triggers have the columns
+    // of the tables in them.
+    final collecting = version > 0 && await SyncQueue.hasTriggers(tx);
+    if (collecting) await SyncQueue.dropTriggers(tx);
     for (final sql in [
       if (version == 0) ...AppSchema.create,
       if (version > 0)
@@ -129,6 +133,7 @@ class FinanceDatasource {
     ]) {
       await tx.execute(sql);
     }
+    if (collecting) await SyncQueue.createTriggers(tx);
     await tx.execute('PRAGMA user_version = $schemaVersion');
   }
 
@@ -511,9 +516,23 @@ class FinanceDatasource {
       'p.date, i.fulfillment_date, i.number, p.created_at, p.id';
 
   /// Saves [invoice] (inserts it without id) with its payments and
-  /// [entries] booking them (see [saveInvoices]); returns its id.
-  Future<String> saveInvoice(Invoice invoice, List<Entry> entries) async =>
-      (await saveInvoices([(invoice, entries)])).single;
+  /// [entries] booking them (see [saveInvoices]); returns its id. The saved
+  /// entries with the ids [replaced], recorded by themselves before the
+  /// invoice, are deleted in the same transaction: [entries] have them now.
+  Future<String> saveInvoice(
+    Invoice invoice,
+    List<Entry> entries, {
+    Set<String> replaced = const {},
+  }) async => (await database).writeTransaction((tx) async {
+    final userId = invoice.userId!;
+    for (final id in replaced) {
+      await _checkSavedEntry(tx, id, userId);
+      await tx.execute('DELETE FROM ${Entry.table} WHERE id = ?', [id]);
+    }
+    final id = await _saveInvoice(tx, invoice, entries);
+    await renumber(tx, userId);
+    return id;
+  });
 
   /// Saves [invoices] (each inserted without id) in one transaction: each
   /// with its payments (a saved one updated, one of another invoice of the

@@ -77,6 +77,7 @@ void main() {
         account: Account(id: bank, userId: user, name: 'Bank'),
         category: null,
         categories: const [],
+        deductsVat: true,
       ),
     );
     return (await repository.getInvoices(user)).firstWhere((i) => i.id == id);
@@ -135,6 +136,49 @@ void main() {
     await queue.start(uploadExisting: true);
     final crud = (await queued()).expand((t) => t);
     expect(crud.where((e) => e.table == 'invoices'), hasLength(2));
+  });
+
+  test('a version 21 database that syncs is upgraded: nothing is queued by '
+      'it, what came down for the new column is there, later changes are '
+      'collected with it', () async {
+    final kept = await save(sale());
+    final set = await save(sale(number: 'A-2'));
+    final queue = await db.syncQueue;
+    await queue.start(uploadExisting: false);
+    final raw = await db.database;
+    // Back to version 21, with its triggers.
+    await raw.writeTransaction((tx) async {
+      await SyncQueue.dropTriggers(tx);
+      await tx.execute('ALTER TABLE invoices DROP COLUMN vat_deductible');
+      await SyncQueue.createTriggers(tx);
+      await tx.execute('INSERT INTO ps_buckets (id, name) VALUES (1, ?)', [
+        'all',
+      ]);
+      await tx.execute(
+        'INSERT INTO ps_oplog (bucket, op_id, row_type, row_id, data, hash) '
+        "VALUES (1, 1, 'invoices', ?, ?, 0)",
+        [set.id, '{"vat_deductible":50}'],
+      );
+      await tx.execute('PRAGMA user_version = 21');
+    });
+    await db.close();
+
+    db = testDb.open();
+    addTearDown(db.close);
+    expect(await queued(), isEmpty);
+    expect(await (await db.syncQueue).isOn, isTrue);
+    final invoices = {
+      for (final i in await FinanceRepositoryImpl(db).getInvoices(user))
+        i.id: i.vatDeductible,
+    };
+    expect(invoices, {kept.id: 100, set.id: 50});
+    await db.update(
+      Invoice.table,
+      Invoice.fromMap({'id': kept.id, ...kept.toMap(), 'vat_deductible': 70}),
+    );
+    final change = (await queued()).single.single;
+    expect(change.opData, {'vat_deductible': 70});
+    expect(change.previousValues, containsPair('vat_deductible', null));
   });
 
   group('switched on', () {

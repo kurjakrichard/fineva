@@ -11,6 +11,7 @@ Invoice _invoice({
   DateTime? fulfillment,
   DateTime? paid,
   int? paidAmount,
+  int deductible = 100,
 }) {
   final date = fulfillment ?? DateTime(2026, 1, 10);
   final vatAmount = vat ?? Invoice.vatOf(net, code);
@@ -21,6 +22,7 @@ Invoice _invoice({
     netAmount: net,
     vatCode: code,
     vatAmount: vatAmount,
+    vatDeductible: deductible,
     payments: [
       if (paid != null)
         InvoicePayment(date: paid, amount: paidAmount ?? net + vatAmount),
@@ -688,6 +690,32 @@ void main() {
         ],
       );
       expect(VatSummary([paid], profile, q1).payable[27]?.vat, 27000);
+    });
+
+    test('only the deductible part of a purchase; the self-assessed VAT is '
+        'payable whole', () {
+      Invoice purchase(VatCode code, int deductible) => _invoice(
+        direction: InvoiceDirection.incoming,
+        net: 100000,
+        code: code,
+        deductible: deductible,
+      );
+      final summary = VatSummary(
+        [
+          purchase(VatCode.vat27, 100),
+          purchase(VatCode.vat27, 50),
+          purchase(VatCode.vat5, 0),
+          purchase(VatCode.euServices, 70),
+        ],
+        const Profile(vatStatus: VatStatus.registered),
+        q1,
+      );
+      expect(summary.deductible, {27: (base: 150000, vat: 40500)});
+      expect(summary.reverseCharge, (base: 100000, vat: 27000));
+      expect(summary.reverseChargeDeductible, 18900);
+      expect(summary.notDeductible, 13500 + 5000 + 8100);
+      expect(summary.totalPayable, 27000);
+      expect(summary.totalDeductible, 41000 + 19000);
     });
 
     test('an exempt one pays the self-assessed VAT without deduction', () {

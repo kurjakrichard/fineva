@@ -32,6 +32,7 @@ class Invoice extends Equatable implements DbModel {
     required this.netAmount,
     required this.vatCode,
     this.vatAmount = 0,
+    this.vatDeductible = 100,
     this.payments = const [],
     this.paidAccountId,
     this.paidExchangeRate,
@@ -89,6 +90,14 @@ class Invoice extends Equatable implements DbModel {
 
   /// The VAT on the invoice (0 for codes without a rate).
   final int vatAmount;
+
+  /// The part of the VAT of an incoming invoice that may be deducted, in
+  /// percent: less than 100 for e.g. a car's fuel or a phone bill. In the
+  /// database 100 is null (see `AppSchema.upgrades`).
+  final int vatDeductible;
+
+  /// The deductible part of [vat].
+  int deductibleOf(int vat) => (vat * vatDeductible / 100).round();
 
   /// Its payments (kiegyenlítések), in the order paid. Loaded and saved
   /// with it (table `invoice_payments`).
@@ -202,6 +211,7 @@ class Invoice extends Equatable implements DbModel {
     netAmount: map['net_amount'] as int,
     vatCode: VatCode.values.byName(map['vat_code'] as String),
     vatAmount: map['vat_amount'] as int,
+    vatDeductible: map['vat_deductible'] as int? ?? 100,
     paidAccountId: map['paid_account_id'] as String?,
     paidExchangeRate: map['paid_exchange_rate'] as int?,
     categoryId: map['category_id'] as String?,
@@ -228,6 +238,7 @@ class Invoice extends Equatable implements DbModel {
     'paid_account_id': paidAccountId,
     'paid_exchange_rate': paidExchangeRate,
     'category_id': categoryId,
+    'vat_deductible': vatDeductible == 100 ? null : vatDeductible,
   };
 
   /// With an id for each payment that has none: the entries booking it get
@@ -264,6 +275,7 @@ class Invoice extends Equatable implements DbModel {
     netAmount: netAmount,
     vatCode: vatCode,
     vatAmount: vatAmount,
+    vatDeductible: vatDeductible,
     payments: payments ?? this.payments,
     paidAccountId: paidAccountId == null ? this.paidAccountId : paidAccountId(),
     paidExchangeRate: paidExchangeRate,
@@ -289,6 +301,7 @@ class Invoice extends Equatable implements DbModel {
     netAmount,
     vatCode,
     vatAmount,
+    vatDeductible,
     payments,
     paidAccountId,
     paidExchangeRate,

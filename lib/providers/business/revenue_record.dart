@@ -1,5 +1,6 @@
 import '../../data/data_export.dart';
 import '../../utils/utils.dart';
+import 'record_summary.dart';
 
 /// A line of the revenue record: a revenue received, a [payment] of an
 /// [invoice].
@@ -24,6 +25,9 @@ class RevenueLine {
   /// The revenue, in forints: the net part of the payment at the invoice's
   /// rate ([Invoice.netHuf]).
   int get amount => invoice.netHuf(payment.amount);
+
+  /// Its net and VAT, in forints.
+  NetAndVat get parts => paymentParts(invoice, payment);
 
   /// The revenue of the year up to and with this line.
   final int cumulative;
@@ -76,6 +80,15 @@ class RevenueRecord {
 
   /// The revenue of the year.
   int get total => lines.isEmpty ? 0 : lines.last.cumulative;
+
+  /// The net and the VAT of the year.
+  NetAndVat get parts => sumOf(lines);
+
+  static NetAndVat sumOf(Iterable<RevenueLine> lines) => lines.fold(
+    (net: 0, vat: 0),
+    (sum, line) =>
+        (net: sum.net + line.parts.net, vat: sum.vat + line.parts.vat),
+  );
 
   /// The revenue of each month (1-12) that has some.
   Map<int, int> get months {

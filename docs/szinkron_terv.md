@@ -1,6 +1,6 @@
 # Fineva: online szinkronizálás, átállási terv
 
-Állapot: az 1–7. szakasz kész. A szerver üzemel, a bejelentkezés és a feltöltés a valódi szerverrel is működik. Második eszközzel, ütközéssel a valódi szerveren, valamint Androidon és Windowson még nincs kipróbálva. Készült: 2026-12-29.
+Állapot: az 1–7. szakasz kész. A szerver üzemel, a bejelentkezés és a feltöltés a valódi szerverrel is működik. Androidon is működik a szinkron. Windowson, valamint ütközéssel a valódi szerveren még nincs igazolva. Készült: 2026-12-29.
 Alap: Supabase + PowerSync, a `flutter_learning` projektben kipróbálva.
 
 ## 1. Cél és alapelv
@@ -232,7 +232,7 @@ A 2–4. szakasz a döntésed szerint egyben készült el, a `main` ágon.
 | 3 | UUID a modellekben, az adatrétegben és az oldalakon; adatátalakító (4.2). **Kész** | nagy | nem |
 | 4 | Adatréteg átültetése a PowerSync adatbázisára, hálózat nélkül; mentés és visszaállítás. **Kész** Linuxon | nagy | nem |
 | 5 | Szerver: séma, jogosultságok, feltöltő függvény, szinkronszabályok. **Kész**, a teszt projekt üzemel | közepes | igen |
-| 6 | Bejelentkezés, **teszt kapcsoló**, folyamatos szinkron, állapotjelző. **Kész** Linuxon, álszerverrel tesztelve; Android és Windows hátravan | nagy | igen |
+| 6 | Bejelentkezés, **teszt kapcsoló**, folyamatos szinkron, állapotjelző. **Kész**, Linuxon és Androidon a valódi szerverrel is működik; Windows hátravan | nagy | igen |
 | 7 | Ütközések és elutasított módosítások kezelése, ellenőrzés letöltés után, nyitott űrlap védelme. **Kész**, álszerverrel tesztelve | közepes | igen |
 | – | **Napi használat teszt üzemben**, több eszközön | | igen |
 | 8 | Előfizetés és fizetés (6. pont), csak a sikeres teszt után | nagy | igen |

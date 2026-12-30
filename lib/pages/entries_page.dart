@@ -9,11 +9,12 @@ import '../utils/utils.dart';
 import '../widgets/widgets.dart';
 import 'business_tabs.dart';
 
-/// The current user's entries, the newest first. The app bar has the search
-/// (its icon opens the field in place of the title) and the filters by
-/// type, account, category and period (a bottom sheet); the filters set are
-/// chips above the list. The route's `from` and `to` parameters (first and
-/// last day, 2026-11-01) set the period filter, e.g. from the dashboard.
+/// The current user's entries, the newest first (a flat-rate or KATA
+/// user has the revenue record instead, `RevenueRecordPage`). The app bar has the search (its icon opens the field in place of the title) and
+/// the filters by type, account, category and period (a bottom sheet); the
+/// filters set are chips above the list. The route's `from` and `to`
+/// parameters (first and last day, 2026-11-01) set the period filter, e.g.
+/// from the dashboard.
 class EntriesPage extends ConsumerStatefulWidget {
   static EntriesPage builder(BuildContext context, GoRouterState state) =>
       EntriesPage(period: parsePeriod(state.uri.queryParameters));
@@ -134,7 +135,8 @@ class _EntriesPageState extends ConsumerState<EntriesPage> {
               slivers: [
                 // A sole proprietor's record: their invoices in total.
                 if (state.profile case final profile?
-                    when profile.isSoleProprietor && !profile.invoicesOnly)
+                    when profile.taxRegime == TaxRegime.itemized &&
+                        profile.isSoleProprietor)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -163,27 +165,26 @@ class _EntriesPageState extends ConsumerState<EntriesPage> {
                     ),
                   )
                 else
-                  SliverPadding(
-                    // Room for the + button.
-                    padding: const EdgeInsets.only(bottom: 80),
-                    sliver: SliverList.builder(
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-                        final account = state.account(entry.accountId);
-                        if (account == null) return const SizedBox.shrink();
-                        return EntryTile(
-                          entry: entry,
-                          account: account,
-                          category: state.category(entry.categoryId),
-                          transferPeer: state.transferPeer(entry),
-                          onTap: () => openEntry(context, state, entry),
-                          onEdit: () =>
-                              openEntry(context, state, entry, edit: true),
-                        );
-                      },
-                    ),
+                  SliverList.builder(
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      final account = state.account(entry.accountId);
+                      if (account == null) return const SizedBox.shrink();
+                      return EntryTile(
+                        entry: entry,
+                        account: account,
+                        category: state.category(entry.categoryId),
+                        transferPeer: state.transferPeer(entry),
+                        unlinked: state.isUnlinked(entry),
+                        onTap: () => openEntry(context, state, entry),
+                        onEdit: () =>
+                            openEntry(context, state, entry, edit: true),
+                      );
+                    },
                   ),
+                // Room for the + button.
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
             ),
           );

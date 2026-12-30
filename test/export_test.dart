@@ -73,52 +73,86 @@ void main() {
     expect(forints.header.first, contains('Kiss Anna'));
     expect(forints.header.first, contains('Adószám: 10773381-1-44'));
     expect(forints.header, contains('1111 Budapest, Fő utca 1.'));
-    expect(forints.header.last, 'Készült: 2026. nov. 23.');
+    expect(forints.header, contains('Készült: 2026. nov. 23.'));
     expect(forints.fileName, 'beveteli-nyilvantartas-2026');
+    expect(forints.header, contains('45% költséghányad'));
     expect(forints.tables.single.columns.map((c) => c.label), [
       'Sorszám',
       'Bizonylat sorszáma',
-      'Befolyás napja',
-      'Partner',
-      'Gazdasági esemény leírása',
+      'Vevő neve / adószáma',
+      'Számla kelte',
+      'Teljesítés időpontja (ÁFA)',
+      'Pénzügyi teljesítés (befolyás)',
       'Fizetési mód',
-      'Bevétel (Ft)',
-      'Halmozott (Ft)',
-      'Bevallás hónapja',
+      'Nettó bevétel (Ft)',
+      'ÁFA kulcs',
+      'ÁFA összege (Ft)',
+      'Bruttó bevétel (Ft)',
+      'Megjegyzés',
     ]);
-    expect(forints.tables.single.rows.map((r) => r.kind), [
+    final rows = forints.tables.single.rows;
+    expect(rows.map((r) => r.kind), [
       ReportRowKind.line,
       ReportRowKind.line,
       ReportRowKind.line,
       ReportRowKind.total,
     ]);
-    expect(forints.tables.single.rows[1].cells, [
+    final day = DateTime(2026, 1, 28);
+    expect(rows[1].cells, [
       2,
       'A-2',
-      DateTime(2026, 1, 28),
       'Partner A-2',
-      'Munka',
+      day,
+      day,
+      day,
       'Átutalás',
       280000,
-      930000,
-      1,
+      'AAM',
+      0,
+      280000,
+      'Munka',
     ]);
-    expect(forints.tables.single.rows[2].cells.last, 3);
-    expect(forints.tables.single.rows.last.cells[3], 'Összesen');
-    expect(forints.tables.single.rows.last.cells[6], 1650000);
+    expect(rows.last.cells[2], 'Összesen');
+    expect(rows.last.cells[7], 1650000);
+    expect(rows.last.cells[10], 1650000);
     expect(forints.footer.first, contains('Bevételi határ 2026'));
 
     final withEuro = report([...huf, euro]);
-    expect(
-      withEuro.tables.single.columns.map((c) => c.label),
-      contains('Devizaösszeg'),
-    );
     final line = withEuro.tables.single.rows.firstWhere(
       (r) => r.cells[1] == 'D-1',
     );
-    expect(line.cells.sublist(6), ['EUR', 1500.0, 386.41, 579615, 1509615, 2]);
-    expect(withEuro.tables.single.rows.last.cells[9], 2229615);
+    expect(line.cells[7], 579615);
+    expect(line.cells.last, allOf(contains('Munka'), contains('386,41')));
+    expect(withEuro.tables.single.rows.last.cells[7], 2229615);
     expect(withEuro.footer.last, contains('árfolyam'));
+  });
+
+  test('with VAT: the net, the rate, the VAT and the gross of a part paid; '
+      'the revenues without an invoice are told', () {
+    final day = DateTime(2026, 5, 4);
+    final invoice = Invoice(
+      direction: InvoiceDirection.outgoing,
+      number: 'V-1',
+      partnerName: 'Vevő Kft.',
+      partnerTaxNumber: '10773381-2-44',
+      issueDate: day,
+      fulfillmentDate: day,
+      netAmount: 100000,
+      vatCode: VatCode.vat27,
+      vatAmount: 27000,
+      payments: [InvoicePayment(date: day, amount: 63500, note: 'előleg')],
+    );
+    final sent = revenueRecordReport(
+      RevenueRecord([invoice], 2026),
+      _ev.copyWith(vatStatus: VatStatus.registered),
+      l10n,
+      unlinked: 2,
+      unlinkedSum: 5000,
+    );
+    final cells = sent.tables.single.rows.first.cells;
+    expect(cells[2], 'Vevő Kft. / 10773381-2-44');
+    expect(cells.sublist(7), [50000, '27%', 13500, 63500, 'előleg']);
+    expect(sent.footer.last, contains('2 bevételi tétel'));
   });
 
   test('XLSX: well formed, the title, head and lines where they belong, '
@@ -137,15 +171,15 @@ void main() {
     };
     String text(String ref) => cells[ref]!.innerText;
     expect(text('A1'), 'Bevételi nyilvántartás 2026');
-    // Title, three lines, an empty row: the head in row 6.
-    expect(text('A6'), 'Sorszám');
-    expect(text('B7'), 'A-1');
+    // Title, four lines, an empty row: the head in row 7.
+    expect(text('A7'), 'Sorszám');
+    expect(text('B8'), 'A-1');
     // A date as its serial number, with the date style.
-    expect(cells['C7']!.getAttribute('t'), isNull);
-    expect(int.parse(text('C7')), 46042);
+    expect(cells['D8']!.getAttribute('t'), isNull);
+    expect(int.parse(text('D8')), 46042);
     // Forints as numbers.
-    expect(text('J7'), '650000');
-    expect(cells['J7']!.getAttribute('t'), isNull);
+    expect(text('H8'), '650000');
+    expect(cells['H8']!.getAttribute('t'), isNull);
     // Every row's number is its cells'.
     for (final row in sheet.findAllElements('row')) {
       final number = row.getAttribute('r');
@@ -153,7 +187,7 @@ void main() {
         expect(cell.getAttribute('r')!.replaceAll(RegExp('[A-Z]'), ''), number);
       }
     }
-    expect(sheet.findAllElements('pane').single.getAttribute('ySplit'), '6');
+    expect(sheet.findAllElements('pane').single.getAttribute('ySplit'), '7');
   });
 
   test('PDF: made with the bundled font', () async {

@@ -71,6 +71,7 @@ class EntryTile extends StatelessWidget {
     this.showDate = true,
     this.showAccount = true,
     this.transferPeer,
+    this.unlinked = false,
   });
 
   final Entry entry;
@@ -84,6 +85,10 @@ class EntryTile extends StatelessWidget {
   /// The account at the other side of a transfer ([FinanceState
   /// .transferPeer]).
   final Account? transferPeer;
+
+  /// A revenue without an invoice ([RecordEntries.isUnlinked]): says so, in
+  /// red.
+  final bool unlinked;
 
   @override
   Widget build(BuildContext context) {
@@ -127,12 +132,27 @@ class EntryTile extends StatelessWidget {
             ? l10n.noCategory
             : l10n.categoryName(category),
       ),
-      subtitle: details.isEmpty
+      subtitle: details.isEmpty && !unlinked
           ? null
-          : Text(
-              details.join(' · '),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (details.isNotEmpty)
+                  Text(
+                    details.join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                if (unlinked)
+                  Text(
+                    l10n.notLinked,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
             ),
       // ListTile's trailing text style is tiny: same size as the title.
       trailing: onEdit == null

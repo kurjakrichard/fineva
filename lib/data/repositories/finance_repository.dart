@@ -59,8 +59,13 @@ abstract class FinanceRepository {
   Future<List<Invoice>> getInvoices(String userId);
 
   /// With the [entries] booking its payment (see `invoiceEntries`), in
-  /// place of those booked before.
-  Future<String> saveInvoice(Invoice invoice, List<Entry> entries);
+  /// place of those booked before, and of the ones with the ids
+  /// [replaced], recorded by themselves (deleted).
+  Future<String> saveInvoice(
+    Invoice invoice,
+    List<Entry> entries, {
+    Set<String> replaced = const {},
+  });
 
   /// Several in one transaction (a payment moved from one to another).
   Future<List<String>> saveInvoices(List<(Invoice, List<Entry>)> invoices);

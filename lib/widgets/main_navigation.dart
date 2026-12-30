@@ -10,21 +10,24 @@ import 'confirm_dialog.dart';
 import 'responsive.dart';
 
 /// The pages of the menu, in its order. They are shown in [MainShell] and
-/// switched with `go`; other pages are pushed over them. [business] only
-/// for a sole proprietor (see [visible]).
+/// switched with `go`; other pages are pushed over them. [business] and
+/// [taxation] only for a sole proprietor (see [visible]).
 enum MainDestination {
   dashboard(Routes.dashboard, Icons.dashboard_outlined, Icons.dashboard),
-  // An invoices only user's (Profile.invoicesOnly).
-  invoices(Routes.invoices, Icons.request_quote_outlined, Icons.request_quote),
+  // A flat-rate or KATA sole proprietor's, in place of the entries.
   revenueRecord(
     Routes.revenueRecord,
     Icons.menu_book_outlined,
     Icons.menu_book,
   ),
+  // An invoices only user's (Profile.invoicesOnly).
   flatRate(Routes.flatRate, Icons.percent_outlined, Icons.percent),
   // The others'.
   entries(Routes.entries, Icons.receipt_long_outlined, Icons.receipt_long),
-  business(Routes.business, Icons.storefront_outlined, Icons.storefront),
+  // The sole proprietors' invoices (with a revenue record the incoming ones),
+  // and their taxes (the VAT too).
+  business(Routes.business, Icons.request_quote_outlined, Icons.request_quote),
+  taxation(Routes.taxation, Icons.percent_outlined, Icons.percent),
   statistics(Routes.statistics, Icons.insights_outlined, Icons.insights),
   accounts(
     Routes.accounts,
@@ -40,16 +43,18 @@ enum MainDestination {
   final IconData icon;
   final IconData selectedIcon;
 
-  /// The name in the menu; the invoices are the outgoing ones only for a
-  /// [profile] without incoming invoices.
+  /// The name in the menu; the invoices are only the incoming ones beside a
+  /// revenue record.
   String label(AppLocalizations l10n, Profile? profile) => switch (this) {
     dashboard => l10n.dashboard,
-    invoices =>
-      profile?.incomingInvoices ?? true ? l10n.invoices : l10n.outgoingInvoices,
     revenueRecord => l10n.revenueRecord,
     flatRate => l10n.taxRegimeFlatRate,
     entries => l10n.entriesName(profile),
-    business => l10n.business,
+    business =>
+      profile?.recordsRevenueOnly ?? false
+          ? l10n.incomingInvoices
+          : l10n.invoices,
+    taxation => l10n.taxRegime,
     statistics => l10n.statistics,
     accounts => l10n.accountsName(profile),
     categories => l10n.categories,
@@ -75,24 +80,38 @@ enum MainDestination {
     return settingsPages.contains(location) ? settings : null;
   }
 
-  /// The destinations of [profile]'s menu: for an invoices only user
-  /// (`Profile.invoicesOnly`) the invoices, the revenue record and the
-  /// flat-rate tax instead of the entries, the accounts, the statistics and
-  /// the categories; the business page only for the other sole
-  /// proprietors.
+  /// The destinations of [profile]'s menu. With a revenue record
+  /// (`Profile.recordsRevenueOnly`) that is in place of the entries, and the
+  /// invoices (the incoming ones) only with VAT; the taxation if they have one
+  /// (`Profile.hasTaxation`). An invoices only user (`Profile.invoicesOnly`)
+  /// has the flat-rate tax, and no accounts, statistics or categories.
   static List<MainDestination> visible(Profile? profile) {
-    if (profile?.invoicesOnly ?? false) {
-      return const [dashboard, invoices, revenueRecord, flatRate, settings];
+    if (profile != null && profile.invoicesOnly) {
+      return [
+        dashboard,
+        revenueRecord,
+        if (profile.incomingInvoices) business,
+        flatRate,
+        settings,
+      ];
     }
+    final revenueOnly = profile?.recordsRevenueOnly ?? false;
     return [
       for (final d in values)
-        if (!_invoicesOnly.contains(d) &&
-            (d != business || (profile?.isSoleProprietor ?? false)))
+        if (switch (d) {
+          revenueRecord => revenueOnly,
+          entries => !revenueOnly,
+          flatRate => false,
+          business =>
+            profile != null &&
+                profile.isSoleProprietor &&
+                profile.incomingInvoices,
+          taxation => profile?.hasTaxation ?? false,
+          _ => true,
+        })
           d,
     ];
   }
-
-  static const _invoicesOnly = {invoices, revenueRecord, flatRate};
 }
 
 /// The drawer of a page on a phone. Wider screens show the menu beside the

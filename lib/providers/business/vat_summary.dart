@@ -39,12 +39,14 @@ typedef VatLine = ({int base, int vat});
 /// on the outgoing invoices by rate, deductible on the incoming ones (only
 /// if VAT registered), self-assessed on the reverse charged purchases
 /// (payable, and deductible if registered), and the sales without VAT by
-/// where they were (for the return and the EU statement).
+/// where they were (for the return and the EU statement). Of an invoice
+/// deductible only in part ([Invoice.vatDeductible]) that part of the base
+/// and of the VAT is deducted; the self-assessed VAT is payable whole.
 ///
 /// The return is filed in thousands of forints: [rounded] rounds a line.
 class VatSummary {
   VatSummary(List<Invoice> invoices, Profile profile, this.period)
-    : registered = profile.vatStatus == VatStatus.registered {
+    : registered = profile.deductsVat {
     for (final invoice in invoices) {
       if (!period.contains(invoice.vatDate)) continue;
       final code = invoice.vatCode;
@@ -58,13 +60,22 @@ class VatSummary {
           exemptSales[code.location] = (exemptSales[code.location] ?? 0) + base;
         }
       } else if (code.reverseCharge) {
-        reverseCharge = _add(
-          reverseCharge,
-          base,
-          TaxYear.percent(base, VatCode.reverseChargeRate * 100),
-        );
+        final own = TaxYear.percent(base, VatCode.reverseChargeRate * 100);
+        reverseCharge = _add(reverseCharge, base, own);
+        if (registered) {
+          reverseChargeDeductible += invoice.deductibleOf(own);
+          notDeductible += own - invoice.deductibleOf(own);
+        }
       } else if (rate != null && registered) {
-        deductible[rate] = _add(deductible[rate], base, vat);
+        final part = invoice.deductibleOf(vat);
+        notDeductible += vat - part;
+        if (invoice.vatDeductible != 0) {
+          deductible[rate] = _add(
+            deductible[rate],
+            invoice.deductibleOf(base),
+            part,
+          );
+        }
       }
     }
   }
@@ -83,6 +94,12 @@ class VatSummary {
   /// Self-assessed on reverse charged purchases.
   VatLine reverseCharge = (base: 0, vat: 0);
 
+  /// The part of [reverseCharge]'s VAT that is deducted.
+  int reverseChargeDeductible = 0;
+
+  /// The VAT of the purchases that a registered one may not deduct.
+  int notDeductible = 0;
+
   /// The net of the sales without VAT, by where the partner is.
   final Map<PartnerLocation, int> exemptSales = {};
 
@@ -98,7 +115,7 @@ class VatSummary {
 
   int get totalDeductible =>
       deductible.values.fold(0, (sum, l) => sum + rounded(l.vat)) +
-      (registered ? rounded(reverseCharge.vat) : 0);
+      rounded(reverseChargeDeductible);
 
   /// To pay (positive) or to reclaim / carry forward (negative).
   int get balance => totalPayable - totalDeductible;
@@ -106,6 +123,7 @@ class VatSummary {
   bool get isEmpty =>
       payable.isEmpty &&
       deductible.isEmpty &&
+      notDeductible == 0 &&
       reverseCharge.base == 0 &&
       exemptSales.isEmpty;
 }

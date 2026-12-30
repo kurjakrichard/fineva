@@ -43,3 +43,5 @@ app.*.map.json
 *.jks
 *.keystore
 .env*
+# Widget Preview related
+.widget_preview/

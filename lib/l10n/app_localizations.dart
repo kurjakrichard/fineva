@@ -989,17 +989,17 @@ abstract class AppLocalizations {
   /// **'Yearly'**
   String get vatPeriodYearly;
 
-  /// No description provided for @business.
-  ///
-  /// In en, this message translates to:
-  /// **'Business'**
-  String get business;
-
   /// No description provided for @businessOnlyText.
   ///
   /// In en, this message translates to:
   /// **'Only for sole proprietors.'**
   String get businessOnlyText;
+
+  /// No description provided for @noTaxationText.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no tax calculation for this kind of taxation.'**
+  String get noTaxationText;
 
   /// No description provided for @businessIncompleteText.
   ///
@@ -1594,6 +1594,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deductible VAT'**
   String get vatDeductible;
+
+  /// No description provided for @vatDeductibleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deducted: {amount}'**
+  String vatDeductibleAmount(String amount);
+
+  /// No description provided for @vatDeductibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductible VAT: {percent}%'**
+  String vatDeductibleHint(int percent);
+
+  /// No description provided for @vatDeductibleOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get vatDeductibleOwn;
+
+  /// No description provided for @vatDeductiblePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductible part'**
+  String get vatDeductiblePercent;
+
+  /// No description provided for @vatDeductibleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number from 0 to 100'**
+  String get vatDeductibleInvalid;
+
+  /// No description provided for @vatNotDeductible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deductible'**
+  String get vatNotDeductible;
 
   /// No description provided for @reverseCharge.
   ///
@@ -2543,12 +2579,6 @@ abstract class AppLocalizations {
   /// **'previous: {amount}'**
   String previousPeriodValue(String amount);
 
-  /// No description provided for @outgoingInvoices.
-  ///
-  /// In en, this message translates to:
-  /// **'Outgoing invoices'**
-  String get outgoingInvoices;
-
   /// No description provided for @revenueRecord.
   ///
   /// In en, this message translates to:
@@ -2615,23 +2645,11 @@ abstract class AppLocalizations {
   /// **'A revenue counts on the day it is received, with the paid net amount of the outgoing invoice in forints. An invoice gets here when it is paid.'**
   String get revenueRecordText;
 
-  /// No description provided for @revenueReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Revenue received'**
-  String get revenueReceived;
-
   /// No description provided for @noRevenue.
   ///
   /// In en, this message translates to:
   /// **'No revenue received in this year.'**
   String get noRevenue;
-
-  /// No description provided for @cumulativeAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Cumulative {amount}'**
-  String cumulativeAmount(String amount);
 
   /// No description provided for @nextTaxPayment.
   ///
@@ -2717,6 +2735,198 @@ abstract class AppLocalizations {
   /// **'Payments'**
   String get payments;
 
+  /// No description provided for @notLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to an invoice'**
+  String get notLinked;
+
+  /// No description provided for @notLinkedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an invoice it isn\'t in the revenue or the VAT.'**
+  String get notLinkedText;
+
+  /// No description provided for @unlinkedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 revenue entry} other{{count} revenue entries}} ({amount}) not connected to an invoice: not in the calculation.'**
+  String unlinkedWarning(int count, String amount);
+
+  /// No description provided for @receivedGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Received for invoices, gross'**
+  String get receivedGross;
+
+  /// No description provided for @receivedVat.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT in it'**
+  String get receivedVat;
+
+  /// No description provided for @receivedNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Base (net): the revenue'**
+  String get receivedNet;
+
+  /// No description provided for @recordSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get recordSummary;
+
+  /// No description provided for @recordSummaryFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of the filtered entries'**
+  String get recordSummaryFiltered;
+
+  /// No description provided for @incomingInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming invoices'**
+  String get incomingInvoices;
+
+  /// No description provided for @editRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit revenue'**
+  String get editRevenue;
+
+  /// No description provided for @receivedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Received on'**
+  String get receivedDate;
+
+  /// No description provided for @receivedDateText.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the day received empty until it is paid: it stays among the open ones and doesn\'t count as revenue.'**
+  String get receivedDateText;
+
+  /// No description provided for @openRevenues.
+  ///
+  /// In en, this message translates to:
+  /// **'Open, not received yet ({count})'**
+  String openRevenues(int count);
+
+  /// No description provided for @missingInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice data missing'**
+  String get missingInvoice;
+
+  /// No description provided for @recordBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer / tax number'**
+  String get recordBuyer;
+
+  /// No description provided for @recordIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued on'**
+  String get recordIssued;
+
+  /// No description provided for @recordFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfilled on (VAT)'**
+  String get recordFulfilled;
+
+  /// No description provided for @recordReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received on'**
+  String get recordReceived;
+
+  /// No description provided for @recordNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net revenue (HUF)'**
+  String get recordNet;
+
+  /// No description provided for @recordVatRate.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT rate'**
+  String get recordVatRate;
+
+  /// No description provided for @recordVat.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT (HUF)'**
+  String get recordVat;
+
+  /// No description provided for @recordGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross revenue (HUF)'**
+  String get recordGross;
+
+  /// No description provided for @linkEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a recorded entry'**
+  String get linkEntry;
+
+  /// No description provided for @chooseEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Which entry paid it?'**
+  String get chooseEntry;
+
+  /// No description provided for @chooseEntryText.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry becomes the payment of the invoice, the balance doesn\'t change.'**
+  String get chooseEntryText;
+
+  /// No description provided for @noLinkableEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No fitting entry. It must be in the invoice\'s currency, at most the open amount, and on the account of its other payments.'**
+  String get noLinkableEntries;
+
+  /// No description provided for @linkNeedsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount of the invoice first.'**
+  String get linkNeedsAmount;
+
+  /// No description provided for @unlinkEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get unlinkEntry;
+
+  /// No description provided for @unlinkEntryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect this entry from the invoice? The entry itself stays.'**
+  String get unlinkEntryConfirm;
+
+  /// No description provided for @linkInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to an invoice'**
+  String get linkInvoice;
+
+  /// No description provided for @linkInvoiceText.
+  ///
+  /// In en, this message translates to:
+  /// **'The open invoices in the entry\'s currency, with at least its amount open.'**
+  String get linkInvoiceText;
+
+  /// No description provided for @entryLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the invoice.'**
+  String get entryLinked;
+
   /// No description provided for @addPayment.
   ///
   /// In en, this message translates to:
@@ -2771,12 +2981,6 @@ abstract class AppLocalizations {
   /// **'New revenue'**
   String get addRevenue;
 
-  /// No description provided for @chooseInvoiceText.
-  ///
-  /// In en, this message translates to:
-  /// **'Record what came in on the bank account or in the till: choose its invoice, or record a new one.'**
-  String get chooseInvoiceText;
-
   /// No description provided for @noOpenInvoices.
   ///
   /// In en, this message translates to:
@@ -2812,30 +3016,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Document no.'**
   String get reportDocument;
-
-  /// No description provided for @reportReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Received on'**
-  String get reportReceived;
-
-  /// No description provided for @reportForeignAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount in currency'**
-  String get reportForeignAmount;
-
-  /// No description provided for @reportRevenue.
-  ///
-  /// In en, this message translates to:
-  /// **'Revenue (HUF)'**
-  String get reportRevenue;
-
-  /// No description provided for @reportCumulative.
-  ///
-  /// In en, this message translates to:
-  /// **'Cumulative (HUF)'**
-  String get reportCumulative;
 
   /// No description provided for @reportRevenueLimit.
   ///
@@ -2884,12 +3064,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file couldn\'t be made.'**
   String get reportError;
-
-  /// No description provided for @reportReturnMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Month of the return'**
-  String get reportReturnMonth;
 
   /// No description provided for @cumulativeRevenue.
   ///

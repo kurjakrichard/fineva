@@ -9,6 +9,7 @@ import '../providers/providers.dart';
 import '../utils/utils.dart';
 import '../widgets/widgets.dart';
 import 'entries_page.dart';
+import 'invoice_page.dart';
 import 'invoices_only_pages.dart';
 
 /// The start page: for the period chosen in the app bar (this month at
@@ -70,7 +71,7 @@ class DashboardPage extends ConsumerWidget {
               ),
               if (state.profile?.isSoleProprietor ?? false) ...[
                 const SizedBox(height: 12),
-                _OpenInvoices(state: state, route: Routes.business),
+                _OpenInvoices(state: state),
               ],
               const SizedBox(height: 12),
               _LatestEntries(state: state, period: period),
@@ -243,8 +244,17 @@ class _LatestEntries extends StatelessWidget {
           ? null
           : TextButton(
               // The entries page, filtered to the period.
-              onPressed: () => context.go(EntriesPage.location(period)),
-              child: Text(l10n.allEntriesCount(inPeriod.length)),
+              onPressed: () => context.go(
+                state.profile?.recordsRevenueOnly ?? false
+                    ? Routes.revenueRecord.path
+                    : EntriesPage.location(period),
+              ),
+              child: Text(
+                // That page has only the revenues: not as many.
+                state.profile?.recordsRevenueOnly ?? false
+                    ? l10n.entriesName(state.profile)
+                    : l10n.allEntriesCount(inPeriod.length),
+              ),
             ),
       child: entries.isEmpty
           ? Padding(
@@ -275,17 +285,17 @@ class _LatestEntries extends StatelessWidget {
 
 /// A sole proprietor's invoices not paid (fully) yet: what the customers
 /// owe and (if they have incoming invoices) what is owed to the suppliers,
-/// by currency. Its button goes to the invoices on [route].
+/// by currency. Its button goes to the invoices, or the revenue record.
 class _OpenInvoices extends StatelessWidget {
-  const _OpenInvoices({required this.state, required this.route});
+  const _OpenInvoices({required this.state});
 
   final FinanceState state;
-  final Routes route;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final revenueOnly = state.profile?.recordsRevenueOnly ?? false;
     final open = {
       for (final direction in InvoiceDirection.values)
         direction: <Currency, int>{},
@@ -325,8 +335,10 @@ class _OpenInvoices extends StatelessWidget {
     return _Section(
       title: l10n.openInvoices,
       action: TextButton(
-        onPressed: () => context.go(route.path),
-        child: Text(l10n.invoices),
+        onPressed: () => context.go(
+          revenueOnly ? Routes.revenueRecord.path : Routes.business.path,
+        ),
+        child: Text(revenueOnly ? l10n.revenueRecord : l10n.invoices),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -383,10 +395,10 @@ class _InvoicesOnlyDashboard extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.pushNamed(
           Routes.invoice.name,
-          extra: InvoiceDirection.outgoing,
+          extra: PaidInvoice(currentDay()),
         ),
         icon: const Icon(Icons.add),
-        label: Text(l10n.addInvoice),
+        label: Text(l10n.addRevenue),
       ),
       body: FinanceContent(
         state: state,
@@ -415,12 +427,12 @@ class _InvoicesOnlyDashboard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _OpenInvoices(state: state, route: Routes.invoices),
+                _OpenInvoices(state: state),
                 const SizedBox(height: 12),
                 _LatestInvoices(
                   state: state,
                   year: year,
-                  onOpen: () => open(Routes.invoices),
+                  onOpen: () => open(Routes.revenueRecord),
                 ),
               ],
             ),

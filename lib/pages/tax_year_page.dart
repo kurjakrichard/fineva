@@ -80,7 +80,7 @@ class _TaxYearPageState extends ConsumerState<TaxYearPage> {
     return Scaffold(
       drawer: mainDrawer(
         context,
-        invoicesOnly ? MainDestination.flatRate : MainDestination.business,
+        invoicesOnly ? MainDestination.flatRate : MainDestination.taxation,
       ),
       appBar: AppBar(
         leading: backButton(context),

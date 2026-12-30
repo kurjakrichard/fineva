@@ -188,6 +188,46 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _repository.saveInvoice(saved, entries);
   });
 
+  /// [saveInvoice] with payments made from entries recorded before
+  /// ([withEntry]): [entries] has the entry's id by the payment's. The
+  /// payment's own entries come in place of it. Refused if that would change
+  /// the balances: the entry was changed or deleted meanwhile, or the
+  /// payment isn't booked on its account, day and amount.
+  Future<bool> saveLinked(Invoice invoice, Map<String, String> entries) =>
+      _write(() {
+        checkPayments(invoice);
+        final (saved, booked) = _booked(invoice);
+        for (final MapEntry(key: paymentId, value: id) in entries.entries) {
+          final entry = state.entries.firstWhere((e) => e.id == id);
+          final parts = booked.where((e) => e.paymentId == paymentId);
+          if (!isLinkable(entry) ||
+              parts.any(
+                (e) => e.accountId != entry.accountId || e.date != entry.date,
+              ) ||
+              parts.fold(0, (sum, e) => sum + e.signedAmount) !=
+                  entry.signedAmount) {
+            throw StateError('Entry $id is not payment $paymentId');
+          }
+        }
+        return _repository.saveInvoice(
+          saved,
+          booked,
+          replaced: entries.values.toSet(),
+        );
+      });
+
+  /// Makes [entry] a payment of the saved invoice ([opened]); false if it
+  /// can't be one ([withEntry]).
+  Future<bool> linkEntry(Invoice opened, Entry entry) async {
+    final invoice = _latest(opened);
+    final account = state.account(entry.accountId);
+    final linked = account == null ? null : withEntry(invoice, entry, account);
+    if (linked == null) return false;
+    final before = {for (final p in invoice.payments) p.id};
+    final payment = linked.payments.firstWhere((p) => !before.contains(p.id));
+    return saveLinked(linked, {payment.id!: entry.id!});
+  }
+
   /// [unbooked] as the current user's, with the entries booking its
   /// payments (none for an invoices only user, whose isn't booked).
   (Invoice, List<Entry>) _booked(Invoice unbooked) {
@@ -200,6 +240,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
       account: accountId == null ? null : current.account(accountId),
       category: current.category(invoice.categoryId),
       categories: current.categories,
+      deductsVat: current.profile!.deductsVat,
     );
     return (
       booked
@@ -275,6 +316,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
                   .where((c) => c.id == invoice.categoryId)
                   .firstOrNull,
               categories: categories,
+              deductsVat: profile.deductsVat,
             );
       await repository.saveInvoice(invoice, entries);
     }

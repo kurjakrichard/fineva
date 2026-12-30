@@ -137,6 +137,7 @@ class ConflictTexts {
     (_, 'net_amount') => l10n.netAmount,
     (_, 'vat_code') => l10n.vatCode,
     (_, 'vat_amount') => l10n.vatAmount,
+    (_, 'vat_deductible') => l10n.vatDeductible,
     (_, 'purchase_date') => l10n.purchaseDate,
     (_, 'supplier') => l10n.supplier,
     _ => null,
@@ -144,6 +145,7 @@ class ConflictTexts {
 
   String _value(ConflictRow row, Map<String, Object?> values, String column) {
     final value = values[column];
+    if (column == 'vat_deductible') return '${value ?? 100}%';
     if (value == null || value == '') return _none;
     return switch ((row.table, column)) {
       (AppSchema.assets, 'rate') => '${(value as int) / 100}%',

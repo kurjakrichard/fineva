@@ -42,6 +42,7 @@ void main() {
     Currency currency = Currency.huf,
     int rate = Invoice.rateScale,
     int? paidRate,
+    int deductible = 100,
   }) => Invoice(
     id: '7',
     direction: direction,
@@ -54,6 +55,7 @@ void main() {
     netAmount: net,
     vatCode: vat == 0 ? VatCode.aam : VatCode.vat27,
     vatAmount: vat,
+    vatDeductible: deductible,
     payments: [
       if (paid != null)
         InvoicePayment(date: paid, amount: paidAmount ?? net + vat),
@@ -61,15 +63,57 @@ void main() {
     paidExchangeRate: paidRate,
   );
 
-  List<Entry> book(Invoice invoice, Account? account, String categoryKey) =>
-      invoiceEntries(
-        invoice.withPaymentIds(),
-        account: account,
-        category: category(categoryKey),
-        categories: categories,
-      );
+  List<Entry> book(
+    Invoice invoice,
+    Account? account,
+    String categoryKey, {
+    bool deductsVat = true,
+  }) => invoiceEntries(
+    invoice.withPaymentIds(),
+    account: account,
+    category: category(categoryKey),
+    categories: categories,
+    deductsVat: deductsVat,
+  );
 
   group('invoiceEntries', () {
+    test('an exempt one deducts none: the whole is the cost, whatever part '
+        'is set', () {
+      for (final deductible in [100, 50]) {
+        final entry = book(
+          invoice(
+            direction: InvoiceDirection.incoming,
+            paid: DateTime(2026, 3, 10),
+            deductible: deductible,
+          ),
+          const Account(id: '1', name: 'Bank'),
+          'bizIt',
+          deductsVat: false,
+        ).single;
+        expect(entry.amount, 127000);
+        expect(entry.categoryId, category('bizIt').id);
+      }
+    });
+
+    test('the VAT that may not be deducted is part of the cost', () {
+      const bank = Account(id: '1', name: 'Bank');
+      List<int> amounts(int deductible) => [
+        for (final entry in book(
+          invoice(
+            direction: InvoiceDirection.incoming,
+            paid: DateTime(2026, 3, 10),
+            deductible: deductible,
+          ),
+          bank,
+          'bizIt',
+        ))
+          entry.amount,
+      ];
+      expect(amounts(100), [100000, 27000]);
+      expect(amounts(50), [113500, 13500]);
+      expect(amounts(0), [127000]);
+    });
+
     test('booked again it gives the same entries, by the payment', () {
       final paid = invoice(
         paid: DateTime(2026, 3, 10),
@@ -224,6 +268,7 @@ void main() {
       account: const Account(id: '1', name: 'Bank'),
       category: null,
       categories: const [],
+      deductsVat: true,
     );
     expect(entries.map((e) => (e.date, e.amount, e.type)), [
       (DateTime(2026, 3, 10), 60000, EntryType.income),

@@ -26,6 +26,18 @@ void main() {
     }
   });
 
+  test('a column added since the first server has its upgrade', () {
+    final upgrades = [
+      for (final file in Directory('supabase/upgrades').listSync())
+        (file as File).readAsStringSync(),
+    ].join();
+    for (final steps in AppSchema.upgrades.values) {
+      for (final m in RegExp(r'ADD COLUMN (\w+)').allMatches(steps.join())) {
+        expect(upgrades, contains('  ${m[1]} '));
+      }
+    }
+  });
+
   test('PowerSync may read, and publishes, every one', () {
     final tables = [...AppSchema.synced.keys, 'sync_conflicts'];
     for (final text in [

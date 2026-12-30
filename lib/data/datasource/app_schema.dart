@@ -16,7 +16,7 @@ import 'package:powersync/powersync.dart'
 /// Versions 1 to 20 were the ones before, see `LegacySchema`.
 abstract final class AppSchema {
   /// Raising it needs a step in [upgrades].
-  static const int version = 21;
+  static const int version = 22;
 
   static const String profiles = 'profiles';
   static const String accounts = 'accounts';
@@ -62,6 +62,7 @@ abstract final class AppSchema {
       'payment_method', 'issue_date', 'fulfillment_date', 'due_date',
       'currency', 'exchange_rate', 'net_amount', 'vat_code', 'vat_amount',
       'paid_account_id', 'paid_exchange_rate', 'category_id',
+      'vat_deductible',
     ],
     // Without `record_number`: each device counts it.
     invoicePayments: [
@@ -230,7 +231,8 @@ abstract final class AppSchema {
       vat_amount INTEGER NOT NULL,
       paid_account_id TEXT ${_ref(accounts, 'SET NULL')},
       paid_exchange_rate INTEGER,
-      category_id TEXT ${_ref(categories, 'SET NULL')}
+      category_id TEXT ${_ref(categories, 'SET NULL')},
+      vat_deductible INTEGER
     )''',
     'CREATE INDEX invoices_user_idx ON $invoices (user_id)',
     '''
@@ -315,8 +317,25 @@ abstract final class AppSchema {
   ];
 
   /// The steps from a version to the next, by the version they start from:
-  /// `21: [...]` brings version 21 to 22. A step that changes a synced
-  /// table needs its triggers made again (`SyncQueue`), and the server
-  /// changed before.
-  static const Map<int, List<String>> upgrades = {};
+  /// `21: [...]` brings version 21 to 22. After a step the triggers of the
+  /// synced tables are made again (`SyncQueue`), if there are any. The
+  /// server has to be changed before (supabase/upgrades).
+  ///
+  /// A new synced column is nullable, null meaning what there was before
+  /// it: the rows an app without it uploads don't differ then from the
+  /// server's. Such an app may have downloaded values it had no column for:
+  /// they are taken from what PowerSync keeps of the downloads.
+  static const Map<int, List<String>> upgrades = {
+    21: [
+      'ALTER TABLE $invoices ADD COLUMN vat_deductible INTEGER',
+      '''
+      UPDATE $invoices SET vat_deductible = (
+        SELECT json_extract(data, '\$.vat_deductible') FROM ps_oplog
+        WHERE row_type = '$invoices' AND row_id = $invoices.id
+      ) WHERE EXISTS (
+        SELECT 1 FROM ps_oplog
+        WHERE row_type = '$invoices' AND row_id = $invoices.id
+      )''',
+    ],
+  };
 }

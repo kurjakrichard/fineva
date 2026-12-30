@@ -529,10 +529,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get vatPeriodYearly => 'Éves';
 
   @override
-  String get business => 'Vállalkozás';
+  String get businessOnlyText => 'Csak egyéni vállalkozóknak.';
 
   @override
-  String get businessOnlyText => 'Csak egyéni vállalkozóknak.';
+  String get noTaxationText => 'Ehhez az adózási módhoz nincs adószámítás.';
 
   @override
   String get businessIncompleteText =>
@@ -868,6 +868,28 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get vatDeductible => 'Levonható áfa';
+
+  @override
+  String vatDeductibleAmount(String amount) {
+    return 'Levonva: $amount';
+  }
+
+  @override
+  String vatDeductibleHint(int percent) {
+    return 'Levonható áfa: $percent%';
+  }
+
+  @override
+  String get vatDeductibleOwn => 'Egyedi';
+
+  @override
+  String get vatDeductiblePercent => 'Levonható rész';
+
+  @override
+  String get vatDeductibleInvalid => '0 és 100 közötti egész szám';
+
+  @override
+  String get vatNotDeductible => 'Nem levonható';
 
   @override
   String get reverseCharge => 'Fordított adózás';
@@ -1438,9 +1460,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get outgoingInvoices => 'Kimenő számlák';
-
-  @override
   String get revenueRecord => 'Bevételi nyilvántartás';
 
   @override
@@ -1479,15 +1498,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bevétel a befolyás napján számít, a kimenő számla kiegyenlített nettó összegével, forintban. A számla a kiegyenlítésével kerül ide.';
 
   @override
-  String get revenueReceived => 'Befolyt bevétel';
-
-  @override
   String get noRevenue => 'Ebben az évben nincs befolyt bevétel.';
-
-  @override
-  String cumulativeAmount(String amount) {
-    return 'Halmozott: $amount';
-  }
 
   @override
   String get nextTaxPayment => 'Következő adófizetés';
@@ -1547,6 +1558,112 @@ class AppLocalizationsHu extends AppLocalizations {
   String get payments => 'Kiegyenlítések';
 
   @override
+  String get notLinked => 'Nincs számlához kapcsolva';
+
+  @override
+  String get notLinkedText =>
+      'Számla nélkül sem a bevételbe, sem az áfába nem számít bele.';
+
+  @override
+  String unlinkedWarning(int count, String amount) {
+    return '$count bevételi tétel ($amount) nincs számlához kapcsolva, ezért nincs benne a számításban.';
+  }
+
+  @override
+  String get receivedGross => 'Számlákra befolyt, bruttó';
+
+  @override
+  String get receivedVat => 'Ebből áfa';
+
+  @override
+  String get receivedNet => 'Adóalap (nettó): ez a bevétel';
+
+  @override
+  String get recordSummary => 'Összesítés';
+
+  @override
+  String get recordSummaryFiltered => 'A szűrt tételek összesítése';
+
+  @override
+  String get incomingInvoices => 'Bejövő számlák';
+
+  @override
+  String get editRevenue => 'Bevétel szerkesztése';
+
+  @override
+  String get receivedDate => 'Befolyás napja';
+
+  @override
+  String get receivedDateText =>
+      'Amíg nem fizették ki, hagyd üresen a befolyás napját: addig a nyitottak között marad, és nem számít bevételnek.';
+
+  @override
+  String openRevenues(int count) {
+    return 'Nyitott, még nem folyt be ($count)';
+  }
+
+  @override
+  String get missingInvoice => 'Hiányoznak a számla adatai';
+
+  @override
+  String get recordBuyer => 'Vevő neve / adószáma';
+
+  @override
+  String get recordIssued => 'Számla kelte';
+
+  @override
+  String get recordFulfilled => 'Teljesítés időpontja (ÁFA)';
+
+  @override
+  String get recordReceived => 'Pénzügyi teljesítés (befolyás)';
+
+  @override
+  String get recordNet => 'Nettó bevétel (Ft)';
+
+  @override
+  String get recordVatRate => 'ÁFA kulcs';
+
+  @override
+  String get recordVat => 'ÁFA összege (Ft)';
+
+  @override
+  String get recordGross => 'Bruttó bevétel (Ft)';
+
+  @override
+  String get linkEntry => 'Rögzített tétel kiválasztása';
+
+  @override
+  String get chooseEntry => 'Melyik tétel fizette ki?';
+
+  @override
+  String get chooseEntryText =>
+      'A tétel a számla kiegyenlítése lesz, az egyenleg nem változik.';
+
+  @override
+  String get noLinkableEntries =>
+      'Nincs hozzá illő tétel. Olyan választható, amelyiknek a pénzneme a számláéval egyezik, legfeljebb a nyitott összeg, és ugyanott van, ahol a számla többi kiegyenlítése.';
+
+  @override
+  String get linkNeedsAmount => 'Előbb add meg a számla összegét.';
+
+  @override
+  String get unlinkEntry => 'Leválasztás';
+
+  @override
+  String get unlinkEntryConfirm =>
+      'Leválasztod ezt a tételt a számláról? Maga a tétel megmarad.';
+
+  @override
+  String get linkInvoice => 'Összekapcsolás számlával';
+
+  @override
+  String get linkInvoiceText =>
+      'A tétellel egyező pénznemű számlák, amelyeken legalább ennyi még nyitott.';
+
+  @override
+  String get entryLinked => 'Összekapcsolva a számlával.';
+
+  @override
   String get addPayment => 'Kiegyenlítés';
 
   @override
@@ -1579,10 +1696,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addRevenue => 'Új bevétel';
 
   @override
-  String get chooseInvoiceText =>
-      'Rögzítsd, ami a bankszámlára vagy a pénztárba befolyt: válaszd ki a számláját, vagy rögzíts újat.';
-
-  @override
   String get noOpenInvoices => 'Nincs nyitott számla.';
 
   @override
@@ -1601,18 +1714,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reportDocument => 'Bizonylat sorszáma';
-
-  @override
-  String get reportReceived => 'Befolyás napja';
-
-  @override
-  String get reportForeignAmount => 'Devizaösszeg';
-
-  @override
-  String get reportRevenue => 'Bevétel (Ft)';
-
-  @override
-  String get reportCumulative => 'Halmozott (Ft)';
 
   @override
   String reportRevenueLimit(int year, String amount) {
@@ -1646,9 +1747,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reportError => 'A fájl elkészítése nem sikerült.';
-
-  @override
-  String get reportReturnMonth => 'Bevallás hónapja';
 
   @override
   String get cumulativeRevenue => 'Bevétel az év elejétől';

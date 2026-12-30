@@ -21,10 +21,13 @@ class SyncQueue {
   static String _trigger(String table, String write) =>
       'sync_${table}_${write.toLowerCase()}';
 
-  Future<bool> get isOn async => (await _db.getAll(
-    "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = ?",
-    [_trigger(AppSchema.entries, _writes.first)],
-  )).isNotEmpty;
+  Future<bool> get isOn => hasTriggers(_db);
+
+  static Future<bool> hasTriggers(SqliteReadContext db) async =>
+      (await db.getAll(
+        "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+        [_trigger(AppSchema.entries, _writes.first)],
+      )).isNotEmpty;
 
   /// Starts collecting. With [uploadExisting] every row there is now is
   /// queued too, parents first; with [deleteExisting] they are deleted

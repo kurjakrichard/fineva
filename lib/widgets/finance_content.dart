@@ -9,10 +9,18 @@ import 'account_dialog.dart';
 /// one). Before that a progress indicator, after a failed load the error,
 /// without accounts a button to add the first one.
 class FinanceContent extends StatelessWidget {
-  const FinanceContent({super.key, required this.state, required this.builder});
+  const FinanceContent({
+    super.key,
+    required this.state,
+    required this.builder,
+    this.needsAccount = true,
+  });
 
   final FinanceState state;
   final WidgetBuilder builder;
+
+  /// False: shown without an account too.
+  final bool needsAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +32,9 @@ class FinanceContent extends StatelessWidget {
     if (error != null) {
       return _Message(text: l10n.loadError(error));
     }
-    if (state.accounts.isEmpty && !(state.profile?.invoicesOnly ?? false)) {
+    if (needsAccount &&
+        state.accounts.isEmpty &&
+        !(state.profile?.invoicesOnly ?? false)) {
       return _Message(
         text: l10n.noAccounts,
         action: FilledButton.icon(

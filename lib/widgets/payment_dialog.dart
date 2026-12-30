@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../data/data_export.dart';
 import '../l10n/l10n.dart';
+import '../providers/providers.dart';
 import '../utils/utils.dart';
+import 'category_avatar.dart';
 import 'confirm_dialog.dart';
 import 'date_field.dart';
 import 'invoice_tile.dart';
@@ -13,14 +15,11 @@ sealed class PaymentAction {
   const PaymentAction();
 }
 
-/// Saved: the payment (its id kept when it was one saved before), of
-/// [invoice] if another one was chosen (it was a payment of the wrong
-/// one).
+/// Saved: the payment (its id kept when it was one saved before).
 class PaymentSaved extends PaymentAction {
-  const PaymentSaved(this.payment, {this.invoice});
+  const PaymentSaved(this.payment);
 
   final InvoicePayment payment;
-  final Invoice? invoice;
 }
 
 /// The payment is to be deleted.
@@ -30,23 +29,16 @@ class PaymentDeleted extends PaymentAction {
 
 /// Records or edits a [payment] of [invoice] (a new one without it): its
 /// day, amount (at most [max], the open amount with it, if not null),
-/// method and note. With [invoices], the invoice can be changed to another
-/// of them (chosen wrong): the payment goes to it with its day and amount
-/// (at most its open amount). Null if cancelled.
+/// method and note. Null if cancelled.
 Future<PaymentAction?> showPaymentDialog(
   BuildContext context, {
   required Invoice invoice,
   InvoicePayment? payment,
   int? max,
-  List<Invoice>? invoices,
 }) => showDialog<PaymentAction>(
   context: context,
-  builder: (context) => _PaymentDialog(
-    invoice: invoice,
-    payment: payment,
-    max: max,
-    invoices: invoices,
-  ),
+  builder: (context) =>
+      _PaymentDialog(invoice: invoice, payment: payment, max: max),
 );
 
 class _PaymentDialog extends StatefulWidget {
@@ -54,13 +46,11 @@ class _PaymentDialog extends StatefulWidget {
     required this.invoice,
     required this.payment,
     required this.max,
-    required this.invoices,
   });
 
   final Invoice invoice;
   final InvoicePayment? payment;
   final int? max;
-  final List<Invoice>? invoices;
 
   @override
   State<_PaymentDialog> createState() => _PaymentDialogState();
@@ -73,25 +63,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   late DateTime _date;
   late PaymentMethod _method;
 
-  /// The invoice paid: the one it was opened with, or another chosen.
-  late Invoice _invoice = widget.invoice;
-
-  Currency get _currency => _invoice.currency;
-
-  /// What can be paid of [_invoice]: the open amount (with this payment's,
-  /// if it is the one it was a payment of).
-  int? get _max =>
-      _invoice.id == widget.invoice.id ? widget.max : _invoice.openAmount;
-
-  Future<void> _chooseInvoice() async {
-    final chosen = await showInvoiceChoice(
-      context,
-      invoices: widget.invoices!,
-      title: context.l10n.chooseInvoice,
-      current: _invoice.id,
-    );
-    if (chosen is Invoice && mounted) setState(() => _invoice = chosen);
-  }
+  Currency get _currency => widget.invoice.currency;
 
   @override
   void initState() {
@@ -125,18 +97,16 @@ class _PaymentDialogState extends State<_PaymentDialog> {
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
-    final other = _invoice.id != widget.invoice.id;
     Navigator.of(context).pop(
       PaymentSaved(
         InvoicePayment(
           id: widget.payment?.id,
-          invoiceId: _invoice.id,
+          invoiceId: widget.invoice.id,
           date: _date,
           amount: _currency.parse(_amount.text)!,
           method: _method,
           note: _note.text.trim(),
         ),
-        invoice: other ? _invoice : null,
       ),
     );
   }
@@ -145,9 +115,8 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = context.localeName;
-    final invoice = _invoice;
-    final max = _max;
-    final invoices = widget.invoices;
+    final invoice = widget.invoice;
+    final max = widget.max;
     final line = [
       if (invoice.number.isNotEmpty) invoice.number,
       if (invoice.partnerName.isNotEmpty) invoice.partnerName,
@@ -174,20 +143,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (invoices == null)
-              Text(line, style: Theme.of(context).textTheme.bodySmall)
-            else
-              // Another one if it was chosen wrong.
-              InkWell(
-                onTap: _chooseInvoice,
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.paymentInvoice,
-                    suffixIcon: const Icon(Icons.arrow_drop_down),
-                  ),
-                  child: Text(line),
-                ),
-              ),
+            Text(line, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
             DateField(
               label: l10n.paidDate,
@@ -253,8 +209,8 @@ class _PaymentDialogState extends State<_PaymentDialog> {
 /// Popped by [showInvoiceChoice] for a new invoice.
 enum NewInvoiceChoice { chosen }
 
-/// Chooses the invoice paid of [invoices] in a sheet: the one popped
-/// ([current] marked); with [withNew] also a new invoice
+/// Chooses the invoice paid of [invoices] in a sheet: the one popped;
+/// with [withNew] also a new invoice
 /// ([NewInvoiceChoice.chosen]). Null if closed.
 Future<Object?> showInvoiceChoice(
   BuildContext context, {
@@ -262,7 +218,6 @@ Future<Object?> showInvoiceChoice(
   required String title,
   String? text,
   bool withNew = false,
-  String? current,
 }) => showModalBottomSheet<Object>(
   context: context,
   isScrollControlled: true,
@@ -272,7 +227,6 @@ Future<Object?> showInvoiceChoice(
     title: title,
     text: text,
     withNew: withNew,
-    current: current,
   ),
 );
 
@@ -282,14 +236,12 @@ class _InvoiceChoiceSheet extends StatelessWidget {
     required this.title,
     required this.text,
     required this.withNew,
-    required this.current,
   });
 
   final List<Invoice> invoices;
   final String title;
   final String? text;
   final bool withNew;
-  final String? current;
 
   @override
   Widget build(BuildContext context) {
@@ -337,18 +289,9 @@ class _InvoiceChoiceSheet extends StatelessWidget {
             RecordTile(
               onTap: () => Navigator.of(context).pop(invoice),
               leading: CircleAvatar(
-                backgroundColor: invoice.id == current
-                    ? scheme.primary
-                    : scheme.secondaryContainer,
-                foregroundColor: invoice.id == current
-                    ? scheme.onPrimary
-                    : scheme.onSecondaryContainer,
-                child: Icon(
-                  invoice.id == current
-                      ? Icons.check
-                      : Icons.request_quote_outlined,
-                  size: 20,
-                ),
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: const Icon(Icons.request_quote_outlined, size: 20),
               ),
               title: invoice.partnerName.isEmpty
                   ? invoice.number
@@ -373,3 +316,71 @@ class _InvoiceChoiceSheet extends StatelessWidget {
     );
   }
 }
+
+/// Chooses one of [entries] (recorded before the invoice they pay) in a
+/// sheet. Null if closed.
+Future<Entry?> showEntryChoice(
+  BuildContext context, {
+  required FinanceState state,
+  required List<Entry> entries,
+}) => showModalBottomSheet<Entry>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (context) {
+    final l10n = context.l10n;
+    final locale = context.localeName;
+    final textTheme = Theme.of(context).textTheme;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      maxChildSize: 0.95,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.only(bottom: 16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(l10n.chooseEntry, style: textTheme.titleLarge),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(l10n.chooseEntryText, style: textTheme.bodyMedium),
+          ),
+          const Divider(),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.noLinkableEntries, textAlign: TextAlign.center),
+            ),
+          for (final entry in entries)
+            () {
+              final account = state.account(entry.accountId);
+              final category = state.category(entry.categoryId);
+              final name = category == null
+                  ? l10n.noCategory
+                  : l10n.categoryName(category);
+              return RecordTile(
+                onTap: () => Navigator.of(context).pop(entry),
+                leading: CategoryAvatar(category: category, type: entry.type),
+                title: entry.note.isEmpty ? name : entry.note,
+                amount: (account?.currency ?? state.mainCurrency).format(
+                  entry.signedAmount,
+                  locale,
+                ),
+                details: [
+                  DateFormat.yMMMd(locale).format(entry.date),
+                  ?account?.name,
+                ].join(' · '),
+                footer: Text(
+                  entry.note.isEmpty ? '' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }(),
+        ],
+      ),
+    );
+  },
+);

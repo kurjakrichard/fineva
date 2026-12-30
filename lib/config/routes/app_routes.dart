@@ -45,8 +45,7 @@ final List<RouteBase> appRoutes = [
         ),
       ),
       _mainRoute(Routes.business, const BusinessPage()),
-      // An invoices only user's (Profile.invoicesOnly).
-      _mainRoute(Routes.invoices, const InvoicesPage()),
+      _mainRoute(Routes.taxation, const TaxationPage()),
       _mainRoute(Routes.revenueRecord, const RevenueRecordPage()),
       GoRoute(
         // `?quarter=2` shows that quarter first (the dashboard's next

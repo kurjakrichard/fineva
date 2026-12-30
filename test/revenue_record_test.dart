@@ -174,11 +174,14 @@ void main() {
     for (final other in [
       const Profile(name: 'Personal'),
       ev.copyWith(vatStatus: VatStatus.registered),
-      ev.copyWith(taxRegime: TaxRegime.kata),
+      ev.copyWith(taxRegime: TaxRegime.kata, vatStatus: VatStatus.registered),
       ev.copyWith(taxRegime: TaxRegime.itemized),
     ]) {
       expect(other.invoicesOnly, isFalse, reason: '$other');
       expect(other.incomingInvoices, isTrue);
     }
+    // KATA without VAT: only the revenue record.
+    final kata = ev.copyWith(taxRegime: TaxRegime.kata);
+    expect(kata.incomingInvoices, isFalse);
   });
 }

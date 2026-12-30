@@ -137,6 +137,7 @@ void main() {
         account: Account(id: bank, name: 'Bank'),
         category: null,
         categories: const [],
+        deductsVat: true,
       ),
     );
   }
@@ -387,6 +388,50 @@ void main() {
       {'status': 'applied'},
     );
     expect(await value('categories', category.id!, 'name'), 'Mine');
+  });
+
+  test('the deductible VAT: a server upgraded to it, and an app without it: '
+      'no conflict until it is set', () async {
+    await _sql('alter table public.invoices drop column vat_deductible');
+    // A new row of the new app before the upgrade: not refused.
+    await save(
+      a,
+      Invoice(
+        userId: user,
+        direction: InvoiceDirection.incoming,
+        number: 'B-1',
+        issueDate: DateTime(2026, 3),
+        fulfillmentDate: DateTime(2026, 3),
+        netAmount: 1000,
+        vatCode: VatCode.vat27,
+        vatAmount: 270,
+      ),
+    );
+    final crud = await (await a.database).getNextCrudTransaction();
+    final changes = SyncConnector.parts(crud!.crud).single;
+    await crud.complete();
+    expect(await _upload(changes), {'status': 'applied'});
+
+    final upgrade = File('supabase/upgrades/22_vat_deductible.sql')
+        .readAsStringSync();
+    await _sql(upgrade);
+    await _sql(upgrade);
+    final id = changes.single['id']! as String;
+    final row = {...changes.single['data']! as Map<String, Object?>};
+    Future<Object?> patch(
+      Map<String, Object?> data,
+      Map<String, Object?> old,
+    ) async => (await _upload([
+      {'op': 'PATCH', 'table': 'invoices', 'id': id, 'data': data, 'old': old},
+    ]))['status'];
+    expect(await patch({'number': 'B-2'}, row), 'applied');
+    row['number'] = 'B-2';
+    expect(await patch({'vat_deductible': 50}, row), 'applied');
+    expect(await value('invoices', id, 'vat_deductible'), 50);
+    expect(await patch({'number': 'B-3'}, row), 'conflict');
+    row['vat_deductible'] = 50;
+    expect(await patch({'vat_deductible': 101}, row), 'refused');
+    expect(await patch({'vat_deductible': null}, row), 'applied');
   });
 
   test('a transaction sent again is done once', () async {

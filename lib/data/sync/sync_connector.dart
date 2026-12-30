@@ -62,7 +62,9 @@ class SyncConnector implements Authenticator, MutationUploader {
   }
 
   /// [crud] as the server takes it: in one, except a big one of only new
-  /// rows (parents first, so a part never refers to a later one).
+  /// rows (parents first, so a part never refers to a later one). A new
+  /// row's empty columns aren't sent: the same for the server, and one that
+  /// doesn't have a new column yet doesn't refuse the row.
   static List<List<Map<String, Object?>>> parts(List<CrudEntry> crud) {
     final changes = [
       for (final e in crud)
@@ -70,7 +72,12 @@ class SyncConnector implements Authenticator, MutationUploader {
           'op': e.op.toJson(),
           'table': e.table,
           'id': e.id,
-          'data': e.opData,
+          'data': e.op == UpdateType.put
+              ? {
+                  for (final MapEntry(:key, :value) in {...?e.opData}.entries)
+                    key: ?value,
+                }
+              : e.opData,
           'old': e.previousValues,
         },
     ];

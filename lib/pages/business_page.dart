@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/data_export.dart';
 import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
@@ -9,10 +10,9 @@ import '../widgets/widgets.dart';
 import 'business_itemized.dart';
 import 'business_tabs.dart';
 
-/// A sole proprietor's records of a year, driven by the profile: the
-/// invoices (for KATA only these, with the revenue limit), for flat-rate
-/// taxation the income record and the quarterly taxes, for VAT the
-/// summary of each return period.
+/// A sole proprietor's invoices of a year; of a flat-rate or KATA user only
+/// the incoming ones, for the VAT (their outgoing ones are the revenue record,
+/// `RevenueRecordPage`). The taxes made from them are on the [TaxationPage].
 class BusinessPage extends ConsumerStatefulWidget {
   static BusinessPage builder(BuildContext context, GoRouterState state) =>
       const BusinessPage();
@@ -29,36 +29,55 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final state = ref.watch(financeProvider);
-    final profile = state.profile;
-    final compact = ScreenSize.of(context).isCompact;
     final year = ref.watch(businessYearProvider);
-
-    final Widget body;
-    var tabs = <(String, Widget)>[];
-    if (profile == null || !profile.isSoleProprietor) {
-      body = _Message(text: l10n.businessOnlyText);
-    } else if (!profile.isComplete) {
-      body = _Message(
-        text: l10n.businessIncompleteText,
-        action: FilledButton(
-          onPressed: () => context.pushNamed(Routes.profile.name),
-          child: Text(l10n.profile),
-        ),
-      );
-    } else {
-      tabs = [
+    final incomingOnly = state.profile?.recordsRevenueOnly ?? false;
+    final direction = incomingOnly ? InvoiceDirection.incoming : _direction;
+    return _RecordsPage(
+      title: MainDestination.business.label(l10n, state.profile),
+      destination: MainDestination.business,
+      tabs: (profile) => [
         (
           l10n.invoices,
           InvoicesTab(
             invoices: state.invoices,
             profile: profile,
             year: year,
-            direction: _direction,
-            onDirectionChanged: (d) => setState(() => _direction = d),
+            direction: direction,
+            onDirectionChanged: incomingOnly
+                ? null
+                : (d) => setState(() => _direction = d),
           ),
         ),
+      ],
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () =>
+            context.pushNamed(Routes.invoice.name, extra: direction),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.addInvoice),
+      ),
+    );
+  }
+}
+
+/// A sole proprietor's taxes of a year (`Profile.hasTaxation`), on tabs: the
+/// flat-rate tax, or the itemized one and the assets; with VAT the summary of
+/// each return period.
+class TaxationPage extends ConsumerWidget {
+  static TaxationPage builder(BuildContext context, GoRouterState state) =>
+      const TaxationPage();
+
+  const TaxationPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final state = ref.watch(financeProvider);
+    final year = ref.watch(businessYearProvider);
+    return _RecordsPage(
+      title: l10n.taxRegime,
+      destination: MainDestination.taxation,
+      tabs: (profile) => [
         if (profile.taxRegime == TaxRegime.flatRate)
           (
             l10n.taxRegimeFlatRate,
@@ -73,12 +92,57 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
           (l10n.itemizedTab, ItemizedTaxTab(state: state, year: year)),
           (l10n.assets, AssetsTab(assets: state.assets, year: year)),
         ],
-        if (profile.vatStatus == VatStatus.registered || profile.euReporting)
+        if (profile.hasVat)
           (
             l10n.vat,
             VatTab(invoices: state.invoices, profile: profile, year: year),
           ),
-      ];
+        // Not in the menu; the profile may change while the page is open.
+        if (profile.taxRegime == TaxRegime.kata && !profile.hasVat)
+          (l10n.taxRegime, _Message(text: l10n.noTaxationText)),
+      ],
+    );
+  }
+}
+
+/// Frame of the pages of a sole proprietor's year: the [tabs] of their
+/// profile (a single one without a tab bar), or what is missing for them.
+class _RecordsPage extends ConsumerWidget {
+  const _RecordsPage({
+    required this.title,
+    required this.destination,
+    required this.tabs,
+    this.floatingActionButton,
+  });
+
+  final String title;
+  final MainDestination destination;
+  final List<(String, Widget)> Function(Profile profile) tabs;
+
+  /// Only shown with the tabs.
+  final Widget? floatingActionButton;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final profile = ref.watch(financeProvider.select((s) => s.profile));
+    final compact = ScreenSize.of(context).isCompact;
+
+    final Widget body;
+    var tabs = <(String, Widget)>[];
+    if (profile == null || !profile.isSoleProprietor) {
+      body = _Message(text: l10n.businessOnlyText);
+    } else if (!profile.isComplete) {
+      body = _Message(
+        text: l10n.businessIncompleteText,
+        action: FilledButton(
+          onPressed: () => context.pushNamed(Routes.profile.name),
+          child: Text(l10n.profile),
+        ),
+      );
+    } else {
+      tabs = this.tabs(profile);
       body = tabs.length == 1
           ? tabs.single.$2
           : TabBarView(children: [for (final tab in tabs) tab.$2]);
@@ -90,7 +154,7 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
       length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.business),
+          title: PageTitle(title),
           actions: const [YearBar()],
           bottom: tabs.length < 2
               ? null
@@ -106,15 +170,8 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
                   tabs: [for (final tab in tabs) Tab(text: tab.$1)],
                 ),
         ),
-        drawer: mainDrawer(context, MainDestination.business),
-        floatingActionButton: tabs.isEmpty
-            ? null
-            : FloatingActionButton.extended(
-                onPressed: () =>
-                    context.pushNamed(Routes.invoice.name, extra: _direction),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addInvoice),
-              ),
+        drawer: mainDrawer(context, destination),
+        floatingActionButton: tabs.isEmpty ? null : floatingActionButton,
         body: body,
       ),
     );

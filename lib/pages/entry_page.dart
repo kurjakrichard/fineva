@@ -292,6 +292,35 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     }
   }
 
+  /// Makes [entry] the payment of an open invoice, recorded after it.
+  Future<void> _link(Entry entry) async {
+    final l10n = context.l10n;
+    final nav = Navigator.of(context);
+    final state = ref.read(financeProvider);
+    final account = state.account(entry.accountId);
+    final fitting = [
+      if (account != null)
+        for (final invoice in state.invoices)
+          if (withEntry(invoice, entry, account) != null) invoice,
+    ];
+    bool whole(Invoice i) => i.openAmount.abs() == entry.amount;
+    final invoice = await showInvoiceChoice(
+      context,
+      // The ones it pays the whole of first.
+      invoices: [...fitting.where(whole), ...fitting.where((i) => !whole(i))],
+      title: l10n.chooseInvoice,
+      text: l10n.linkInvoiceText,
+    );
+    if (invoice is! Invoice || !mounted) return;
+    final ok = await ref
+        .read(financeProvider.notifier)
+        .linkEntry(invoice, entry);
+    if (!mounted) return;
+    showMessage(context, ok ? l10n.entryLinked : l10n.saveError);
+    // The payment's own entry is in place of this one.
+    if (ok) nav.pop();
+  }
+
   /// "Ft / 1 EUR on the day · MNB, 20 Nov" or "· manual": the rate's
   /// unit and where it came from.
   String _rateHelper(BuildContext context, FinanceState state) {
@@ -349,6 +378,12 @@ class _EntryPageState extends ConsumerState<EntryPage> {
         onEdit: current.invoiceId == null
             ? _startEditing
             : () => openEntry(context, state, current, edit: true),
+        onLink:
+            isLinkable(current) &&
+                (state.profile?.isSoleProprietor ?? false) &&
+                !state.profile!.invoicesOnly
+            ? () => _link(current)
+            : null,
       );
     }
     // The user's kind of categories, and the entry's own if it is of the
@@ -601,11 +636,15 @@ class EntryView extends StatelessWidget {
     required this.state,
     required this.entry,
     required this.onEdit,
+    this.onLink,
   });
 
   final FinanceState state;
   final Entry entry;
   final VoidCallback onEdit;
+
+  /// Chooses the invoice it pays; null if it can't be a payment.
+  final VoidCallback? onLink;
 
   @override
   Widget build(BuildContext context) {
@@ -744,6 +783,19 @@ class EntryView extends StatelessWidget {
                               ? l10n.rateManual
                               : l10n.rateSourceName(source),
                       ].join(' · '),
+                    ),
+                  if (onLink != null)
+                    ListTile(
+                      leading: const Icon(Icons.link),
+                      title: Text(l10n.linkInvoice),
+                      subtitle: state.isUnlinked(entry)
+                          ? Text(
+                              l10n.notLinkedText,
+                              style: TextStyle(color: scheme.error),
+                            )
+                          : null,
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: onLink,
                     ),
                   if (invoice != null)
                     ListTile(

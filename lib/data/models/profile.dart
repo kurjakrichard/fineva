@@ -131,10 +131,29 @@ class Profile extends Equatable implements DbModel {
       taxRegime == TaxRegime.flatRate &&
       vatStatus == VatStatus.exempt;
 
-  /// Can record incoming invoices: everyone but an [invoicesOnly] user
-  /// without EU reporting (one with it self-assesses the VAT of the EU
-  /// services they buy).
-  bool get incomingInvoices => !invoicesOnly || euReporting;
+  /// The record their taxation requires has only the revenues (bevételi
+  /// nyilvántartás: flat-rate, KATA), not the costs too.
+  bool get recordsRevenueOnly =>
+      isSoleProprietor && taxRegime != TaxRegime.itemized;
+
+  /// Whether the VAT of the purchases can be deducted: only by a VAT
+  /// registered one; for an exempt one it is part of the cost.
+  bool get deductsVat => vatStatus == VatStatus.registered;
+
+  /// Has VAT to count: VAT registered, or EU reporting (reverse charge).
+  bool get hasVat => vatStatus == VatStatus.registered || euReporting;
+
+  /// Has the taxation page: a sole proprietor's itemized or flat-rate taxes
+  /// and VAT (an [invoicesOnly] user has their own page of it; KATA without
+  /// VAT has only a revenue limit, on the revenue record).
+  bool get hasTaxation =>
+      isSoleProprietor &&
+      !invoicesOnly &&
+      (taxRegime != TaxRegime.kata || hasVat);
+
+  /// Can record incoming invoices: with a revenue record only for the VAT
+  /// (the costs of the flat-rate tax are a ratio of the revenue).
+  bool get incomingInvoices => !recordsRevenueOnly || hasVat;
 
   /// Everything the onboarding requires is there: a name, and for a sole
   /// proprietor a valid tax number (and EU VAT number for EU reporting).

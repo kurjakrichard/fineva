@@ -1,5 +1,6 @@
 -- Fineva's server: the synced tables and the only way to write them.
 -- Run it once, in the SQL Editor of a new Supabase project made for Fineva.
+-- A project made before a change of it needs the files of upgrades/ since.
 -- The columns are those of AppSchema (lib/data/datasource/app_schema.dart;
 -- test/server_schema_test.dart checks it). See docs/szinkron_terv.md.
 
@@ -121,6 +122,7 @@ create table public.invoices (
   paid_account_id uuid,
   paid_exchange_rate bigint,
   category_id uuid,
+  vat_deductible integer check (vat_deductible between 0 and 100),
   primary key (owner_id, id),
   foreign key (owner_id, user_id) references public.profiles (owner_id, id)
     deferrable initially deferred,

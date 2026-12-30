@@ -192,6 +192,7 @@ void main() {
           account: allAccounts.where((a) => a.id == paidAccount).firstOrNull,
           category: allCategories.where((c) => c.id == category).firstOrNull,
           categories: allCategories,
+          deductsVat: profile.deductsVat,
         );
         // Booked, unless the user keeps invoices only.
         if (saved.paidDate != null) {

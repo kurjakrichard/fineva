@@ -152,8 +152,11 @@ class FinanceRepositoryImpl implements FinanceRepository {
   }
 
   @override
-  Future<String> saveInvoice(Invoice invoice, List<Entry> entries) =>
-      _datasource.saveInvoice(invoice, entries);
+  Future<String> saveInvoice(
+    Invoice invoice,
+    List<Entry> entries, {
+    Set<String> replaced = const {},
+  }) => _datasource.saveInvoice(invoice, entries, replaced: replaced);
 
   @override
   Future<List<String>> saveInvoices(List<(Invoice, List<Entry>)> invoices) =>

@@ -530,10 +530,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vatPeriodYearly => 'Yearly';
 
   @override
-  String get business => 'Business';
+  String get businessOnlyText => 'Only for sole proprietors.';
 
   @override
-  String get businessOnlyText => 'Only for sole proprietors.';
+  String get noTaxationText =>
+      'There is no tax calculation for this kind of taxation.';
 
   @override
   String get businessIncompleteText =>
@@ -864,6 +865,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vatDeductible => 'Deductible VAT';
+
+  @override
+  String vatDeductibleAmount(String amount) {
+    return 'Deducted: $amount';
+  }
+
+  @override
+  String vatDeductibleHint(int percent) {
+    return 'Deductible VAT: $percent%';
+  }
+
+  @override
+  String get vatDeductibleOwn => 'Other';
+
+  @override
+  String get vatDeductiblePercent => 'Deductible part';
+
+  @override
+  String get vatDeductibleInvalid => 'A whole number from 0 to 100';
+
+  @override
+  String get vatNotDeductible => 'Not deductible';
 
   @override
   String get reverseCharge => 'Reverse charge';
@@ -1438,9 +1461,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get outgoingInvoices => 'Outgoing invoices';
-
-  @override
   String get revenueRecord => 'Revenue record';
 
   @override
@@ -1479,15 +1499,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A revenue counts on the day it is received, with the paid net amount of the outgoing invoice in forints. An invoice gets here when it is paid.';
 
   @override
-  String get revenueReceived => 'Revenue received';
-
-  @override
   String get noRevenue => 'No revenue received in this year.';
-
-  @override
-  String cumulativeAmount(String amount) {
-    return 'Cumulative $amount';
-  }
 
   @override
   String get nextTaxPayment => 'Next tax payment';
@@ -1546,6 +1558,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payments => 'Payments';
 
   @override
+  String get notLinked => 'Not connected to an invoice';
+
+  @override
+  String get notLinkedText =>
+      'Without an invoice it isn\'t in the revenue or the VAT.';
+
+  @override
+  String unlinkedWarning(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count revenue entries',
+      one: '1 revenue entry',
+    );
+    return '$_temp0 ($amount) not connected to an invoice: not in the calculation.';
+  }
+
+  @override
+  String get receivedGross => 'Received for invoices, gross';
+
+  @override
+  String get receivedVat => 'VAT in it';
+
+  @override
+  String get receivedNet => 'Base (net): the revenue';
+
+  @override
+  String get recordSummary => 'Summary';
+
+  @override
+  String get recordSummaryFiltered => 'Summary of the filtered entries';
+
+  @override
+  String get incomingInvoices => 'Incoming invoices';
+
+  @override
+  String get editRevenue => 'Edit revenue';
+
+  @override
+  String get receivedDate => 'Received on';
+
+  @override
+  String get receivedDateText =>
+      'Leave the day received empty until it is paid: it stays among the open ones and doesn\'t count as revenue.';
+
+  @override
+  String openRevenues(int count) {
+    return 'Open, not received yet ($count)';
+  }
+
+  @override
+  String get missingInvoice => 'Invoice data missing';
+
+  @override
+  String get recordBuyer => 'Customer / tax number';
+
+  @override
+  String get recordIssued => 'Issued on';
+
+  @override
+  String get recordFulfilled => 'Fulfilled on (VAT)';
+
+  @override
+  String get recordReceived => 'Received on';
+
+  @override
+  String get recordNet => 'Net revenue (HUF)';
+
+  @override
+  String get recordVatRate => 'VAT rate';
+
+  @override
+  String get recordVat => 'VAT (HUF)';
+
+  @override
+  String get recordGross => 'Gross revenue (HUF)';
+
+  @override
+  String get linkEntry => 'Choose a recorded entry';
+
+  @override
+  String get chooseEntry => 'Which entry paid it?';
+
+  @override
+  String get chooseEntryText =>
+      'The entry becomes the payment of the invoice, the balance doesn\'t change.';
+
+  @override
+  String get noLinkableEntries =>
+      'No fitting entry. It must be in the invoice\'s currency, at most the open amount, and on the account of its other payments.';
+
+  @override
+  String get linkNeedsAmount => 'Enter the amount of the invoice first.';
+
+  @override
+  String get unlinkEntry => 'Disconnect';
+
+  @override
+  String get unlinkEntryConfirm =>
+      'Disconnect this entry from the invoice? The entry itself stays.';
+
+  @override
+  String get linkInvoice => 'Connect to an invoice';
+
+  @override
+  String get linkInvoiceText =>
+      'The open invoices in the entry\'s currency, with at least its amount open.';
+
+  @override
+  String get entryLinked => 'Connected to the invoice.';
+
+  @override
   String get addPayment => 'Payment';
 
   @override
@@ -1577,10 +1701,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addRevenue => 'New revenue';
 
   @override
-  String get chooseInvoiceText =>
-      'Record what came in on the bank account or in the till: choose its invoice, or record a new one.';
-
-  @override
   String get noOpenInvoices => 'No open invoices.';
 
   @override
@@ -1599,18 +1719,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportDocument => 'Document no.';
-
-  @override
-  String get reportReceived => 'Received on';
-
-  @override
-  String get reportForeignAmount => 'Amount in currency';
-
-  @override
-  String get reportRevenue => 'Revenue (HUF)';
-
-  @override
-  String get reportCumulative => 'Cumulative (HUF)';
 
   @override
   String reportRevenueLimit(int year, String amount) {
@@ -1644,9 +1752,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportError => 'The file couldn\'t be made.';
-
-  @override
-  String get reportReturnMonth => 'Month of the return';
 
   @override
   String get cumulativeRevenue => 'Revenue so far this year';

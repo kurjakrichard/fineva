@@ -12,7 +12,7 @@ streams:
       - SELECT id, created_at, user_id, name, type, color, system_key, tax_treatment, scope, icon FROM categories WHERE owner_id = auth.user_id()
       - SELECT id, created_at, user_id, key FROM given_categories WHERE owner_id = auth.user_id()
       - SELECT id, created_at, user_id FROM transfers WHERE owner_id = auth.user_id()
-      - SELECT id, created_at, user_id, direction, number, description, partner_name, partner_tax_number, partner_location, payment_method, issue_date, fulfillment_date, due_date, currency, exchange_rate, net_amount, vat_code, vat_amount, paid_account_id, paid_exchange_rate, category_id FROM invoices WHERE owner_id = auth.user_id()
+      - SELECT id, created_at, user_id, direction, number, description, partner_name, partner_tax_number, partner_location, payment_method, issue_date, fulfillment_date, due_date, currency, exchange_rate, net_amount, vat_code, vat_amount, paid_account_id, paid_exchange_rate, category_id, vat_deductible FROM invoices WHERE owner_id = auth.user_id()
       - SELECT id, created_at, invoice_id, date, amount, method, note FROM invoice_payments WHERE owner_id = auth.user_id()
       - SELECT id, created_at, account_id, category_id, type, amount, date, note, rate, rate_source, opening, invoice_id, payment_id, transfer_id FROM entries WHERE owner_id = auth.user_id()
       - SELECT id, created_at, user_id, name, purchase_date, invoice_number, supplier, amount, rate FROM assets WHERE owner_id = auth.user_id()

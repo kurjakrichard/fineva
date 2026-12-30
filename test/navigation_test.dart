@@ -1,6 +1,7 @@
 import 'package:fineva/config/config.dart';
 import 'package:fineva/data/data_export.dart';
 import 'package:fineva/l10n/l10n.dart';
+import 'package:fineva/pages/business_tabs.dart';
 import 'package:fineva/providers/providers.dart';
 import 'package:fineva/utils/utils.dart';
 import 'package:fineva/widgets/widgets.dart';
@@ -127,6 +128,7 @@ void main() {
     var title = appBars.last.title;
     // The statistics' title fits beside the period.
     if (title is FittedBox) title = title.child;
+    if (title is PageTitle) return title.text;
     return (title as Text?)?.data;
   }
 
@@ -837,6 +839,111 @@ void main() {
         'Revenue record',
         'Bank accounts',
       ]);
+    });
+
+    testWidgets('a revenue record has only the revenues, the income and cost '
+        'record everything', (tester) async {
+      const accounts = [
+        Account(id: '1', userId: '1', name: 'Bank'),
+        Account(id: '2', userId: '1', name: 'Other'),
+      ];
+      Entry entry(
+        String id,
+        EntryType type, {
+        String? invoice,
+        bool opening = false,
+        String? transfer,
+      }) => Entry(
+        id: id,
+        accountId: '1',
+        type: type,
+        amount: 1000,
+        // The dashboard shows this month's.
+        date: currentDay(),
+        note: id,
+        invoiceId: invoice,
+        opening: opening,
+        transferId: transfer,
+      );
+      Invoice invoice(String id, InvoiceDirection direction) => Invoice(
+        id: id,
+        userId: '1',
+        direction: direction,
+        number: id,
+        issueDate: DateTime(2026, 3),
+        fulfillmentDate: DateTime(2026, 3),
+        netAmount: 1000,
+        vatCode: VatCode.aam,
+      );
+      const income = EntryType.income;
+      const expense = EntryType.expense;
+      FinanceState state(TaxRegime regime) {
+        final profile = itemized.copyWith(taxRegime: regime);
+        return FinanceState(
+          loaded: true,
+          profiles: [profile],
+          profile: profile,
+          accounts: accounts,
+          invoices: [
+            invoice('out', InvoiceDirection.outgoing),
+            invoice('in', InvoiceDirection.incoming),
+          ],
+          entries: [
+            entry('sale', income, invoice: 'out'),
+            entry('credit note', expense, invoice: 'out'),
+            entry('other income', income),
+            entry('cost', expense, invoice: 'in'),
+            entry('refund', income, invoice: 'in'),
+            entry('bank fee', expense),
+            entry('opening', income, opening: true),
+            entry('transfer in', income, transfer: 't'),
+          ],
+        );
+      }
+
+      await pumpApp(tester, width: 1400, state: state(TaxRegime.kata));
+      // The dashboard still has every entry.
+      expect(find.byType(EntryTile), findsNWidgets(5));
+      final menu = find.byType(NavigationDrawer);
+      // KATA without VAT would have no invoices; this one is registered.
+      expect(
+        find.descendant(of: menu, matching: find.text('Incoming invoices')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: menu, matching: find.text('Revenue record')),
+      );
+      await tester.pumpAndSettle();
+      // Of the entries only the income without an invoice; the unpaid
+      // outgoing invoice among the open ones.
+      expect(find.textContaining('other income'), findsOneWidget);
+      expect(find.text('Open, not received yet (1)'), findsOneWidget);
+      for (final other in ['bank fee', 'cost', 'refund', 'transfer in']) {
+        expect(find.textContaining(other), findsNothing, reason: other);
+      }
+    });
+
+    test('the menu: the revenue record in place of the entries, the incoming '
+        'invoices only with VAT', () {
+      List<MainDestination> menu(TaxRegime regime, VatStatus vat) =>
+          MainDestination.visible(
+            itemized.copyWith(taxRegime: regime, vatStatus: vat),
+          );
+      const record = MainDestination.revenueRecord;
+      const entries = MainDestination.entries;
+      const business = MainDestination.business;
+      for (final regime in [TaxRegime.flatRate, TaxRegime.kata]) {
+        final registered = menu(regime, VatStatus.registered);
+        expect(registered, containsAll([record, business]));
+        expect(registered, isNot(contains(entries)));
+        final exempt = menu(regime, VatStatus.exempt);
+        expect(exempt, contains(record));
+        expect(exempt, isNot(contains(business)));
+        expect(exempt, isNot(contains(entries)));
+      }
+      final all = menu(TaxRegime.itemized, VatStatus.exempt);
+      expect(all, containsAll([entries, business]));
+      expect(all, isNot(contains(record)));
     });
 
     test("in Hungarian; a personal user's stay entries and accounts", () {

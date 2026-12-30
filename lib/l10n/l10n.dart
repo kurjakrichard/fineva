@@ -64,12 +64,11 @@ extension L10nNames on AppLocalizations {
   /// proprietor's are the record their taxation requires, the bevételi és
   /// költségnyilvántartás of the itemized one, the bevételi nyilvántartás
   /// of the flat-rate and KATA ones.
-  String entriesName(Profile? profile) => profile?.isSoleProprietor ?? false
-      ? switch (profile!.taxRegime) {
-          TaxRegime.itemized => incomeAndCostRecord,
-          TaxRegime.flatRate || TaxRegime.kata => revenueRecord,
-        }
-      : entries;
+  String entriesName(Profile? profile) => switch (profile) {
+    Profile(recordsRevenueOnly: true) => revenueRecord,
+    Profile(isSoleProprietor: true) => incomeAndCostRecord,
+    _ => entries,
+  };
 
   /// The name of the accounts (the menu item and their page): a sole
   /// proprietor's are bank accounts, not to be taken for their invoices
