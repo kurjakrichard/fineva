@@ -1733,6 +1733,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sendReport => 'Küldés vagy mentés';
 
   @override
+  String get exportTab => 'Export';
+
+  @override
+  String get exportAllEntries => 'Az összes alábbi tétel';
+
+  @override
+  String get exportAllOrNone => 'Mind / egyik sem';
+
+  @override
+  String exportChosen(int count) {
+    return '$count tétel kiválasztva';
+  }
+
+  @override
+  String entriesFileName(String date) {
+    return 'tetelek-$date';
+  }
+
+  @override
   String sendAs(String format) {
     return 'Küldés $format formátumban';
   }

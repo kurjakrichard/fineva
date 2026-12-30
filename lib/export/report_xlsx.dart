@@ -11,17 +11,7 @@ import 'report.dart';
 /// count with in Excel or LibreOffice. Written by hand (the XML of the
 /// format in a zip): the excel package doesn't go with the app's packages.
 Uint8List reportXlsx(Report report) {
-  // As wide as the widest of the tables' column there.
-  final widths = <double>[];
-  for (final table in report.tables) {
-    for (final (i, column) in table.columns.indexed) {
-      if (i < widths.length) {
-        if (column.width > widths[i]) widths[i] = column.width;
-      } else {
-        widths.add(column.width);
-      }
-    }
-  }
+  final widths = report.columnWidths;
   final rows = <String>[];
   var r = 0;
   // The next row: its number first, then its cells (their references).
@@ -122,9 +112,7 @@ Uint8List reportXlsx(Report report) {
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" '
       'builtinId="0"/></cellStyles>'
       '</styleSheet>';
-  final sheetName = _escape(
-    report.title.length > 31 ? report.title.substring(0, 31) : report.title,
-  );
+  final sheetName = _escape(report.sheetName);
   final files = {
     '[Content_Types].xml':
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

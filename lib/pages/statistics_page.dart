@@ -7,10 +7,12 @@ import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
 import '../widgets/widgets.dart';
+import 'export_tab.dart';
 
 /// Statistics of a period (week, month, quarter, year, any days or all
 /// time; the same as the dashboard's), in the user's main currency (the
-/// others converted): summary, categories, balance, cash flow. The period is
+/// others converted): summary, categories, balance, cash flow; and the
+/// export of its entries. The period is
 /// chosen in the app bar.
 class StatisticsPage extends ConsumerStatefulWidget {
   static StatisticsPage builder(BuildContext context, GoRouterState state) =>
@@ -34,7 +36,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     final state = ref.watch(financeProvider);
     final period = ref.watch(periodProvider);
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           // Smaller on a narrow phone with a long period name.
@@ -67,6 +69,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
               Tab(text: l10n.categories),
               Tab(text: l10n.balance),
               Tab(text: l10n.cashFlow),
+              Tab(text: l10n.exportTab),
             ],
           ),
         ),
@@ -96,6 +99,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
                       ),
                       _BalanceTab(stats: stats),
                       _CashFlowTab(stats: stats),
+                      ExportTab(state: state, period: period),
                     ],
                   ),
                 ),

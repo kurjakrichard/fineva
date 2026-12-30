@@ -7,6 +7,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import 'report.dart';
+import 'report_csv.dart';
+import 'report_ods.dart';
 import 'report_pdf.dart';
 import 'report_xlsx.dart';
 
@@ -15,7 +17,9 @@ enum ReportFormat {
   xlsx(
     'XLSX',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  );
+  ),
+  ods('ODS', 'application/vnd.oasis.opendocument.spreadsheet'),
+  csv('CSV', 'text/csv');
 
   const ReportFormat(this.label, this.mimeType);
 
@@ -32,6 +36,10 @@ Future<Uint8List> reportBytes(
   switch (format) {
     case ReportFormat.xlsx:
       return reportXlsx(report);
+    case ReportFormat.ods:
+      return reportOds(report);
+    case ReportFormat.csv:
+      return reportCsv(report);
     case ReportFormat.pdf:
       final assets = bundle ?? rootBundle;
       Future<pw.Font> font(String name) async =>

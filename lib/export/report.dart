@@ -38,7 +38,7 @@ class ReportTable {
   final List<ReportRow> rows;
 }
 
-/// A record to send (PDF, XLSX: `reportPdf`, `reportXlsx`): a title, lines
+/// A record to send (PDF, XLSX, ODS, CSV: `reportBytes`): a title, lines
 /// about it (whose, when made), its tables one after the other, lines after
 /// them. Numbers and dates in [locale]'s format in the PDF; numbers and
 /// dates in the XLSX, to count with.
@@ -68,6 +68,25 @@ class Report {
   /// tables; portrait for a few columns.
   final bool landscape;
 
+  /// The columns of a sheet with every table: as wide as the widest of the
+  /// tables' column there.
+  List<double> get columnWidths {
+    final widths = <double>[];
+    for (final table in tables) {
+      for (final (i, column) in table.columns.indexed) {
+        if (i == widths.length) {
+          widths.add(column.width);
+        } else if (column.width > widths[i]) {
+          widths[i] = column.width;
+        }
+      }
+    }
+    return widths;
+  }
+
+  /// The title as a sheet's name: at most 31 characters.
+  String get sheetName => title.length > 31 ? title.substring(0, 31) : title;
+
   /// [value] of a column of [type] as text, in [locale]'s format.
   static String text(Object? value, ReportType type, String locale) => switch ((
     value,
@@ -83,3 +102,6 @@ class Report {
     (final Object other, _) => '$other',
   };
 }
+
+/// 2026-12-30.
+String isoDate(DateTime date) => DateFormat('yyyy-MM-dd', 'en').format(date);

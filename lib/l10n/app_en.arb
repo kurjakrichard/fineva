@@ -952,6 +952,13 @@
     }
   },
   "sendReport": "Send or save",
+  "exportTab": "Export",
+  "exportAllEntries": "All of the entries below",
+  "exportAllOrNone": "All / none",
+  "exportChosen": "{count, plural, =1{1 entry chosen} other{{count} entries chosen}}",
+  "@exportChosen": {"placeholders": {"count": {"type": "int"}}},
+  "entriesFileName": "entries-{date}",
+  "@entriesFileName": {"placeholders": {"date": {"type": "String"}}},
   "sendAs": "Send as {format}",
   "@sendAs": {
     "placeholders": {

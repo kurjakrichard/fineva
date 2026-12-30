@@ -3041,6 +3041,36 @@ abstract class AppLocalizations {
   /// **'Send or save'**
   String get sendReport;
 
+  /// No description provided for @exportTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTab;
+
+  /// No description provided for @exportAllEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'All of the entries below'**
+  String get exportAllEntries;
+
+  /// No description provided for @exportAllOrNone.
+  ///
+  /// In en, this message translates to:
+  /// **'All / none'**
+  String get exportAllOrNone;
+
+  /// No description provided for @exportChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry chosen} other{{count} entries chosen}}'**
+  String exportChosen(int count);
+
+  /// No description provided for @entriesFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'entries-{date}'**
+  String entriesFileName(String date);
+
   /// No description provided for @sendAs.
   ///
   /// In en, this message translates to:

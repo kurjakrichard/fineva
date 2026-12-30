@@ -1,5 +1,6 @@
 import 'package:fineva/config/config.dart';
 import 'package:fineva/data/data_export.dart';
+import 'package:fineva/export/export.dart';
 import 'package:fineva/l10n/l10n.dart';
 import 'package:fineva/pages/business_tabs.dart';
 import 'package:fineva/providers/providers.dart';
@@ -1029,6 +1030,120 @@ void main() {
     await tester.pumpAndSettle();
     expect(title(tester), 'Exchange rates');
     expect(find.text('1 EUR'), findsOneWidget);
+  });
+
+  testWidgets('the export of the statistics: the accounts, the kinds, the '
+      'categories and the entries ticked', (tester) async {
+    final day = DateTime.now();
+    Entry entry(
+      String id,
+      String account,
+      EntryType type,
+      int amount, {
+      String? category,
+      String? transfer,
+      DateTime? date,
+    }) => Entry(
+      id: id,
+      accountId: account,
+      type: type,
+      amount: amount,
+      date: date ?? DateTime(day.year, day.month),
+      categoryId: category,
+      transferId: transfer,
+    );
+    await pumpApp(
+      tester,
+      width: 400,
+      state: FinanceState(
+        loaded: true,
+        profiles: _state().profiles,
+        profile: _state().profile,
+        accounts: const [
+          Account(id: '1', userId: '1', name: 'Wallet'),
+          Account(id: '2', userId: '1', name: 'Savings'),
+        ],
+        categories: const [
+          EntryCategory(id: 'f', name: 'Food', type: EntryType.expense),
+        ],
+        entries: [
+          entry('a', '1', EntryType.income, 1000),
+          entry('b', '1', EntryType.expense, 20, category: 'f'),
+          entry('c', '1', EntryType.expense, 30),
+          entry('d', '1', EntryType.expense, 400, transfer: 't'),
+          entry('e', '2', EntryType.income, 400, transfer: 't'),
+          // Of another period.
+          entry('x', '1', EntryType.income, 7, date: DateTime(day.year - 1)),
+        ],
+      ),
+    );
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text('Statistics'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Export'));
+    await tester.tap(find.widgetWithText(Tab, 'Export'));
+    await tester.pumpAndSettle();
+
+    /// The amounts that go into the file.
+    List<Object?> amounts() {
+      final button = tester.widget<SendReportButton>(
+        find.byType(SendReportButton),
+      );
+      final report = button.report(
+        AppLocalizations.of(tester.element(find.byType(SendReportButton))),
+      )!;
+      return [
+        for (final row in report.tables.single.rows)
+          if (row.kind == ReportRowKind.line) row.cells[4],
+      ];
+    }
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('5 entries chosen'), findsOneWidget);
+    expect(amounts(), [400, -400, -30, -20, 1000]);
+
+    await tap(find.widgetWithText(FilterChip, 'Savings'));
+    expect(amounts(), [-400, -30, -20, 1000]);
+    await tap(find.widgetWithText(FilterChip, 'Transfer'));
+    await tap(find.widgetWithText(FilterChip, 'Income'));
+    expect(amounts(), [-30, -20]);
+
+    await tap(find.byType(ExpansionTile));
+    await tap(find.widgetWithText(FilterChip, 'Food'));
+    expect(amounts(), [-30]);
+    await tap(find.widgetWithText(FilterChip, 'Food'));
+
+    // One by one: tapping an entry, then all of them.
+    await tap(find.byType(EntryTile).first);
+    expect(amounts(), [-30]);
+    await tap(find.byType(CheckboxListTile));
+    expect(amounts(), [-30, -20]);
+    await tap(find.byType(CheckboxListTile));
+    expect(find.text('0 entries chosen'), findsOneWidget);
+    expect(
+      tester.widget<SendReportButton>(find.byType(SendReportButton)).enabled,
+      isFalse,
+    );
+    await tap(find.byType(CheckboxListTile));
+
+    // The menu of the formats.
+    await tester.tap(find.byType(SendReportButton));
+    await tester.pumpAndSettle();
+    for (final format in ['XLSX', 'ODS', 'CSV']) {
+      expect(find.text('Save as $format'), findsOneWidget);
+    }
   });
 
   testWidgets('one currency: nothing to note', (tester) async {

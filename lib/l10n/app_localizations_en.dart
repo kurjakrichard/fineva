@@ -1738,6 +1738,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendReport => 'Send or save';
 
   @override
+  String get exportTab => 'Export';
+
+  @override
+  String get exportAllEntries => 'All of the entries below';
+
+  @override
+  String get exportAllOrNone => 'All / none';
+
+  @override
+  String exportChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries chosen',
+      one: '1 entry chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entriesFileName(String date) {
+    return 'entries-$date';
+  }
+
+  @override
   String sendAs(String format) {
     return 'Send as $format';
   }

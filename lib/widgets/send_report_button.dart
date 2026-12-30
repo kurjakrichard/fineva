@@ -5,19 +5,40 @@ import '../l10n/l10n.dart';
 import 'confirm_dialog.dart';
 
 /// Sends (or saves) a record ([report]: of what the page shows; null: none)
-/// as a PDF or an XLSX ([sendReport]); only saves where the share sheet
+/// as a PDF, XLSX, ODS or CSV ([sendReport]); only saves where the share sheet
 /// can't send a file (Linux).
 class SendReportButton extends StatelessWidget {
-  const SendReportButton({super.key, required this.report});
+  const SendReportButton({
+    super.key,
+    required this.report,
+    this.label,
+    this.enabled = true,
+  });
 
   final Report? Function(AppLocalizations l10n) report;
+
+  /// A button with this text; only an icon (of an app bar) if null.
+  final String? label;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return PopupMenuButton<(ReportFormat, bool)>(
       tooltip: l10n.sendReport,
-      icon: const Icon(Icons.ios_share),
+      enabled: enabled,
+      icon: label == null ? const Icon(Icons.ios_share) : null,
+      child: switch (label) {
+        // The menu takes the tap.
+        final label? => IgnorePointer(
+          child: FilledButton.icon(
+            onPressed: enabled ? () {} : null,
+            icon: const Icon(Icons.ios_share),
+            label: Text(label),
+          ),
+        ),
+        null => null,
+      },
       onSelected: (choice) async {
         final (format, save) = choice;
         final report = this.report(l10n);

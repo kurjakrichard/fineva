@@ -190,6 +190,118 @@ void main() {
     expect(sheet.findAllElements('pane').single.getAttribute('ySplit'), '7');
   });
 
+  group('the entries', () {
+    final state = FinanceState(
+      loaded: true,
+      profiles: const [Profile(id: '1', name: 'Anna')],
+      profile: const Profile(id: '1', name: 'Anna'),
+      accounts: const [
+        Account(id: 'a', name: 'Bank'),
+        Account(id: 'b', name: 'Euro', currency: Currency.eur),
+      ],
+      categories: const [
+        EntryCategory(id: 'c', name: 'Élelmiszer', type: EntryType.expense),
+      ],
+    );
+    Entry entry(
+      String account,
+      EntryType type,
+      int amount, {
+      String? category,
+      String note = '',
+    }) => Entry(
+      accountId: account,
+      type: type,
+      amount: amount,
+      date: DateTime(2026, 12, 5),
+      categoryId: category,
+      note: note,
+    );
+    final food = entry(
+      'a',
+      EntryType.expense,
+      4500,
+      category: 'c',
+      note: 'tej; "Kenyér" <& só>',
+    );
+    final forints = [food, entry('a', EntryType.income, 300000)];
+    final both = [...forints, entry('b', EntryType.expense, 1250)];
+    Report made(List<Entry> entries) =>
+        entriesReport(entries, state, l10n, madeOn: DateTime(2026, 12, 30));
+
+    test('a cost with a minus sign, a total for each currency', () {
+      final report = made(both);
+      expect(report.fileName, 'tetelek-2026-12-30');
+      final rows = report.tables.single.rows;
+      expect(rows.first.cells, [
+        DateTime(2026, 12, 5),
+        'Kiadás',
+        'Bank',
+        'Élelmiszer',
+        -4500,
+        'HUF',
+        'tej; "Kenyér" <& só>',
+      ]);
+      expect(
+        [
+          for (final r in rows)
+            if (r.kind == ReportRowKind.total) r.cells.sublist(4, 6),
+        ],
+        [
+          [295500, 'HUF'],
+          [-12.5, 'EUR'],
+        ],
+      );
+    });
+
+    test('CSV: only the head and the lines, as a Hungarian spreadsheet '
+        'takes it', () {
+      final bytes = reportCsv(made(both));
+      expect(bytes.sublist(0, 3), [0xef, 0xbb, 0xbf]);
+      expect(utf8.decode(bytes).split('\r\n'), [
+        'Dátum;Típus;Számla;Kategória;Összeg;Pénznem;Megjegyzés',
+        '2026-12-05;Kiadás;Bank;Élelmiszer;-4500;HUF;'
+            '"tej; ""Kenyér"" <& só>"',
+        '2026-12-05;Bevétel;Bank;;300000;HUF;',
+        '2026-12-05;Kiadás;Euro;;-12,5;EUR;',
+        '',
+      ]);
+      expect(utf8.decode(reportCsv(made(forints))), contains(';-4500;HUF;'));
+    });
+
+    test('ODS: well formed, the mimetype first and as it is, real numbers '
+        'and dates', () {
+      final bytes = reportOds(made(both));
+      expect(ascii.decode(bytes.sublist(30, 38)), 'mimetype');
+      expect(
+        ascii.decode(bytes.sublist(38, 84)),
+        'application/vnd.oasis.opendocument.spreadsheet',
+      );
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final content = XmlDocument.parse(
+        utf8.decode(archive.findFile('content.xml')!.content),
+      );
+      XmlDocument.parse(
+        utf8.decode(archive.findFile('META-INF/manifest.xml')!.content),
+      );
+      Iterable<String> values(String name) => content
+          .findAllElements('table:table-cell')
+          .map((c) => c.getAttribute(name))
+          .whereType<String>();
+      expect(values('office:date-value').toSet(), {'2026-12-05'});
+      expect(values('office:value').map((v) => num.parse(v)), [
+        -4500, 300000, -12.5, 295500, -12.5, //
+      ]);
+      expect(content.innerText, contains('tej; "Kenyér" <& só>'));
+      final out = Platform.environment['OUT'];
+      if (out != null) {
+        File('$out/e.ods').writeAsBytesSync(bytes);
+        File('$out/e.xlsx').writeAsBytesSync(reportXlsx(made(both)));
+        File('$out/e.csv').writeAsBytesSync(reportCsv(made(both)));
+      }
+    });
+  });
+
   test('PDF: made with the bundled font', () async {
     pw.Font font(String name) => pw.Font.ttf(
       ByteData.view(

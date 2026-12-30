@@ -270,13 +270,13 @@ void main() {
     expect(find.widgetWithText(AmountRow, huf(1150000)), findsNWidgets(2));
   });
 
-  testWidgets('the revenue record is sent or saved as PDF or XLSX', (
+  testWidgets('the revenue record is sent or saved in any format', (
     tester,
   ) async {
     await pumpApp(tester, location: Routes.revenueRecord.path);
     await tester.tap(find.byTooltip('Send or save'));
     await tester.pumpAndSettle();
-    for (final format in ['PDF', 'XLSX']) {
+    for (final format in ['PDF', 'XLSX', 'ODS', 'CSV']) {
       expect(find.text('Save as $format'), findsOneWidget);
       // The share sheet sends a file everywhere but on Linux.
       expect(
