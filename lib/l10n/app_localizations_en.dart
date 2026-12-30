@@ -2095,6 +2095,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncPassword => 'Password';
 
   @override
+  String get showPassword => 'Show the password';
+
+  @override
+  String get hidePassword => 'Hide the password';
+
+  @override
   String get signIn => 'Sign in';
 
   @override

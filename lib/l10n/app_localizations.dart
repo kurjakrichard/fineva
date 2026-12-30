@@ -3605,6 +3605,18 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get syncPassword;
 
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the password'**
+  String get hidePassword;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:

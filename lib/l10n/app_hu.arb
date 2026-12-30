@@ -585,6 +585,8 @@
   "syncSignInText": "Az eszközön lévő összes felhasználó adata, az adóazonosítókkal együtt, a Fineva szerverére kerül, ehhez a fiókhoz. Előtte mentés készül ezen az eszközön.",
   "syncEmail": "E-mail",
   "syncPassword": "Jelszó",
+  "showPassword": "Jelszó megjelenítése",
+  "hidePassword": "Jelszó elrejtése",
   "signIn": "Bejelentkezés",
   "signInRequired": "Töltsd ki",
   "signInRefused": "Hibás e-mail vagy jelszó",

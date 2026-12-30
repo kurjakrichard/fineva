@@ -6,6 +6,7 @@ import '../data/data_export.dart';
 import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
+import 'bank_account_formatter.dart';
 import 'confirm_dialog.dart';
 
 /// New account (without [account]), with its opening balance as an opening
@@ -248,6 +249,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _bankAccount,
+                  inputFormatters: const [BankAccountInputFormatter()],
                   decoration: InputDecoration(
                     labelText: l10n.bankAccountNumber,
                     helperText: l10n.bankAccountNumberHelper,

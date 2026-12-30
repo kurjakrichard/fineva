@@ -1114,6 +1114,8 @@
   "syncSignInText": "The data of every user on this device, with the tax identifiers, will be stored on Fineva's server under this account. Before that a backup is made on this device.",
   "syncEmail": "E-mail",
   "syncPassword": "Password",
+  "showPassword": "Show the password",
+  "hidePassword": "Hide the password",
   "signIn": "Sign in",
   "signInRequired": "Fill this in",
   "signInRefused": "Wrong e-mail or password",

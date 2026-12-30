@@ -2085,6 +2085,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncPassword => 'Jelszó';
 
   @override
+  String get showPassword => 'Jelszó megjelenítése';
+
+  @override
+  String get hidePassword => 'Jelszó elrejtése';
+
+  @override
   String get signIn => 'Bejelentkezés';
 
   @override

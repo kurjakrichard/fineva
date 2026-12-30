@@ -231,6 +231,7 @@ class _SignInDialogState extends State<_SignInDialog> {
   final _form = GlobalKey<FormState>();
   late final _email = TextEditingController(text: widget.email);
   final _password = TextEditingController();
+  bool _showPassword = false;
   bool _working = false;
   String? _error;
 
@@ -312,10 +313,28 @@ class _SignInDialogState extends State<_SignInDialog> {
                       controller: _password,
                       enabled: !_working,
                       autofocus: widget.email.isNotEmpty,
-                      obscureText: true,
+                      obscureText: !_showPassword,
+                      // The keyboard must not learn it while it is shown.
+                      keyboardType: TextInputType.visiblePassword,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autofillHints: const [AutofillHints.password],
                       onFieldSubmitted: (_) => _signIn(),
-                      decoration: InputDecoration(labelText: l10n.syncPassword),
+                      decoration: InputDecoration(
+                        labelText: l10n.syncPassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          tooltip: _showPassword
+                              ? l10n.hidePassword
+                              : l10n.showPassword,
+                          onPressed: () =>
+                              setState(() => _showPassword = !_showPassword),
+                        ),
+                      ),
                       validator: required,
                     ),
                     if (_working) ...[

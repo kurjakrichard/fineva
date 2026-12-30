@@ -172,6 +172,24 @@ void main() {
     expect(find.text('Leave the server'), findsOneWidget);
   });
 
+  testWidgets('the typed password can be shown, and hidden again', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(tester, 'Online sync (test)');
+    await tester.enterText(find.byType(TextFormField).last, 'right');
+    bool hidden() =>
+        tester.widget<EditableText>(find.byType(EditableText).last).obscureText;
+    expect(hidden(), isTrue);
+    await tester.tap(find.byTooltip('Show the password'));
+    await tester.pumpAndSettle();
+    expect(hidden(), isFalse);
+    expect(find.text('right'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hide the password'));
+    await tester.pumpAndSettle();
+    expect(hidden(), isTrue);
+  });
+
   testWidgets('data on both sides: the user chooses, or it stays off', (
     tester,
   ) async {

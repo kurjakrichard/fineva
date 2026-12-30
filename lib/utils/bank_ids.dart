@@ -1,15 +1,21 @@
 /// [text] as a bank account number in its stored form, or null if it isn't
-/// one: a Hungarian one (GIRO: 2 or 3 blocks of 8 digits, each block's
-/// check digit right) as 12345678-12345678[-12345678], or an IBAN (country,
+/// one: a Hungarian one (GIRO: 2 or 3 blocks of 8 digits; the check digits
+/// are the last of the first block, for the bank, and the last of all, for
+/// the 8 or 16 digits of the account) as 12345678-12345678[-12345678], or an IBAN (country,
 /// check digits, up to 30 letters and digits, mod 97 right) in groups of
-/// four: HU42 1177 3016 1111 1018 0000 0000. Spaces and dashes are ignored.
+/// four: HU42 1177 3016 1111 1018 0000 0000. Spaces and dashes, also the
+/// longer ones of a pasted text, are ignored.
 String? parseBankAccount(String text) {
-  final compact = text.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+  final compact = text
+      .replaceAll(RegExp(r'[\s\-\u2010-\u2015\u2212]'), '')
+      .toUpperCase();
   if (RegExp(r'^\d{16}$|^\d{24}$').hasMatch(compact)) {
     final blocks = [
       for (var i = 0; i < compact.length; i += 8) compact.substring(i, i + 8),
     ];
-    return blocks.every(_giroBlockOk) ? blocks.join('-') : null;
+    return _giroOk(compact.substring(0, 8)) && _giroOk(compact.substring(8))
+        ? blocks.join('-')
+        : null;
   }
   if (!RegExp(r'^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$').hasMatch(compact)) {
     return null;
@@ -28,13 +34,13 @@ String? parseBankAccount(String text) {
   ].join(' ');
 }
 
-/// A GIRO block: the digits weighted 9, 7, 3, 1, ... add up to a multiple
+/// A part of a GIRO number with its check digit: the digits weighted 9, 7, 3, 1, ... add up to a multiple
 /// of 10.
-bool _giroBlockOk(String block) {
-  const weights = [9, 7, 3, 1, 9, 7, 3, 1];
+bool _giroOk(String digits) {
+  const weights = [9, 7, 3, 1];
   var sum = 0;
-  for (var i = 0; i < 8; i++) {
-    sum += (block.codeUnitAt(i) - 48) * weights[i];
+  for (var i = 0; i < digits.length; i++) {
+    sum += (digits.codeUnitAt(i) - 48) * weights[i % 4];
   }
   return sum % 10 == 0;
 }
