@@ -35,7 +35,9 @@ class CategoriesPage extends ConsumerWidget {
                   onPressed: () => showCategoryDialog(context, type: type),
                 ),
               ),
-              for (final category in state.visibleCategories)
+              for (final category in l10n.sortedCategories(
+                state.visibleCategories,
+              ))
                 if (category.type == type)
                   ListTile(
                     leading: CategoryAvatar(category: category, radius: 16),

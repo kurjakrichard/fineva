@@ -132,7 +132,7 @@ class FinanceState extends Equatable {
   /// The latest different notes of the entries of [categoryId] that have
   /// [text] in them (as the search finds it), at most [count], to offer for a new one; not [text]
   /// itself. Not the ones made by the app (an invoice's booking).
-  List<String> notesOf(String categoryId, String text, {int count = 5}) {
+  List<String> notesOf(String categoryId, String text, {int count = 50}) {
     final typed = text.trim().toLowerCase();
     final searched = foldForSearch(typed);
     final found = <String, String>{};

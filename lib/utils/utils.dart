@@ -1,3 +1,4 @@
+export 'alphabet.dart';
 export 'bank_ids.dart';
 export 'category_icons.dart';
 export 'constants.dart';

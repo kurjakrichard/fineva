@@ -27,6 +27,19 @@ extension L10nNames on AppLocalizations {
     return BuiltInCategories.current.name(key, localeName) ?? category.name;
   }
 
+  /// [categories] by their names shown, in alphabetical order.
+  List<EntryCategory> sortedCategories(Iterable<EntryCategory> categories) {
+    // Only Hungarian has letters of two characters.
+    String key(EntryCategory category) {
+      final name = categoryName(category);
+      return localeName == 'hu' ? alphabetKey(name) : name.toLowerCase();
+    }
+
+    final keyed = [for (final c in categories) (key(c), c)]
+      ..sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final (_, category) in keyed) category];
+  }
+
   /// "EUR – euró".
   String currencyLabel(Currency currency) =>
       '${currency.code} – ${currencyName(currency.code)}';

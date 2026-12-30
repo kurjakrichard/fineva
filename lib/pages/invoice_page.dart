@@ -1107,7 +1107,7 @@ class _InvoicePageState extends ConsumerState<InvoicePage> {
                     ? null
                     : _Booking(
                         accounts: _accounts(state),
-                        categories: _categories(state),
+                        categories: l10n.sortedCategories(_categories(state)),
                         accountId: _paidAccountId,
                         categoryId: _categoryId,
                         currency: _currency,

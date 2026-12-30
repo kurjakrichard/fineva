@@ -245,10 +245,10 @@ class _EntryFilterSheetState extends State<EntryFilterSheet> {
     final l10n = context.l10n;
     final state = widget.state;
     final period = _filter.period;
-    final categories = [
+    final categories = l10n.sortedCategories([
       for (final c in state.visibleCategories)
         if (_filter.type == null || c.type == _filter.type) c,
-    ];
+    ]);
     final categoryId = _filter.withoutCategory
         ? _noCategory
         : categories.any((c) => c.id == _filter.categoryId)

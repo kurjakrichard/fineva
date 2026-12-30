@@ -388,13 +388,13 @@ class _EntryPageState extends ConsumerState<EntryPage> {
     }
     // The user's kind of categories, and the entry's own if it is of the
     // other kind (saved before the user's kind changed).
-    final categories = [
+    final categories = context.l10n.sortedCategories([
       for (final category in state.categories)
         if (category.type == _type &&
             (category.scope == state.categoryScope ||
                 category.id == _categoryId))
           category,
-    ];
+    ]);
 
     return PopScope(
       // Back from editing goes back to looking at it.
@@ -614,7 +614,13 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                 maxLines: 3,
                 decoration: InputDecoration(labelText: l10n.note),
                 // The notes offered stay above the keyboard too.
-                scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+                scrollPadding: const EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  // With the field's empty lines under the cursor.
+                  _NoteChoices.maxHeight + 72,
+                ),
               ),
               if (!_opening)
                 if (state.category(_categoryId) case final category?)
@@ -636,37 +642,63 @@ class _EntryPageState extends ConsumerState<EntryPage> {
 }
 
 /// The notes of the category's earlier entries that fit what is typed in
-/// [note]; tapping one writes it there.
-class _NoteChoices extends StatelessWidget {
+/// [note]; tapping one writes it there. More than fit in [maxHeight] scroll
+/// by themselves, so they stay under the note, above the phone's keyboard.
+class _NoteChoices extends StatefulWidget {
   const _NoteChoices({required this.note, required this.notesOf});
+
+  static const double maxHeight = 152;
 
   final TextEditingController note;
   final List<String> Function(String text) notesOf;
 
   @override
+  State<_NoteChoices> createState() => _NoteChoicesState();
+}
+
+class _NoteChoicesState extends State<_NoteChoices> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: note,
+    valueListenable: widget.note,
     builder: (context, value, _) {
-      final notes = notesOf(value.text);
+      final notes = widget.notesOf(value.text);
       if (notes.isEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Wrap(
-          spacing: 8,
-          children: [
-            for (final text in notes)
-              ActionChip(
-                label: Text(
-                  text.replaceAll('\n', ' '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onPressed: () => note.value = TextEditingValue(
-                  text: text,
-                  selection: TextSelection.collapsed(offset: text.length),
-                ),
-              ),
-          ],
+      return Container(
+        margin: const EdgeInsets.only(top: 8),
+        constraints: const BoxConstraints(maxHeight: _NoteChoices.maxHeight),
+        child: Scrollbar(
+          controller: _scroll,
+          // Shows that there are more.
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: const EdgeInsets.only(right: 12),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final text in notes)
+                  ActionChip(
+                    label: Text(
+                      text.replaceAll('\n', ' '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onPressed: () => widget.note.value = TextEditingValue(
+                      text: text,
+                      selection: TextSelection.collapsed(offset: text.length),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       );
     },

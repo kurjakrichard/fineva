@@ -177,6 +177,57 @@ void main() {
     expect(offered(), isEmpty);
   });
 
+  testWidgets('more notes than fit are scrolled under the note, also above '
+      'the keyboard', (tester) async {
+    await pumpEntry(
+      tester,
+      categories: const [
+        EntryCategory(
+          id: 'f',
+          userId: '1',
+          name: 'Groceries',
+          type: EntryType.expense,
+        ),
+      ],
+      entries: [
+        for (var i = 1; i <= 30; i++)
+          Entry(
+            accountId: '2',
+            categoryId: 'f',
+            type: EntryType.expense,
+            amount: 100,
+            date: DateTime(2026, 11, 20),
+            note: 'Earlier note number $i',
+          ),
+      ],
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<String?>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Groceries').last);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    final note = find.widgetWithText(TextFormField, 'Note');
+    await tester.enterText(note, 'number');
+    await tester.pumpAndSettle();
+
+    final box = find.ancestor(
+      of: find.byType(Wrap).last,
+      matching: find.byType(SingleChildScrollView),
+    );
+    // 800 high, 300 of it the keyboard.
+    expect(tester.getRect(box).bottom, lessThanOrEqualTo(500));
+    final last = find.widgetWithText(ActionChip, 'Earlier note number 30');
+    expect(last.hitTestable(), findsNothing);
+    await tester.drag(box, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(last.hitTestable());
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(note).controller!.text,
+      'Earlier note number 30',
+    );
+  });
+
   testWidgets("the day's downloaded rate is offered and saved exactly", (
     tester,
   ) async {
