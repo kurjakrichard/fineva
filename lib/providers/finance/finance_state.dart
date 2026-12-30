@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../data/data_export.dart';
 import '../../utils/utils.dart';
 import 'date_period.dart';
+import 'entry_filter.dart' show foldForSearch;
 import 'rate_book.dart';
 
 /// A day of an account's entries: the balance at the end of [day] and the
@@ -126,6 +127,26 @@ class FinanceState extends Equatable {
       }
     }
     return null;
+  }
+
+  /// The latest different notes of the entries of [categoryId] that have
+  /// [text] in them (as the search finds it), at most [count], to offer for a new one; not [text]
+  /// itself. Not the ones made by the app (an invoice's booking).
+  List<String> notesOf(String categoryId, String text, {int count = 5}) {
+    final typed = text.trim().toLowerCase();
+    final searched = foldForSearch(typed);
+    final found = <String, String>{};
+    // The newest first.
+    for (final entry in entries) {
+      if (entry.categoryId != categoryId || entry.invoiceId != null) continue;
+      final note = entry.note.trim();
+      final lower = note.toLowerCase();
+      if (note.isEmpty || lower == typed) continue;
+      if (!foldForSearch(note).contains(searched)) continue;
+      found.putIfAbsent(lower, () => note);
+      if (found.length == count) break;
+    }
+    return found.values.toList();
   }
 
   /// The balance of [entry]'s account just after it, as on a bank

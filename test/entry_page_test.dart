@@ -53,7 +53,12 @@ void main() {
   late _FakeRates rates;
 
   /// A new entry on the euro account, opened from a button.
-  Future<void> pumpEntry(WidgetTester tester, {bool withRates = true}) async {
+  Future<void> pumpEntry(
+    WidgetTester tester, {
+    bool withRates = true,
+    List<EntryCategory> categories = const [],
+    List<Entry> entries = const [],
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -68,6 +73,8 @@ void main() {
           Account(id: '1', userId: '1', name: 'Bank'),
           _euro,
         ],
+        categories: categories,
+        entries: entries,
         rates: RateBook([
           if (withRates)
             ExchangeRate(
@@ -116,6 +123,59 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets("the category's earlier notes are offered, fitting what is "
+      'typed', (tester) async {
+    const food = EntryCategory(
+      id: 'f',
+      userId: '1',
+      name: 'Groceries',
+      type: EntryType.expense,
+      color: 0xFF000000,
+    );
+    Entry entry(String note, {String? category = 'f', String? invoice}) =>
+        Entry(
+          accountId: '2',
+          categoryId: category,
+          type: EntryType.expense,
+          amount: 100,
+          date: DateTime(2026, 11, 20),
+          note: note,
+          invoiceId: invoice,
+        );
+    await pumpEntry(
+      tester,
+      categories: const [food],
+      entries: [
+        entry('Lidl'),
+        entry('Márket'),
+        entry('lidl'),
+        entry(''),
+        entry('Fuel', category: null),
+        entry('A-1 · Partner', invoice: '7'),
+      ],
+    );
+    List<String?> offered() => [
+      for (final chip in tester.widgetList<ActionChip>(find.byType(ActionChip)))
+        (chip.label as Text).data,
+    ];
+    // Of no category yet.
+    expect(offered(), isEmpty);
+    await tester.tap(find.byType(DropdownButtonFormField<String?>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Groceries').last);
+    await tester.pumpAndSettle();
+    expect(offered(), ['Lidl', 'Márket']);
+
+    final note = find.widgetWithText(TextFormField, 'Note');
+    await tester.enterText(note, 'mar');
+    await tester.pumpAndSettle();
+    expect(offered(), ['Márket']);
+    await tester.tap(find.byType(ActionChip));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(note).controller!.text, 'Márket');
+    expect(offered(), isEmpty);
+  });
 
   testWidgets("the day's downloaded rate is offered and saved exactly", (
     tester,

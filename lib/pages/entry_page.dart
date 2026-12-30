@@ -613,7 +613,15 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                 controller: _note,
                 maxLines: 3,
                 decoration: InputDecoration(labelText: l10n.note),
+                // The notes offered stay above the keyboard too.
+                scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
               ),
+              if (!_opening)
+                if (state.category(_categoryId) case final category?)
+                  _NoteChoices(
+                    note: _note,
+                    notesOf: (text) => state.notesOf(category.id!, text),
+                  ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _saving ? null : _save,
@@ -625,6 +633,44 @@ class _EntryPageState extends ConsumerState<EntryPage> {
       ),
     );
   }
+}
+
+/// The notes of the category's earlier entries that fit what is typed in
+/// [note]; tapping one writes it there.
+class _NoteChoices extends StatelessWidget {
+  const _NoteChoices({required this.note, required this.notesOf});
+
+  final TextEditingController note;
+  final List<String> Function(String text) notesOf;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: note,
+    builder: (context, value, _) {
+      final notes = notesOf(value.text);
+      if (notes.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(
+          spacing: 8,
+          children: [
+            for (final text in notes)
+              ActionChip(
+                label: Text(
+                  text.replaceAll('\n', ' '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onPressed: () => note.value = TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(offset: text.length),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// An entry to look at: what, how much, on which account, when, the note,
