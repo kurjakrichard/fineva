@@ -365,16 +365,11 @@ class _TransferPageState extends ConsumerState<TransferPage> {
                 }),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              AmountField(
                 controller: _amount,
                 autofocus: _isNew,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.amount,
-                  suffixText: fromCurrency.symbol,
-                ),
+                currency: fromCurrency,
+                label: l10n.amount,
                 onChanged: (_) => setState(() {}),
                 validator: (value) {
                   final amount = fromCurrency.parse(value ?? '');
@@ -386,15 +381,10 @@ class _TransferPageState extends ConsumerState<TransferPage> {
               // Another currency arrives: how much.
               if (toCurrency != fromCurrency) ...[
                 const SizedBox(height: 16),
-                TextFormField(
+                AmountField(
                   controller: _received,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: l10n.transferReceived,
-                    suffixText: toCurrency.symbol,
-                  ),
+                  currency: toCurrency,
+                  label: l10n.transferReceived,
                   onChanged: (_) => setState(() {}),
                   validator: (value) {
                     final amount = toCurrency.parse(value ?? '');

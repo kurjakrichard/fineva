@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'calculator.dart';
+
 /// No database: the given state.
 class _FakeFinance extends FinanceNotifier {
   _FakeFinance(this.initial);
@@ -367,7 +369,15 @@ void main() {
       expect(find.text('-Ft100'), findsNWidgets(2));
       await tester.tap(find.byTooltip('Edit'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, '250');
+      // On a phone on the calculator.
+      final amount = find.byType(TextFormField).first;
+      await tester.tap(amount);
+      await tester.pumpAndSettle();
+      if (find.byTooltip('Done').evaluate().isNotEmpty) {
+        await calculate(tester, '250');
+      } else {
+        await tester.enterText(amount, '250');
+      }
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(title(tester), 'Entry');

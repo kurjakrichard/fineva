@@ -2082,6 +2082,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncEmail => 'E-mail';
 
   @override
+  String get calculatorClear => 'Összes törlése';
+
+  @override
+  String get calculatorBack => 'Utolsó törlése';
+
+  @override
+  String get calculatorDone => 'Kész';
+
+  @override
+  String get calculatorError => 'Nem számolható ki';
+
+  @override
   String get syncPassword => 'Jelszó';
 
   @override

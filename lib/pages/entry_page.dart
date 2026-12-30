@@ -477,17 +477,12 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                 ),
                 const SizedBox(height: 16),
               ],
-              TextFormField(
+              AmountField(
                 controller: _amount,
                 autofocus: _isNew,
-                keyboardType: TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: _opening,
-                ),
-                decoration: InputDecoration(
-                  labelText: _opening ? l10n.initialBalance : l10n.amount,
-                  suffixText: _currency.symbol,
-                ),
+                currency: _currency,
+                label: _opening ? l10n.initialBalance : l10n.amount,
+                signed: _opening,
                 // An opening balance may be negative (overdrawn), not 0.
                 validator: (value) {
                   final amount = _currency.parse(value ?? '');

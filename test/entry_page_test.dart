@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'calculator.dart';
+
 /// No database: the given state; remembers what was saved.
 class _FakeFinance extends FinanceNotifier {
   _FakeFinance(this.initial);
@@ -56,6 +58,7 @@ void main() {
   Future<void> pumpEntry(
     WidgetTester tester, {
     bool withRates = true,
+    bool calculator = true,
     List<EntryCategory> categories = const [],
     List<Entry> entries = const [],
   }) async {
@@ -114,15 +117,59 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    if (calculator) await closeCalculator(tester);
   }
 
   Finder rateField() => find.widgetWithText(TextFormField, 'Exchange rate');
 
   Future<void> save(WidgetTester tester) async {
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '10');
+    await tester.tap(find.widgetWithText(TextFormField, 'Amount'));
+    await tester.pumpAndSettle();
+    await calculate(tester, '10');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a new entry starts with the calculator, then back to the form', (
+    tester,
+  ) async {
+    await pumpEntry(tester, calculator: false);
+    // Not without an amount.
+    Finder key(String text) => find.widgetWithText(FilledButton, text);
+    await tester.tap(find.byTooltip('Done'));
+    await tester.pumpAndSettle();
+    expect(key('7'), findsOneWidget);
+    for (final text in ['1', '2', '.', '5', '×', '3']) {
+      await tester.tap(key(text));
+      await tester.pump();
+    }
+    expect(find.text('12.5 × 3'), findsOneWidget);
+    expect(find.text('= €37.50'), findsOneWidget);
+    await tester.tap(find.byTooltip('Done'));
+    await tester.pumpAndSettle();
+    expect(key('7'), findsNothing);
+    expect(find.text('37.50'), findsOneWidget);
+
+    // Tapped again it goes on from there; closed, the amount stays.
+    await tester.tap(find.widgetWithText(TextFormField, 'Amount'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('+'));
+    await tester.tap(key('1'));
+    await tester.pump();
+    expect(find.text('= €38.50'), findsOneWidget);
+    await closeCalculator(tester);
+    expect(find.text('37.50'), findsOneWidget);
+  });
+
+  testWidgets('on a computer the amount is typed, in a narrow window too', (
+    tester,
+  ) async {
+    await pumpEntry(tester, calculator: false);
+    expect(find.byTooltip('Done'), findsNothing);
+    final amount = find.widgetWithText(TextFormField, 'Amount');
+    await tester.enterText(amount, '12,5');
+    expect(find.text('12,5'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets("the category's earlier notes are offered, fitting what is "
       'typed', (tester) async {

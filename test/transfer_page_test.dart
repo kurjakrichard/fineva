@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'calculator.dart';
+
 /// No database: the given state; remembers the transfer saved.
 class _FakeFinance extends FinanceNotifier {
   _FakeFinance(this.initial);
@@ -87,8 +89,10 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('New entry'));
     await tester.pumpAndSettle();
+    await closeCalculator(tester);
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
+    await closeCalculator(tester);
     expect(find.text('New transfer'), findsOneWidget);
 
     // From the bank (the entry's account) to the euro account.
@@ -98,14 +102,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Euro (EUR)').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Amount'),
-      '390000',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Received'),
-      '1000',
-    );
+    await tester.tap(find.widgetWithText(TextFormField, 'Amount'));
+    await tester.pumpAndSettle();
+    await calculate(tester, '390000');
+    await tester.tap(find.widgetWithText(TextFormField, 'Received'));
+    await tester.pumpAndSettle();
+    await calculate(tester, '1000');
     await tester.pumpAndSettle();
     expect(find.text('1 EUR = 390 Ft: made from the two amounts'), findsOne);
 
@@ -124,15 +126,19 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('New entry'));
     await tester.pumpAndSettle();
+    await closeCalculator(tester);
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
+    await closeCalculator(tester);
     await tester.tap(
       find.widgetWithText(DropdownButtonFormField<String>, 'To'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bank (HUF)').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '5');
+    await tester.tap(find.widgetWithText(TextFormField, 'Amount'));
+    await tester.pumpAndSettle();
+    await calculate(tester, '5');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Choose another account'), findsWidgets);

@@ -2092,6 +2092,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncEmail => 'E-mail';
 
   @override
+  String get calculatorClear => 'Delete all';
+
+  @override
+  String get calculatorBack => 'Delete the last';
+
+  @override
+  String get calculatorDone => 'Done';
+
+  @override
+  String get calculatorError => 'Can\'t be calculated';
+
+  @override
   String get syncPassword => 'Password';
 
   @override

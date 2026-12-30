@@ -3599,6 +3599,30 @@ abstract class AppLocalizations {
   /// **'E-mail'**
   String get syncEmail;
 
+  /// No description provided for @calculatorClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get calculatorClear;
+
+  /// No description provided for @calculatorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last'**
+  String get calculatorBack;
+
+  /// No description provided for @calculatorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get calculatorDone;
+
+  /// No description provided for @calculatorError.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be calculated'**
+  String get calculatorError;
+
   /// No description provided for @syncPassword.
   ///
   /// In en, this message translates to:
