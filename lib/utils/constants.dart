@@ -10,6 +10,10 @@ const String shareLegacyCurrentUserKey = 'currentUser';
 const String shareOnboardingKey = 'onboardingAtStart';
 const String shareRatesAtStartKey = 'ratesAtStart';
 
+/// With the user's id after it: what they chose for the items of the
+/// statements imported.
+const String shareStatementKey = 'statementChoices.';
+
 /// The account this device syncs with; none if the sync is off.
 const String shareSyncAccountKey = 'syncAccountId';
 const String shareSyncEmailKey = 'syncEmail';

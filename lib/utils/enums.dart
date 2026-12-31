@@ -20,6 +20,9 @@ enum Routes {
   statistics(name: 'statistics', path: '/statistics'),
   accounts(name: 'accounts', path: '/accounts'),
   account(name: 'account', path: '/accounts/:id'),
+  // A bank statement read, to be imported to the account
+  // (StatementImportPage).
+  statementImport(name: 'statementImport', path: '/accounts/:id/import'),
   categories(name: 'categories', path: '/categories'),
   settings(name: 'settings', path: '/settings'),
   profile(name: 'profile', path: '/profile'),

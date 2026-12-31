@@ -397,6 +397,34 @@ void main() {
       expect(find.byType(BalanceCard), findsOneWidget);
     });
 
+    testWidgets("the drawer's header fills the status bar's place, its text "
+        'is below it', (tester) async {
+      await pumpApp(tester, width: 400);
+      tester.view.padding = FakeViewPadding(
+        top: 40 * tester.view.devicePixelRatio,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      final drawer = find.byType(NavigationDrawer);
+      final colored = find.descendant(
+        of: drawer,
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.color == splashColor,
+        ),
+      );
+      expect(tester.getTopLeft(colored), Offset.zero);
+      expect(tester.getSize(colored).width, tester.getSize(drawer).width);
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(of: drawer, matching: find.byType(Image)),
+            )
+            .dy,
+        64,
+      );
+    });
+
     testWidgets('the drawer switches pages; back goes to the dashboard', (
       tester,
     ) async {

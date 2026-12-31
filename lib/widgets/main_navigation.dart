@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -187,32 +188,42 @@ class MainMenu extends ConsumerWidget {
       if (!permanent) Scaffold.maybeOf(context)?.closeDrawer();
     }
 
-    return NavigationDrawer(
-      selectedIndex: current == null || selected < 0 ? null : selected,
-      onDestinationSelected: (index) {
-        close();
-        context.go(destinations[index].route.path);
-      },
-      children: [
-        _MenuHeader(profile: profile, onLeave: close),
-        const SizedBox(height: 12),
-        for (final destination in destinations)
-          NavigationDrawerDestination(
-            icon: Icon(destination.icon),
-            selectedIcon: Icon(destination.selectedIcon),
-            // A long name ("Bevételi és költségnyilvántartás") on two lines.
-            label: Flexible(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Text(
-                  destination.label(l10n, profile),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+    // The drawer would leave the status bar's place empty above the header:
+    // the header fills it instead.
+    return MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: NavigationDrawer(
+        header: _MenuHeader(
+          profile: profile,
+          onLeave: close,
+          statusBar: MediaQuery.paddingOf(context).top,
+        ),
+        selectedIndex: current == null || selected < 0 ? null : selected,
+        onDestinationSelected: (index) {
+          close();
+          context.go(destinations[index].route.path);
+        },
+        children: [
+          const SizedBox(height: 12),
+          for (final destination in destinations)
+            NavigationDrawerDestination(
+              icon: Icon(destination.icon),
+              selectedIcon: Icon(destination.selectedIcon),
+              // A long name ("Bevételi és költségnyilvántartás") on two lines.
+              label: Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Text(
+                    destination.label(l10n, profile),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -220,7 +231,15 @@ class MainMenu extends ConsumerWidget {
 /// Logo, app name, and the current user, who can be switched
 /// ([UserSwitchButton]).
 class _MenuHeader extends StatelessWidget {
-  const _MenuHeader({required this.profile, required this.onLeave});
+  const _MenuHeader({
+    required this.profile,
+    required this.onLeave,
+    required this.statusBar,
+  });
+
+  /// The height of the status bar: the color goes under it, the rest is
+  /// below.
+  final double statusBar;
 
   final Profile? profile;
 
@@ -231,57 +250,62 @@ class _MenuHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final profile = this.profile;
-    return Container(
-      color: splashColor,
-      padding: const EdgeInsets.fromLTRB(24, 24, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset(logoMarkAsset, height: 48),
-              const SizedBox(width: 16),
-              Text(
-                l10n.appTitle,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+    // White icons in the status bar on this color, in the dark theme too.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        color: splashColor,
+        padding: EdgeInsets.fromLTRB(24, 24 + statusBar, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Image.asset(logoMarkAsset, height: 48),
+                const SizedBox(width: 16),
+                Text(
+                  l10n.appTitle,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          if (profile != null) ...[
-            const SizedBox(height: 16),
-            Material(
-              type: MaterialType.transparency,
-              child: UserSwitchButton(
-                onLeave: onLeave,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      UserAvatar(profile: profile, radius: 16),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l10n.userName(profile),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
+              ],
+            ),
+            if (profile != null) ...[
+              const SizedBox(height: 16),
+              Material(
+                type: MaterialType.transparency,
+                child: UserSwitchButton(
+                  onLeave: onLeave,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        UserAvatar(profile: profile, radius: 16),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.userName(profile),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                      const Icon(Icons.unfold_more, color: Colors.white70),
-                    ],
+                        const Icon(Icons.unfold_more, color: Colors.white70),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

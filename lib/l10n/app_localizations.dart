@@ -4030,6 +4030,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another device deleted this while you had it open, it can\'t be saved.'**
   String get deletedMeanwhile;
+
+  /// No description provided for @importStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a statement'**
+  String get importStatement;
+
+  /// No description provided for @importStatementOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement: {number}, {from} – {to}'**
+  String importStatementOf(String number, String from, String to);
+
+  /// No description provided for @importReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the statement…'**
+  String get importReading;
+
+  /// No description provided for @importEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF reader couldn\'t start, the file itself may be right. Close Fineva and start it again.'**
+  String get importEngine;
+
+  /// No description provided for @importUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be read. Choose the PDF of the bank\'s statement, one without a password.'**
+  String get importUnreadable;
+
+  /// No description provided for @importNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'There is only a picture in this PDF, no text to read. Choose the statement downloaded from the internet bank.'**
+  String get importNoText;
+
+  /// No description provided for @importUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a statement Fineva knows. For now it reads OTP Bank\'s account statements in PDF.'**
+  String get importUnknown;
+
+  /// No description provided for @importSums.
+  ///
+  /// In en, this message translates to:
+  /// **'The items read don\'t add up to the statement\'s own balances, so nothing is imported.'**
+  String get importSums;
+
+  /// No description provided for @importOtherCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement is in {statement}, this account in {account}.'**
+  String importOtherCurrency(String statement, String account);
+
+  /// No description provided for @importOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement is of another account: {number}.'**
+  String importOtherAccount(String number);
+
+  /// No description provided for @importOtherAccountNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement is of another account: {name}.'**
+  String importOtherAccountNamed(String name);
+
+  /// No description provided for @importNoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement is of the account {number}, but no Hungarian account number is given for \"{name}\", so it can\'t be compared. Is it of this account?'**
+  String importNoNumber(String number, String name);
+
+  /// No description provided for @importYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, go on'**
+  String get importYes;
+
+  /// No description provided for @importNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no items on this statement.'**
+  String get importNothing;
+
+  /// No description provided for @importClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance of the statement'**
+  String get importClosing;
+
+  /// No description provided for @importClosingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'In Fineva that day, with the import'**
+  String get importClosingHere;
+
+  /// No description provided for @importMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'The two are the same.'**
+  String get importMatches;
+
+  /// No description provided for @importDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference: {amount}. Something is missing from Fineva, or is recorded with another amount or day.'**
+  String importDiffers(String amount);
+
+  /// No description provided for @importRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Seems recorded already: {entry}'**
+  String importRecorded(String entry);
+
+  /// No description provided for @importBeforeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the opening balance, which has it already'**
+  String get importBeforeOpening;
+
+  /// No description provided for @importNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chosen item has} other{{count} chosen items have}} no category'**
+  String importNoCategory(int count);
+
+  /// No description provided for @importItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing chosen} =1{Import 1 item} other{Import {count} items}}'**
+  String importItems(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}} imported'**
+  String importDone(int count);
+
+  /// No description provided for @importBankText.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank\'s text'**
+  String get importBankText;
+
+  /// No description provided for @importTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer with'**
+  String get importTransfer;
+
+  /// No description provided for @importNoTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a transfer'**
+  String get importNoTransfer;
+
+  /// No description provided for @importSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The same is set for the similar items not changed yet.'**
+  String get importSame;
+
+  /// No description provided for @importLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without importing? What you set here will be lost.'**
+  String get importLeave;
+
+  /// No description provided for @importLeaveYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get importLeaveYes;
 }
 
 class _AppLocalizationsDelegate

@@ -47,6 +47,15 @@ abstract class FinanceRepository {
   /// sides [from] and [to]; returns its id.
   Future<String> saveTransfer(String? id, String userId, Entry from, Entry to);
 
+  /// Saves what was chosen of a bank's statement at once: [entries] with
+  /// their ids, [transfers] by id; the ones already there stay as they are.
+  /// Returns how many are new.
+  Future<int> saveStatement(
+    String userId,
+    List<Entry> entries,
+    Map<String, ({Entry from, Entry to})> transfers,
+  );
+
   /// Deletes a transfer of the user with [userId], both its sides.
   Future<void> deleteTransfer(String id, String userId);
 

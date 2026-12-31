@@ -118,6 +118,13 @@ class FinanceRepositoryImpl implements FinanceRepository {
   ) => _datasource.saveTransfer(id, userId, from, to);
 
   @override
+  Future<int> saveStatement(
+    String userId,
+    List<Entry> entries,
+    Map<String, ({Entry from, Entry to})> transfers,
+  ) => _datasource.saveStatement(userId, entries, transfers);
+
+  @override
   Future<void> deleteTransfer(String id, String userId) =>
       _datasource.deleteTransfer(id, userId);
 

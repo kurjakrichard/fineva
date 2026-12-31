@@ -28,6 +28,16 @@ abstract final class RowIds {
   static String transferSide(String transferId, {bool to = false}) =>
       _fixed(['transfer', transferId, to ? 'to' : 'from']);
 
+  /// What an item of a bank's statement was imported as: the entry, or the
+  /// transfer. [nth] of the account's items of the same day and signed
+  /// amount in the statement (from 0).
+  static String statementItem(
+    String accountId,
+    String date,
+    int amount,
+    int nth,
+  ) => _fixed(['statement', accountId, date, amount, nth]);
+
   static String taxMonth(String userId, int year, int month) =>
       _fixed(['taxMonth', userId, year, month]);
 

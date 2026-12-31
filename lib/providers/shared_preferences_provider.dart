@@ -65,6 +65,19 @@ class SharedUtility {
     sharedPreferences.setBool(shareRatesAtStartKey, value);
   }
 
+  /// What the user with [userId] chose for the items of the statements
+  /// imported on this device (`StatementChoice`), as JSON; null if nothing.
+  String? getStatementChoices(String userId) =>
+      sharedPreferences.getString('$shareStatementKey$userId');
+
+  void setStatementChoices(String userId, String choices) {
+    sharedPreferences.setString('$shareStatementKey$userId', choices);
+  }
+
+  void removeStatementChoices(String userId) {
+    sharedPreferences.remove('$shareStatementKey$userId');
+  }
+
   /// The account this device syncs with, null if the sync is off. The
   /// session itself is kept by the server's client.
   SyncAccount? getSyncAccount() {

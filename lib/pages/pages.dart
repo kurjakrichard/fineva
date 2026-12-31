@@ -15,6 +15,7 @@ export 'rates_page.dart';
 export 'revenue_record_page.dart';
 export 'settings_page.dart';
 export 'splash_page.dart';
+export 'statement_import_page.dart';
 export 'statistics_page.dart';
 export 'sync_conflicts_page.dart';
 export 'tax_year_page.dart';

@@ -2373,4 +2373,138 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deletedMeanwhile =>
       'Another device deleted this while you had it open, it can\'t be saved.';
+
+  @override
+  String get importStatement => 'Import a statement';
+
+  @override
+  String importStatementOf(String number, String from, String to) {
+    return 'Statement: $number, $from – $to';
+  }
+
+  @override
+  String get importReading => 'Reading the statement…';
+
+  @override
+  String get importEngine =>
+      'The PDF reader couldn\'t start, the file itself may be right. Close Fineva and start it again.';
+
+  @override
+  String get importUnreadable =>
+      'This file can\'t be read. Choose the PDF of the bank\'s statement, one without a password.';
+
+  @override
+  String get importNoText =>
+      'There is only a picture in this PDF, no text to read. Choose the statement downloaded from the internet bank.';
+
+  @override
+  String get importUnknown =>
+      'This isn\'t a statement Fineva knows. For now it reads OTP Bank\'s account statements in PDF.';
+
+  @override
+  String get importSums =>
+      'The items read don\'t add up to the statement\'s own balances, so nothing is imported.';
+
+  @override
+  String importOtherCurrency(String statement, String account) {
+    return 'The statement is in $statement, this account in $account.';
+  }
+
+  @override
+  String importOtherAccount(String number) {
+    return 'The statement is of another account: $number.';
+  }
+
+  @override
+  String importOtherAccountNamed(String name) {
+    return 'The statement is of another account: $name.';
+  }
+
+  @override
+  String importNoNumber(String number, String name) {
+    return 'The statement is of the account $number, but no Hungarian account number is given for \"$name\", so it can\'t be compared. Is it of this account?';
+  }
+
+  @override
+  String get importYes => 'Yes, go on';
+
+  @override
+  String get importNothing => 'There are no items on this statement.';
+
+  @override
+  String get importClosing => 'Closing balance of the statement';
+
+  @override
+  String get importClosingHere => 'In Fineva that day, with the import';
+
+  @override
+  String get importMatches => 'The two are the same.';
+
+  @override
+  String importDiffers(String amount) {
+    return 'Difference: $amount. Something is missing from Fineva, or is recorded with another amount or day.';
+  }
+
+  @override
+  String importRecorded(String entry) {
+    return 'Seems recorded already: $entry';
+  }
+
+  @override
+  String get importBeforeOpening =>
+      'Before the opening balance, which has it already';
+
+  @override
+  String importNoCategory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chosen items have',
+      one: '1 chosen item has',
+    );
+    return '$_temp0 no category';
+  }
+
+  @override
+  String importItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count items',
+      one: 'Import 1 item',
+      zero: 'Nothing chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 imported';
+  }
+
+  @override
+  String get importBankText => 'The bank\'s text';
+
+  @override
+  String get importTransfer => 'Transfer with';
+
+  @override
+  String get importNoTransfer => 'Not a transfer';
+
+  @override
+  String get importSame =>
+      'The same is set for the similar items not changed yet.';
+
+  @override
+  String get importLeave =>
+      'Leave without importing? What you set here will be lost.';
+
+  @override
+  String get importLeaveYes => 'Leave';
 }

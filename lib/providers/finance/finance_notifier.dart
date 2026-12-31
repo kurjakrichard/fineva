@@ -112,8 +112,11 @@ class FinanceNotifier extends Notifier<FinanceState> {
 
   /// Deletes the user with their accounts, entries and categories. If it
   /// was the current one, the first other user becomes current.
-  Future<bool> deleteProfile(Profile profile) =>
-      _write(() => _repository.deleteProfile(profile));
+  Future<bool> deleteProfile(Profile profile) => _write(() async {
+    await _repository.deleteProfile(profile);
+    ref.read(sharedUtilityProvider).removeStatementChoices(profile.id!);
+    return null;
+  });
 
   // Accounts and categories are saved as the current user's.
   /// The current user: every write is theirs only. Another user's account,
@@ -359,6 +362,13 @@ class FinanceNotifier extends Notifier<FinanceState> {
     await _repository.saveRates(dayRates);
     return _repository.saveTransfer(id, _userId, from, to);
   });
+
+  /// Saves the chosen items of a bank's statement (see
+  /// `StatementImport.toSave`), all or none.
+  Future<bool> saveStatement(
+    List<Entry> entries,
+    Map<String, ({Entry from, Entry to})> transfers,
+  ) => _write(() => _repository.saveStatement(_userId, entries, transfers));
 
   /// Deletes a transfer, both its sides.
   Future<bool> deleteTransfer(String id) =>

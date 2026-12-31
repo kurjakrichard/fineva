@@ -2332,4 +2332,125 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get deletedMeanwhile =>
       'Egy másik eszköz törölte ezt, amíg nálad nyitva volt, ezért nem menthető.';
+
+  @override
+  String get importStatement => 'Kivonat importálása';
+
+  @override
+  String importStatementOf(String number, String from, String to) {
+    return 'Kivonat: $number, $from – $to';
+  }
+
+  @override
+  String get importReading => 'A kivonat beolvasása…';
+
+  @override
+  String get importEngine =>
+      'A PDF-olvasó nem indult el, a fájllal ettől még nem biztos, hogy baj van. Zárd be a Finevát, és indítsd újra.';
+
+  @override
+  String get importUnreadable =>
+      'Ez a fájl nem olvasható. A bank kivonatát válaszd PDF-ben, jelszó nélkül.';
+
+  @override
+  String get importNoText =>
+      'Ebben a PDF-ben csak kép van, nincs olvasható szöveg. A netbankból letöltött kivonatot válaszd.';
+
+  @override
+  String get importUnknown =>
+      'Ezt a kivonatot a Fineva nem ismeri. Egyelőre az OTP Bank számlakivonatát olvassa, PDF-ben.';
+
+  @override
+  String get importSums =>
+      'A beolvasott tételek nem adják ki a kivonat saját egyenlegeit, ezért semmi sem került be.';
+
+  @override
+  String importOtherCurrency(String statement, String account) {
+    return 'A kivonat devizaneme $statement, ezé a számláé $account.';
+  }
+
+  @override
+  String importOtherAccount(String number) {
+    return 'Ez egy másik számla kivonata: $number.';
+  }
+
+  @override
+  String importOtherAccountNamed(String name) {
+    return 'Ez egy másik számla kivonata: $name.';
+  }
+
+  @override
+  String importNoNumber(String number, String name) {
+    return 'A kivonat a(z) $number számláé, de a(z) „$name” számlához nincs megadva magyar számlaszám, így nem lehet összevetni. Ennek a számlának a kivonata?';
+  }
+
+  @override
+  String get importYes => 'Igen, tovább';
+
+  @override
+  String get importNothing => 'Ezen a kivonaton nincs tétel.';
+
+  @override
+  String get importClosing => 'A kivonat záró egyenlege';
+
+  @override
+  String get importClosingHere => 'A Finevában aznap, az importtal együtt';
+
+  @override
+  String get importMatches => 'A kettő egyezik.';
+
+  @override
+  String importDiffers(String amount) {
+    return 'Eltérés: $amount. Valami hiányzik a Finevából, vagy más összeggel vagy nappal van rögzítve.';
+  }
+
+  @override
+  String importRecorded(String entry) {
+    return 'Úgy tűnik, már rögzítve van: $entry';
+  }
+
+  @override
+  String get importBeforeOpening =>
+      'A nyitó egyenleg előtti, abban már benne van';
+
+  @override
+  String importNoCategory(int count) {
+    return '$count kiválasztott tételnek nincs kategóriája';
+  }
+
+  @override
+  String importItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tétel importálása',
+      zero: 'Nincs kiválasztva semmi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    return '$count tétel importálva';
+  }
+
+  @override
+  String get importBankText => 'A bank szövege';
+
+  @override
+  String get importTransfer => 'Átvezetés másik számlával';
+
+  @override
+  String get importNoTransfer => 'Nem átvezetés';
+
+  @override
+  String get importSame =>
+      'A hasonló, még nem módosított tételek is ezt kapják.';
+
+  @override
+  String get importLeave =>
+      'Kilépsz importálás nélkül? Az itt beállítottak elvesznek.';
+
+  @override
+  String get importLeaveYes => 'Kilépés';
 }

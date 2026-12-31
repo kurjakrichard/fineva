@@ -34,6 +34,7 @@ dependencies:
   archive: ^4.7.1
   share_plus: ^13.3.1
   material_ui: ^1.14.0
+  pdfrx_engine: ^0.11.2 # reads the text of bank statements (PDFium)
 
 dev_dependencies:
   flutter_test:

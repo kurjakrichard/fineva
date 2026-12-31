@@ -705,6 +705,38 @@ class FinanceDatasource {
     return transferId;
   });
 
+  /// Saves what was chosen of a bank's statement for [userId], in one
+  /// transaction: [entries] with their ids, and [transfers] by id
+  /// (`RowIds.statementItem`). One that is there already stays as it is.
+  /// Returns how many are new.
+  Future<int> saveStatement(
+    String userId,
+    List<Entry> entries,
+    Map<String, ({Entry from, Entry to})> transfers,
+  ) async => (await database).writeTransaction((tx) async {
+    Future<bool> isNew(String table, String id) async =>
+        await tx.getOptional('SELECT 1 FROM $table WHERE id = ?', [id]) == null;
+    var saved = 0;
+    for (final entry in entries) {
+      await _checkEntry(tx, entry, userId);
+      if (!await isNew(Entry.table, entry.id!)) continue;
+      await _insert(tx, Entry.table, entry.id!, entry.toMap());
+      saved++;
+    }
+    for (final MapEntry(key: id, value: sides) in transfers.entries) {
+      await _checkEntry(tx, sides.from, userId);
+      await _checkEntry(tx, sides.to, userId);
+      if (!await isNew(AppSchema.transfers, id)) continue;
+      await _insert(tx, AppSchema.transfers, id, {'user_id': userId});
+      await _putEntriesOf(tx, 'transfer_id', id, {
+        RowIds.transferSide(id): sides.from,
+        RowIds.transferSide(id, to: true): sides.to,
+      });
+      saved++;
+    }
+    return saved;
+  });
+
   /// Deletes [userId]'s transfer with [id], both its sides; a StateError
   /// for another's.
   Future<void> deleteTransfer(String id, String userId) =>

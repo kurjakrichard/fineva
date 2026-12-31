@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import '../utils/utils.dart';
 import '../widgets/widgets.dart';
+import 'statement_import_page.dart';
 import 'accounts_page.dart';
 
 /// An account's entries like a bank statement, for recording and checking
@@ -115,6 +116,11 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               onPressed: () => setState(() => _searching = true),
               icon: const Icon(Icons.search),
             ),
+          // A bank's, not cash.
+          if (!_searching &&
+              account.type != AccountType.cash &&
+              !account.isClosed)
+            StatementImportButton(account: account),
           // The statement's order is the days'; a filtered list can be
           // sorted.
           if (found != null)

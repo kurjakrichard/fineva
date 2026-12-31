@@ -71,6 +71,14 @@ final List<RouteBase> appRoutes = [
             name: Routes.account.name,
             path: ':id',
             builder: AccountPage.builder,
+            routes: [
+              // The [BankStatement] read passed as `extra`.
+              GoRoute(
+                name: Routes.statementImport.name,
+                path: 'import',
+                builder: StatementImportPage.builder,
+              ),
+            ],
           ),
         ],
       ),
